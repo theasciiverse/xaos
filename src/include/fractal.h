@@ -30,7 +30,7 @@ extern "C"
 #include "config.h"
 #include "fconfig.h"
 #define INCOLORING 11
-#define OUTCOLORING 11
+#define OUTCOLORING 12
 #define TCOLOR 15
 
     typedef struct

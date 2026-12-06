@@ -270,7 +270,7 @@ set_fractalc (fractal_context * context, struct image *img)
         cursymmetry.ysym = cfractalc.rs.mi + INT_MAX;
 
 #ifndef SLOWFUNCPTR
-    if (cfractalc.coloringmode == 9 && cformula.smooth_calculate != NULL && (cpalette.type & (TRUECOLOR | TRUECOLOR16 | TRUECOLOR24 | GRAYSCALE | LARGEITER))) {
+    if ((cfractalc.coloringmode == 9 || cfractalc.coloringmode == 11) && cformula.smooth_calculate != NULL && (cpalette.type & (TRUECOLOR | TRUECOLOR16 | TRUECOLOR24 | GRAYSCALE | LARGEITER))) {
         cfractalc.calculate[0] = cformula.smooth_calculate;
         if (cformula.smooth_calculate_periodicity && cfractalc.periodicity)
             cfractalc.calculate[1] = cformula.smooth_calculate_periodicity;

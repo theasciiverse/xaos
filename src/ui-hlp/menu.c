@@ -1251,6 +1251,13 @@ uih_selectedplane (struct uih_context *c, int n)
     return (c->fcontext->plane == n);
 }
 
+/* Smooth log is mode 11, after True-color (10), so that files keep
+ * their outcoloring numbers; in the menu it follows smooth. */
+static const menuitem smoothlogitem[] = {
+    {"moutcoloring", NULL, "smooth log", "out11", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_setoutcoloringmode, 11, NULL, (int (*)(void)) uih_selectedoutcoloring, NULL}
+};
+
 static void
 uih_setouttruecolor (struct uih_context *c, int n)
 {
@@ -1327,7 +1334,8 @@ uih_registermenus (void)
 
     menu_genernumbered (TCOLOR - 1, "tincoloring", tcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setintruecolor, uih_selectedintcoloring, "int");
 
-    menu_genernumbered (OUTCOLORING - 1, "moutcoloring", outcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setoutcoloringmode, uih_selectedoutcoloring, "out");
+    menu_genernumbered (OUTCOLORING - 2, "moutcoloring", outcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setoutcoloringmode, uih_selectedoutcoloring, "out");
+    menu_add (smoothlogitem, NITEMS (smoothlogitem));
 
     menu_genernumbered (TCOLOR - 1, "toutcoloring", tcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setouttruecolor, uih_selectedouttcoloring, "outt");
 
@@ -1373,7 +1381,8 @@ uih_unregistermenus (void)
 
     menu_delnumbered (TCOLOR - 1, "int");
 
-    menu_delnumbered (OUTCOLORING - 1, "out");
+    menu_delnumbered (OUTCOLORING - 2, "out");
+    menu_delete (smoothlogitem, NITEMS (smoothlogitem));
 
     menu_delnumbered (TCOLOR - 1, "outt");
     {

@@ -2457,7 +2457,7 @@ following integers:
 
 <node outcoloring, incoloring, tcolor, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%outcoloring moutcoloring out1 out2 out3 out4 out5 out6 out7 out8 out9 out10 out0
+%outcoloring moutcoloring out1 out2 out3 out4 out5 out6 out7 out8 out9 out10 out11 out0
 <head>Outside coloring mode</head>
 <p><emph>Syntax</emph>:(outcoloring integer)
 <p>
@@ -2474,8 +2474,10 @@ The cryptic names of the modes are mathematical formulae, where <emph>iter</emph
 means the number of iterations required for the value to become recognisably divergent,
 <emph>real</emph> means the real part of the latest orbit, and <emph>imag</emph>
 means the imaginary part. <emph>binary decomposition</emph> uses a different color
-when the imaginary part of the orbit is lower than zero, and <emph>smooth</emph>
-attempts to remove stripes and discontinuities. Also, <a tcolor>truecolor</a> outcoloring
+when the imaginary part of the orbit is lower than zero, <emph>smooth</emph>
+attempts to remove stripes and discontinuities, and <emph>smooth log</emph> does
+the same with the logarithm of the smoothed value, which calms the colours in
+chaotic places and brings out finer detail. Also, <a tcolor>truecolor</a> outcoloring
 modes are available, that display one value in each of the red, blue and green color planes
 (or, for some modes, in each of the hue, saturation and value planes).
 <p>
@@ -2505,6 +2507,8 @@ integers:
 <dd>smooth
 <dt>10
 <dd>True-color outcoloring mode. To set exact parameters for truecolor coloring use <a tcolor><tt>outtcoloring</tt></a>.
+<dt>11
+<dd>smooth log
 </dl>
 <p>
 <emph>Available as</emph>: command line option, command

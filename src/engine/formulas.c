@@ -104,6 +104,7 @@ const char *const outcolorname[] = {
     "color decomposition",
     "smooth",
     "True-color",
+    "smooth log",               /* after True-color, so files keep their numbers */
     NULL
 };
 
@@ -178,6 +179,8 @@ typedef union
                           iter = (((unsigned int)(cpalette.size - 1)) << 8) - ((-iter) % (((unsigned int)(cpalette.size - 1)) << 8))-1; \
                           if (iter < 0) iter=0; \
 			} \
+                        if (cfractalc.coloringmode == 11 && iter) \
+                          iter = log(iter) * ((cpalette.size - 1)) / log(cfractalc.maxiter * 256) + 1; \
                         iter %= ((unsigned int)(cpalette.size - 1)) << 8; \
  \
                         if ((cpalette.type & (C256 | SMALLITER)) || !(iter & 255)) \
@@ -439,6 +442,7 @@ color_output (number_t zre, number_t zim, unsigned int iter)
 
     switch (cfractalc.coloringmode) {
         case 9:
+        case 11:
             break;
         case 1:                /* real */
             i = (int) (iter + zre * SMUL);
@@ -1421,6 +1425,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 0, NULL},
       },
      {
       {INT_MAX, 0, 0, NULL},
@@ -1463,6 +1468,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {0, 0, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {0, 0, 0, NULL},
       },
      {
       {0, 0, 0, NULL},
@@ -1505,6 +1511,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 2, sym6},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 2, sym6},
       },
      {
       {INT_MAX, 0, 2, sym6},
@@ -1547,6 +1554,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {0, 0, 2, sym8},
       {INT_MAX, INT_MAX, 0, NULL},
+      {0, 0, 2, sym8},
       },
      {
       {0, 0, 2, sym8},
@@ -1589,6 +1597,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 2, sym6},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 2, sym6},
       },
      {
       {INT_MAX, 0, 2, sym6},
@@ -1631,6 +1640,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 2, sym6},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 2, sym6},
       },
      {
       {INT_MAX, 0, 2, sym6},
@@ -1673,6 +1683,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 2, sym6},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 2, sym6},
       },
      {
       {INT_MAX, 0, 2, sym6},
@@ -1704,6 +1715,7 @@ const struct formula formulas[] = {
      {0.0, 0.0, 2.5, 2.5},
      0, 0, -0.6, 1.1,
      {
+      {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
@@ -1757,6 +1769,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
       },
      {
       {INT_MAX, INT_MAX, 0, NULL},
@@ -1788,6 +1801,7 @@ const struct formula formulas[] = {
      {0.0, 0.0, 2.5, 3.5},
      0, 0, 0.0, 0.4,
      {
+      {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
@@ -1841,6 +1855,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {0, 0, 6, sym16},
       {INT_MAX, INT_MAX, 0, NULL},
+      {0, 0, 6, sym16},
       },
      {
       {0, 0, 6, sym16},
@@ -1883,6 +1898,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 0, NULL},
       },
      {
       {INT_MAX, 0, 0, NULL},
@@ -1925,6 +1941,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 0, NULL},
       },
      {
       {INT_MAX, 0, 0, NULL},
@@ -1967,6 +1984,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 0, NULL},
       },
      {
       {INT_MAX, 0, 0, NULL},
@@ -2008,6 +2026,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 0, NULL},
       },
      {
       {INT_MAX, 0, 0, NULL},
@@ -2049,6 +2068,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {0, 0, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {0, 0, 0, NULL},
       },
      {
       {0, 0, 0, NULL},
@@ -2091,6 +2111,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 2, sym6},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 2, sym6},
       },
      {
       {INT_MAX, 0, 2, sym6},
@@ -2121,6 +2142,7 @@ const struct formula formulas[] = {
      {0.5, 0.0, 2.5, 5.5},
      0, 0, 0.5, 0.0,
      {
+      {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2173,6 +2195,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 0, NULL},
       },
      {
       {INT_MAX, 0, 0, NULL},
@@ -2214,6 +2237,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, 0, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, 0, 0, NULL},
       },
      {
       {INT_MAX, 0, 0, NULL},
@@ -2244,6 +2268,7 @@ const struct formula formulas[] = {
      {0.5, 0.43, 1.5, 1.0},
      0, 0, 0.5, 0.8660254,
      {
+      {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2296,6 +2321,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
       },
      {
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2337,6 +2363,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
       },
      {
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2367,6 +2394,7 @@ const struct formula formulas[] = {
      {-0.75, 0, 3.8756, 3.8756},
      0, 1, 0, 0,
      {
+      {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2420,6 +2448,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {0, 0, 6, sym16},
       {INT_MAX, INT_MAX, 0, NULL},
+      {0, 0, 6, sym16},
       },
      {
       {0, 0, 6, sym16},
@@ -2451,6 +2480,7 @@ const struct formula formulas[] = {
      {-0.6, 0, 2, 2},
      0, 0, 1.0, 0.0,
      {
+      {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2503,6 +2533,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
       },
      {
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2544,6 +2575,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
       },
      {
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2574,6 +2606,7 @@ const struct formula formulas[] = {
      {0.0, 0.0, 2.5, 2.5},
      0, 0, 0.0, 0.0,
      {
+      {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2628,6 +2661,7 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
       },
      {
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2658,6 +2692,7 @@ const struct formula formulas[] = {
      {0.5, 0.5, 1.5, 1.5},
      0, 0, 1, 1,
      {
+      {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
       {INT_MAX, INT_MAX, 0, NULL},
@@ -2717,6 +2752,7 @@ const struct formula formulas[] = {
         {INT_MAX, INT_MAX, 0, NULL},
         {INT_MAX, INT_MAX, 0, NULL},
         {INT_MAX, INT_MAX, 0, NULL},
+        {INT_MAX, INT_MAX, 0, NULL},
         },
        {
         {INT_MAX, INT_MAX, 0, NULL},
@@ -2742,7 +2778,7 @@ unsigned int
 calculateswitch (register number_t x1, register number_t y1, register number_t x2, register number_t y2, int periodicity)
 {
     if (periodicity && cfractalc.periodicity)
-        if (cfractalc.coloringmode == 9)
+        if (cfractalc.coloringmode == 9 || cfractalc.coloringmode == 11)
             switch (cfractalc.currentformula - formulas) {      /* periodicity checking and smoothmode SPERI */
                 case 0:
                     return (smand_peri (x1, y1, x2, y2));
@@ -2944,7 +2980,7 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
                     return (sffe_calc (x1, y1, x2, y2));
                     break;
 #endif
-    } else if (cfractalc.coloringmode == 9)
+    } else if (cfractalc.coloringmode == 9 || cfractalc.coloringmode == 11)
         switch (cfractalc.currentformula - formulas) {  /* no periodicity checking and smoothmode SCALC */
             case 0:
                 return (smand_calc (x1, y1, x2, y2));
