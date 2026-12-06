@@ -2,14 +2,17 @@
 
 [XaoS](https://github.com/xaos-project/XaoS) is a real-time fractal zoomer:
 hold a mouse button and fly into the Mandelbrot set, smoothly and without
-waiting for each picture to be drawn. This is XaoS 3.7 with its text-mode
-driver, which draws in ASCII art through AAlib, for the
-[Asciiverse](https://github.com/theasciiverse) catalog.
+waiting for each picture to be drawn. This is XaoS 3.7 for the terminal,
+for the [Asciiverse](https://github.com/theasciiverse) catalog: in full
+colour through Notcurses, down to the terminal's own pixels where it shows
+Sixel or Kitty graphics, or in ASCII art through AAlib, XaoS's original
+text-mode driver.
 
 XaoS is by Jan Hubicka, Thomas Marsh and the XaoS contributors (see
 CREDITS.md), first released in 1996. AAlib is by Jan Hubicka, Kamil Toman
-and others. What changed here, and why, is in PATCHES.md; upstream's own
-README is README.upstream.md.
+and others. Notcurses is by Nick Black and its contributors, ncurses by
+Thomas E. Dickey and the Free Software Foundation. What changed here, and
+why, is in PATCHES.md; upstream's own README is README.upstream.md.
 
 ## Playing
 
@@ -26,6 +29,18 @@ README is README.upstream.md.
   **y**: colour cycling (left and right set its speed).
 - **e**: filters. **q**: quit.
 
+## Drawing
+
+XaoS picks the finest way the terminal can draw: its pixels (Sixel or
+Kitty graphics), else octants, sextants, quadrants or half blocks. Inside
+tmux or GNU screen it keeps to character cells. View, Blitter changes it
+while playing, and so does the command line:
+
+```sh
+xaos -blitter sextant     # auto, pixel, octant, sextant, quadrant, half, braille, ascii
+xaos -driver aa           # ASCII art, as XaoS always drew in a terminal
+```
+
 The Help menu has animated tutorials: an introduction to fractals, the
 fractal types, XaoS's features, and more, several in other languages too.
 
@@ -40,5 +55,7 @@ sh asciiverse/stage.sh                                                     # the
 ## Licence
 
 GPL-3.0-or-later as built (XaoS is GPL-2.0-or-later, see COPYING; it is
-linked with AAlib, LGPL-2.0-or-later, see aalib/COPYING, and GSL,
-GPL-3.0-or-later).
+linked with AAlib, LGPL-2.0-or-later, see aalib/COPYING, GSL,
+GPL-3.0-or-later, Notcurses, Apache-2.0, shipped as COPYING.notcurses,
+libunistring, LGPL-3.0-or-later or GPL-2.0-or-later, and ncurses, under
+its own MIT-style licence, shipped as COPYING.ncurses).
