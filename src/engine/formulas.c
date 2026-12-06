@@ -105,6 +105,7 @@ const char *const outcolorname[] = {
     "smooth",
     "True-color",
     "smooth log",               /* after True-color, so files keep their numbers */
+    "lit relief",               /* 12 on: Asciiverse's, in lookshlp.c and looks.c */
     NULL
 };
 
@@ -580,6 +581,8 @@ REGISTERS (3)
     }
 
 }
+
+#include "lookshlp.c"
 
 #define VARIABLES
 #define INIT
@@ -2774,6 +2777,8 @@ const struct formula formulas[] = {
 #endif
 
 };
+
+#include "looks.c"
 
 #ifdef SLOWFUNCPTR
 unsigned int

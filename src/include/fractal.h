@@ -30,7 +30,7 @@ extern "C"
 #include "config.h"
 #include "fconfig.h"
 #define INCOLORING 11
-#define OUTCOLORING 12
+#define OUTCOLORING 13
 #define TCOLOR 15
 
     typedef struct
@@ -119,7 +119,7 @@ extern "C"
 #define SFFE_FRACTAL 8
 #endif
 
-#define BTRACEOK ((cformula.flags&(2<<cfractalc.mandelbrot))&&!cfractalc.incoloringmode&&cfractalc.coloringmode!=7)
+#define BTRACEOK ((cformula.flags&(2<<cfractalc.mandelbrot))&&!cfractalc.incoloringmode&&cfractalc.coloringmode!=7&&cfractalc.coloringmode<12)
 #define rotate(f,x,y) { \
 number_t tmp; \
         tmp=(x)*(f).cos-(y)*(f).sin; \
@@ -161,6 +161,8 @@ number_t tmp; \
     void free_fractalc (fractal_context *);
     fractal_context *make_fractalc (const int, float, float);
     void speed_test (fractal_context *, struct image *img);
+    iterationfunc looks_calculate (void);
+    int looks_relief_available (const struct formula *f);
     unsigned int calculateswitch (register number_t x1, register number_t y1, register number_t x2, register number_t y2, int periodicity) REGISTERS (3);
 
 /* needs struct formula */

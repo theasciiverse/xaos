@@ -1332,6 +1332,13 @@ static const menuitem smoothlogitem[] = {
      (void (*)(void)) uih_setoutcoloringmode, 11, NULL, (int (*)(void)) uih_selectedoutcoloring, NULL}
 };
 
+/* Asciiverse's outside modes, 12 on (engine/lookshlp.c), after a line */
+static const menuitem looksoutitems[] = {
+    {"moutcoloring", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
+    {"moutcoloring", NULL, "Lit relief", "out12", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_setoutcoloringmode, 12, NULL, (int (*)(void)) uih_selectedoutcoloring, NULL},
+};
+
 static void
 uih_setouttruecolor (struct uih_context *c, int n)
 {
@@ -1408,7 +1415,8 @@ uih_registermenus (void)
 
     menu_genernumbered (TCOLOR - 1, "tincoloring", tcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setintruecolor, uih_selectedintcoloring, "int");
 
-    menu_genernumbered (OUTCOLORING - 2, "moutcoloring", outcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setoutcoloringmode, uih_selectedoutcoloring, "out");
+    /* 0 to 9; True-color (10) is a submenu, smooth log (11) and ours below */
+    menu_genernumbered (10, "moutcoloring", outcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setoutcoloringmode, uih_selectedoutcoloring, "out");
     menu_add (smoothlogitem, NITEMS (smoothlogitem));
 
     menu_genernumbered (nnamedpalettes, "namedpalettes", namedpalettenames, NULL, MENU_INT, UI | MENUFLAG_RADIO, uih_namedpalettemenu, uih_selectednamedpalette, "npalette");
@@ -1441,6 +1449,7 @@ uih_registermenus (void)
     menu_add (item, uih_nfilters);
 
     menu_add (menuitems2, NITEMS (menuitems2));
+    menu_add (looksoutitems, NITEMS (looksoutitems));
 }
 
 void
@@ -1457,8 +1466,9 @@ uih_unregistermenus (void)
 
     menu_delnumbered (TCOLOR - 1, "int");
 
-    menu_delnumbered (OUTCOLORING - 2, "out");
+    menu_delnumbered (10, "out");
     menu_delete (smoothlogitem, NITEMS (smoothlogitem));
+    menu_delete (looksoutitems, NITEMS (looksoutitems));
 
     menu_delnumbered (nnamedpalettes, "npalette");
 

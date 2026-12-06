@@ -1774,8 +1774,8 @@ uih_setincoloringmode (uih_context * c, int mode)
 {
     if (mode < 0)
         mode = rand () % INCOLORING;
-    if (mode > INCOLORING)
-        mode = INCOLORING;
+    if (mode >= INCOLORING)
+        mode = INCOLORING - 1;
     if (c->fcontext->incoloringmode != mode) {
         char str[10];
         c->fcontext->incoloringmode = mode;
@@ -1882,12 +1882,21 @@ uih_setfastmode (uih_context * c, int mode)
     uih_updatemenus (c, names[mode]);
 }
 
+/* Lit relief needs the formula's derivative (engine/looks.c); where there
+ * is none the picture is drawn smooth, and this says so. */
+static void
+uih_reliefcheck (uih_context * c)
+{
+    if (c->fcontext->coloringmode == 12 && !looks_relief_available (c->fcontext->currentformula))
+        uih_message (c, gettext ("Lit relief is not available for this formula: drawn smooth"));
+}
+
 void
 uih_setoutcoloringmode (uih_context * c, int mode)
 {
     if (mode < 0)
         mode = rand () % OUTCOLORING;
-    if (mode > OUTCOLORING)
+    if (mode >= OUTCOLORING)
         mode = OUTCOLORING - 1;
     if (c->fcontext->coloringmode != mode) {
         char str[10];
@@ -1896,6 +1905,7 @@ uih_setoutcoloringmode (uih_context * c, int mode)
         uih_newimage (c);
         sprintf (str, "out%i", mode);
         uih_updatemenus (c, str);
+        uih_reliefcheck (c);
     }
 }
 
@@ -2159,11 +2169,14 @@ uih_clonepalette (uih_context * c)
     return NULL;
 }
 
+static void uih_reliefcheck (uih_context * c);
+
 void
 uih_setformula (uih_context * c, int num)
 {
     set_formula (c->fcontext, num);
     uih_newimage (c);
+    uih_reliefcheck (c);
     uih_updatemenus (c, "uimandelbrot");
     uih_updatemenus (c, "uiperturbation");
     uih_updatemenus (c, c->fcontext->currentformula->shortname);

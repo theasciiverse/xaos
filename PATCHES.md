@@ -265,6 +265,22 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   "Initialization of color cycling failed. Try to enable palette emulation
   filter", which is every picture here (notcurses draws in true colour);
   they now switch the palette emulator on and start cycling.
+- **Lit relief, a new outside colouring mode** (Fractal, Outcoloring
+  mode, Lit relief; `(outcoloring 12)`). The set looks embossed, lit from
+  the upper left of the screen (turned with the picture): the loop
+  follows the derivative dz along with z, and z/dz, the direction the
+  potential slopes in, is lit by a light above the plane (normal-map
+  shading); the colour under the light is the smooth colouring's. For
+  the Mandelbrot set and its Julia sets, the powers 3, 4, 5, 6 and 9, and
+  the three Barnsleys; other formulas are drawn smooth, with a message
+  ("Lit relief is not available for this formula: drawn smooth"), and
+  the file keeps mode 12. With 256 colours (the palette emulator) the
+  light picks from the start of the palette. Mode 12, after smooth log,
+  so every older number keeps its meaning; no symmetry and no boundary
+  tracing for it. `src/engine/looks.c` and `lookshlp.c`, included from
+  `formulas.c`; `looks_calculate` gives `set_fractalc` the loop. Mode
+  numbers past the end are clamped to the last one (they went one over).
+  Help: Lit relief, after Outside coloring mode.
 
 ## Build
 

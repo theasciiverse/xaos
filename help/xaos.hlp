@@ -2036,7 +2036,7 @@ following integers:
 <p>
 <emph>Available as</emph>: command line option, command
 
-<node outcoloring, incoloring, tcolor, fractal>
+<node outcoloring, incoloring, litrelief, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %outcoloring moutcoloring out1 out2 out3 out4 out5 out6 out7 out8 out9 out10 out11 out0
 <head>Outside coloring mode</head>
@@ -2090,11 +2090,35 @@ integers:
 <dd>True-color outcoloring mode. To set exact parameters for truecolor coloring use <a tcolor><tt>outtcoloring</tt></a>.
 <dt>11
 <dd>smooth log
+<dt>12
+<dd><a litrelief>lit relief</a>
 </dl>
 <p>
 <emph>Available as</emph>: command line option, command
 
-<node tcolor, outcoloring, , fractal>
+<node litrelief, outcoloring, tcolor, fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%litrelief out12
+<head>Lit relief</head>
+<p><emph>Syntax</emph>:(outcoloring 12)
+<p>
+The set rises out of the screen like a coin, with a lamp at its upper left:
+every filament catches the light on one side and throws a shadow on the
+other, and the glow around the set turns into hills and valleys.
+<p>
+Along with each orbit XaoS follows its derivative, which says which way the
+landscape of the escape slopes at that point, and lights that slope; the
+color under the light is the <a outcoloring>smooth</a> coloring's. It is
+drawn for the Mandelbrot set and its Julia sets, the powers 3, 4, 5, 6 and 9
+and the three Barnsley formulas. Other formulas have no derivative to follow,
+and are drawn smooth instead, with a message saying so. On a 256-color
+picture, with the <a palettef>palette emulator</a>, the light picks the
+color from the first stretch of the palette, which in the
+<a namedpalettes>named palettes</a> runs from dark to bright.
+<p>
+<emph>Available as</emph>: menu item (Outcoloring mode, Lit relief), command line option, command
+
+<node tcolor, litrelief, , fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %tcolor intcoloring outtcoloring tincoloring toucoloring int0 int1 int2 int3 int4 int5 int6 int7 int8 int9 int10 int11 outt0 outt1 outt2 outt3 outt4 outt5 outt6 outt7 outt8 outt9 outt10 outt11
 <head>Truecolor coloring mode</head>

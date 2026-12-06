@@ -120,7 +120,12 @@ combine_methods (void)
     int i, j;
 #endif
     int angle = (int) cfractalc.angle;
+    /* the modes from 12 out and 11 in (lookshlp.c) have no entries in the
+       formulas' tables: lit relief's light breaks every mirror */
+    static const struct symmetryinfo nosymmetry = { INT_MAX, INT_MAX, 0, NULL };
     const struct symmetryinfo *s1 = cfractalc.currentformula->out + cfractalc.coloringmode, *s2 = cfractalc.currentformula->in + cfractalc.incoloringmode;
+    if (cfractalc.coloringmode >= 12)
+        s1 = &nosymmetry;
     if (angle < 0) {
         angle = 360 - ((-angle) % 360);
     } else
@@ -270,6 +275,13 @@ set_fractalc (fractal_context * context, struct image *img)
         cursymmetry.ysym = cfractalc.rs.mi + INT_MAX;
 
 #ifndef SLOWFUNCPTR
+    {
+        iterationfunc looks = looks_calculate ();  /* may change coloringmode in cfractalc */
+        if (looks != NULL) {
+            cfractalc.calculate[0] = cfractalc.calculate[1] = looks;
+            return;
+        }
+    }
     if ((cfractalc.coloringmode == 9 || cfractalc.coloringmode == 11) && cformula.smooth_calculate != NULL && (cpalette.type & (TRUECOLOR | TRUECOLOR16 | TRUECOLOR24 | GRAYSCALE | LARGEITER))) {
         cfractalc.calculate[0] = cformula.smooth_calculate;
         if (cformula.smooth_calculate_periodicity && cfractalc.periodicity)
