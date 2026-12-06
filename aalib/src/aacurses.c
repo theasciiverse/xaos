@@ -21,13 +21,31 @@ __AA_CONST struct aa_driver curses_d;
 int __curses_is_up;
 int __resized_curses;
 static int uninitcurses;
+static SCREEN *screen;
+
+/* curses up on a screen of its own, and down with it deleted: a program
+   that also sets up and deletes terminals of its own between our turns
+   (XaoS's notcurses driver does) leaves initscr's single screen pointing
+   at a freed terminal, and the next start crashed */
+int __curses_start(void)
+{
+    fflush(stdout);
+    screen = newterm(NULL, stdout, stdin);
+    return screen != NULL;
+}
+
+void __curses_stop(void)
+{
+    endwin();
+    if (screen)
+	delscreen(screen), screen = NULL;
+}
 
 static int curses_init(__AA_CONST struct aa_hardware_params *p, __AA_CONST void *none, struct aa_hardware_params *dest, void **param)
 {
     int a;
     if (!__curses_is_up) {
-	fflush(stdout);
-	if ((initscr()) == NULL)
+	if (!__curses_start())
 	    return 0;
 	__curses_is_up = 1;
 	uninitcurses = 1;
@@ -70,7 +88,7 @@ static void curses_uninit(aa_context * c)
     if (uninitcurses) {
 	uninitcurses = 0;
 	__curses_is_up = 0;
-	endwin();
+	__curses_stop();
     }
 }
 static void curses_getsize(aa_context * c, int *width, int *height)

@@ -197,6 +197,14 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   but `getmaxyx` gives the rows first, so the curses driver swapped width
   and height: a 100x30 terminal got 30 columns by 100 rows. Fixed in
   `aalib/src/aacurses.c`. (Debian's own libaa1 has the same bug.)
+- **AAlib starts again after notcurses.** Its curses drivers brought
+  curses up with `initscr`, which makes one screen for the whole run,
+  and took it down with `endwin`. Between two turns of AAlib the
+  notcurses driver sets up and deletes terminals of its own, so the
+  second switch to text art crashed in `keypad` on a freed terminal
+  (colour, text art, colour, text art). `aalib/src/aacurses.c` now makes
+  a screen with `newterm` each time and deletes it with `delscreen` on
+  the way out, for the keyboard driver (`aacurkbd.c`) as well.
 - **The pointer follows the mouse.** ncurses asks xterm-style terminals
   for presses and releases only, so XaoS saw the pointer only where a
   button went down: a drag did not steer the zoom, fast Julia mode did not

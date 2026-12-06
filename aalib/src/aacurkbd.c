@@ -17,6 +17,8 @@ static int iswaiting;
 static jmp_buf buf;
 extern int __curses_is_up;
 extern volatile int __resized_curses;
+extern int __curses_start(void);
+extern void __curses_stop(void);
 #ifdef GPM_MOUSEDRIVER
 extern int __curses_usegpm;
 #endif
@@ -36,8 +38,7 @@ static void handler(int i)
 static int curses_init(struct aa_context *context, int mode)
 {
     if (!__curses_is_up) {
-	fflush(stdout);
-	if ((initscr()) == NULL)
+	if (!__curses_start())
 	    return 0;
 	__curses_is_up = 1;
 	uninitcurses = 1;
@@ -75,7 +76,7 @@ static void curses_uninit(aa_context * c)
 	refresh();
 	uninitcurses = 0;
 	__curses_is_up = 0;
-	endwin();
+	__curses_stop();
     }
 }
 static int curses_getchar(aa_context * c1, int wait)
