@@ -1,0 +1,18 @@
+; Zircon Zity
+;
+; Mario Markus's Lyapunov fractal for the sequence BBBBBBAAAAAA: golden
+; towers where the logistic map is stable, over a night of chaos.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'lyapunov)
+(lyapseq "BBBBBBAAAAAA")
+(namedpalette 'gold 0)
+(maxiter 600)
+(view 2.75 3.0 2.5 2.0)
+(textposition 'center 'bottom)
+(text "Zircon Zity")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview 3.6 3.05 0.8 0.46)
+(usleep 7000000)

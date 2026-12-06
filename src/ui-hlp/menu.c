@@ -1188,6 +1188,7 @@ uih_registermenus_i18n (void)
     SUBMENU_I ("root", "s", gettext ("File"), "file");
     SUBMENU_I ("root", NULL, gettext ("Edit"), "edit");
     SUBMENU_I ("root", NULL, gettext ("Fractal"), "fractal");
+    SUBMENU_I ("root", NULL, gettext ("Places"), "places");
     SUBMENU_I ("root", NULL, gettext ("Calculation"), "calc");
     SUBMENU_I ("root", "e", gettext ("Filters"), "mfilter");
     SUBMENU_I ("root", NULL, gettext ("Misc"), "misc");
@@ -1201,6 +1202,7 @@ uih_registermenus_i18n (void)
     // So we put the "Stop Replay" item in the UI menu instead
     MENUSEPARATOR_I ("uia");
     MENUNOP_I ("uia", "s", gettext ("Stop replay"), "stopreplay", UI | MENUFLAG_INTERRUPT, uih_replaydisable);
+    SUBMENUNOOPT_I ("animroot", NULL, gettext ("Places"), "places");
     SUBMENUNOOPT_I ("animroot", NULL, gettext ("View"), "uia");
     SUBMENUNOOPT_I ("animroot", NULL, gettext ("Help"), "helpmenu");
     MENUDIALOG_I ("misc", "!", gettext ("Command"), "command", UI, uih_command, dcommand);
@@ -1517,6 +1519,31 @@ uih_filtersw (struct uih_context *c, int n)
         uih_enablefilter (c, n);
 }
 
+/* Places: famous spots, each flown to by its animation in places/
+   (xio_getplace), and the tour, which flies through them all */
+#define PLACE(name, file) {"places", NULL, name, "place_" file, MENU_STRING, MENUFLAG_INTERRUPT | MENUFLAG_NOPLAY | MENUFLAG_NOOPTION, \
+     (void (*)(void)) uih_playplace, 0, file ".xaf"}
+static const menuitem placeitems[] = {
+    {"places", "w", "Tour", "tour", MENU_NOPARAM, MENUFLAG_INTERRUPT | MENUFLAG_NOPLAY | MENUFLAG_NOOPTION, (void (*)(void)) uih_playtour},
+    {"places", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
+    PLACE ("Seahorse Valley", "seahorse"),
+    PLACE ("Elephant Valley", "elephant"),
+    PLACE ("Triple Spiral Valley", "triple"),
+    PLACE ("Scepter Valley", "scepter"),
+    PLACE ("A Deep Minibrot", "minibrot"),
+    PLACE ("The Bulb Garden", "bulbs"),
+    {"places", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
+    PLACE ("Douady's Rabbit", "rabbit"),
+    PLACE ("Julia Island", "island"),
+    {"places", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
+    PLACE ("The Burning Ship's Masts", "ship"),
+    PLACE ("The Perpendicular Ship", "perpship"),
+    PLACE ("Buffalo Forest", "buffalo"),
+    PLACE ("Zircon Zity", "zircon"),
+    PLACE ("Nova", "nova"),
+};
+#undef PLACE
+
 static menuitem *formulaitems;
 static menuitem *filteritems;
 static char (*keys)[2];
@@ -1567,6 +1594,7 @@ uih_registermenus (void)
     /* 0 to 9; True-color (10) is a submenu, smooth log (11) and ours below */
     menu_genernumbered (10, "moutcoloring", outcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setoutcoloringmode, uih_selectedoutcoloring, "out");
     menu_add (smoothlogitem, NITEMS (smoothlogitem));
+    menu_add (placeitems, NITEMS (placeitems));
 
     menu_genernumbered (nnamedpalettes, "namedpalettes", namedpalettenames, NULL, MENU_INT, UI | MENUFLAG_RADIO, uih_namedpalettemenu, uih_selectednamedpalette, "npalette");
 
@@ -1619,6 +1647,7 @@ uih_unregistermenus (void)
 
     menu_delnumbered (10, "out");
     menu_delete (smoothlogitem, NITEMS (smoothlogitem));
+    menu_delete (placeitems, NITEMS (placeitems));
     menu_delete (looksoutitems, NITEMS (looksoutitems));
 
     menu_delnumbered (nnamedpalettes, "npalette");

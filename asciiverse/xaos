@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts XaoS. It finds its help, tutorials, examples and tutorial texts
+# Starts XaoS. It finds its help, tutorials, places, examples and tutorial texts
 # beside the binary it was started as, so it is started by its full path:
 # lib/ beside this script in an av install, /usr/lib/xaos in a system
 # package. It saves positions, animations and images in the folder it runs

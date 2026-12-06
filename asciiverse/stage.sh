@@ -1,7 +1,7 @@
 #!/bin/sh
 # Lays out the av archive in stage/: the start script at the top, XaoS in
 # lib/ with the data it looks for beside itself (help/, tutorial/,
-# catalogs/ and examples/, the examples in one folder as upstream's
+# places/, catalogs/ and examples/, the examples in one folder as upstream's
 # `make install` puts them), the licences beside them.
 # On Windows (after build.sh made xaos.exe) there is no start script: av
 # starts xaos.exe at the top, and the data sits beside it, where XaoS
@@ -17,9 +17,10 @@ else
   cp asciiverse/xaos stage/xaos
   cp xaos stage/lib/xaos
 fi
-mkdir -p "$data/help" "$data/tutorial" "$data/catalogs" "$data/examples"
+mkdir -p "$data/help" "$data/tutorial" "$data/places" "$data/catalogs" "$data/examples"
 cp help/xaos.hlp "$data/help/"
 cp tutorial/*.xaf tutorial/*.xhf "$data/tutorial/"
+cp places/*.xaf "$data/places/"
 cp catalogs/*.cat "$data/catalogs/"
 cp examples/*/*.xaf examples/*/*.xpf examples/README "$data/examples/"
 cp COPYING README.md PATCHES.md stage/

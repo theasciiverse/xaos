@@ -1,0 +1,19 @@
+; Elephant Valley
+;
+; On the other side of the set, east of the main body, a parade of
+; elephants walks the valley with their trunks curled, lit from the
+; upper left so every trunk stands out.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'mandel)
+(namedpalette 'gold 0)
+(outcoloring 12)
+(maxiter 1000)
+(view -0.75 0 2.5 2.5)
+(textposition 'center 'bottom)
+(text "Elephant Valley")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview 0.2925 0.0155 0.012 0.012)
+(usleep 9000000)

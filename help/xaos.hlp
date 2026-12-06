@@ -1036,6 +1036,7 @@ available in this registry.
 <p><submenu><a file>File</a>
 <p><submenu><a edit>Edit</a>
 <p><submenu><a fractal>Fractal</a>
+<p><submenu><a places>Places</a>
 <p><submenu><a calc>Calculation</a>
 <p><submenu><a mfilter>Filters</a>
 <p><submenu><a ui>UI</a>
@@ -1058,6 +1059,7 @@ currently available submenus. During animation another menu is displayed--the
 <menuitems><center>
 <p><submenu><a file>File</a>
 <p><submenu><a fractal>Fractal</a>
+<p><submenu><a places>Places</a>
 <p><submenu><a calc>Calculation</a>
 <p><submenu><a mfilter>Filters</a>
 <p><submenu><a ui>UI</a>
@@ -1074,6 +1076,7 @@ This menu is displayed at the top of the screen when animation replay is active.
 <menuitems><center>
 <p><submenu><a file>File</a>
 <p><a stopreplay>Stop replay</a>
+<p><submenu><a places>Places</a>
 <p><submenu><a helpmenu>Help</a>
 <p><submenu><a ui>UI</a>
 </center></menuitems>
@@ -1652,7 +1655,7 @@ not have an analogue on your platform (there is no clipboard in a terminal).
 <p>
 <emph>Available as</emph>: menu item
 
-<node fractal, edit, calc, menus>
+<node fractal, edit, places, menus>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %fractal
 <menuhead><head>Fractal</head></menuhead>
@@ -2198,7 +2201,81 @@ integers:
 <p>
 <emph>Available as</emph>: command line option, command
 
-<node calc, fractal, mfilter, menus>
+<node places, fractal, calc, menus>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%places place_seahorse place_elephant place_triple place_scepter place_minibrot place_bulbs place_rabbit place_island place_ship place_perpship place_buffalo place_zircon place_nova
+<menuhead><head>Places</head></menuhead>
+Every fractal explorer has a map of favourite haunts, and this is XaoS's.
+Pick one and XaoS flies you there from the whole fractal, with the place's
+name below the picture on the way, and leaves you on arrival with the
+palette and coloring chosen for it, ready to zoom on by hand:
+<dl>
+<dt>Seahorse Valley
+<dd>The crack between the Mandelbrot set's body and its biggest bulb, where
+the edge curls into rows of seahorse tails. In Ice, smooth.
+<dt>Elephant Valley
+<dd>East of the body, a parade of elephants with curled trunks. In Gold,
+lit relief.
+<dt>Triple Spiral Valley
+<dd>Next to the period-3 bulb, where the spirals turn with three arms
+instead of two. In Ocean, lit relief.
+<dt>Scepter Valley
+<dd>Far along the needle, between the period-4 and period-8 bulbs, combed
+into filaments by the stripe average. In Sunset.
+<dt>A Deep Minibrot
+<dd>A whole new Mandelbrot set four hundred thousand times down the
+seahorse spiral, period 39. In Magma, smooth.
+<dt>The Bulb Garden
+<dd>The period-3 bulb and its children, each colored by the period of its
+cycle. In Ember.
+<dt>Douady's Rabbit
+<dd>A Julia set that grows from a circle into the famous rabbit as its seed
+travels out. In Nebula, lit relief.
+<dt>Julia Island
+<dd>The Julia set of a seed on the edge of Seahorse Valley, breaking up from
+a circle into an island of spirals. In Viridis, smooth.
+<dt>The Burning Ship's Masts
+<dd>The armada off the Burning Ship's bow, masts and rigging like flames.
+In Ember, smooth.
+<dt>The Perpendicular Ship
+<dd>A temple on a long pier over a violet sea. In Magma, smooth.
+<dt>Buffalo Forest
+<dd>Frozen trees growing out of a frosted lake at the Buffalo's left edge.
+In Forest, smooth.
+<dt>Zircon Zity
+<dd>Mario Markus's golden towers, the <a lyapunov>Lyapunov</a> fractal for
+BBBBBBAAAAAA. In Gold.
+<dt>Nova
+<dd>The <a nova>Nova</a> fractal's black set in a sea of contour lines. In
+Ocean.
+</dl>
+<p>
+Each place is a small animation file in the <tt>places</tt> folder beside
+the <tt>tutorial</tt> folder, written in the same language as the
+<a animf>tutorials</a>, so it is easy to read one and write your own
+(open it with File, Replay). While XaoS flies, the bar shows the
+<a animroot>animation menu</a>: Places is there too, so you can change your
+mind on the way, and <tt>s</tt> stops the flight where it is.
+<menuitems><center>
+<p><a tour>Tour</a>
+</center></menuitems>
+<node tour, , , places>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%tour
+<head>Tour</head>
+Lean back. The tour flies from place to place through every one of the
+<a places>Places</a>, a name under each on the way in, a few seconds to
+look around, then out to the whole fractal and on to the next, from
+seahorses to rabbits to burning ships. When the last place is done it
+starts again, for as long as you like to watch.
+<p>
+Any key ends it, and the picture stays where the tour was: it is a good way
+to find somewhere to start exploring. The key is <tt>w</tt>, and the tour is
+<tt>places/tour.xaf</tt>, an animation file you can change.
+<p>
+<emph>Available as</emph>: menu item
+
+<node calc, places, mfilter, menus>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %calc
 

@@ -2,6 +2,7 @@
 #define FCONFIG_H
 #include <config.h>
 #define TUTORIALPATH DATAPATH"/tutorial/"
+#define PLACESPATH DATAPATH"/places/"
 #define EXAMPLESPATH DATAPATH"/examples/"
 #define CATALOGSPATH DATAPATH"/catalogs/"
 #define HELPPATH DATAPATH"/help/xaos.hlp"

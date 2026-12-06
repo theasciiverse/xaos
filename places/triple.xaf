@@ -1,0 +1,20 @@
+; Triple Spiral Valley
+;
+; In the valley between the body and its period-3 bulb, every orbit
+; circles three points before it escapes, so the spirals turn with three
+; arms instead of the seahorses' two: a whirlpool in relief, seven
+; thousand times smaller than the set.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'mandel)
+(namedpalette 'ocean 0)
+(outcoloring 12)
+(maxiter 2000)
+(view -0.75 0 2.5 2.5)
+(textposition 'center 'bottom)
+(text "Triple Spiral Valley")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview -0.08655 0.65555 0.00035 0.00035)
+(usleep 10000000)

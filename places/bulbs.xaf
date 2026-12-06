@@ -1,0 +1,19 @@
+; The Bulb Garden
+;
+; The period-3 bulb and its children, each one coloured by the
+; period of its cycle, so every bulb has a colour of its own.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'mandel)
+(namedpalette 'ember 0)
+(outcoloring 9)
+(incoloring 14)
+(maxiter 1000)
+(view -0.75 0 2.5 2.5)
+(textposition 'center 'bottom)
+(text "The Bulb Garden")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview -0.2 0.75 0.75 0.75)
+(usleep 6000000)

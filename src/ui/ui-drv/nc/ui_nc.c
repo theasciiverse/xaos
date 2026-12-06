@@ -734,6 +734,9 @@ nc_processevents (int wait, int *mx, int *my, int *mb, int *k)
         if ((ni.modifiers & NCKEY_MOD_CTRL) && (id == 'c' || id == 'C')) {
             ui_quit ();
         }
+        /* the tour plays until a key is pressed, any key */
+        if (!ncgui_modal () && ui_tourkey ())
+            continue;
         /* the menus, dialogs and help take what they want first */
         if (ncgui_key (id, &ni))
             continue;

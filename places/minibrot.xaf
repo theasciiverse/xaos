@@ -1,0 +1,18 @@
+; A Deep Minibrot
+;
+; Four hundred thousand times down the seahorse spiral sits a whole new
+; Mandelbrot set, period 39, ringed by everything passed on the way.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'mandel)
+(namedpalette 'magma 0)
+(outcoloring 9)
+(maxiter 3000)
+(view -0.75 0 2.5 2.5)
+(textposition 'center 'bottom)
+(text "A Deep Minibrot")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview -0.743642301657886 0.131826519812595 0.000006 0.000006)
+(usleep 14000000)

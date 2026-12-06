@@ -93,6 +93,7 @@ the main I/O routines are in the xstdio file
     xio_file xio_getcatalog (const char *name);
     xio_file xio_gethelp (void);
     xio_file xio_gettutorial (const char *name, xio_path result);
+    xio_file xio_getplace (const char *name, xio_path result);
 
 /*look trought directory with examples, choose one file, open it (and return
  *descriptor+put name into name parameter*/

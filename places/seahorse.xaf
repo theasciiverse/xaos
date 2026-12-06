@@ -1,0 +1,19 @@
+; Seahorse Valley
+;
+; The crack between the Mandelbrot set's body and its biggest bulb,
+; where the edge curls into rows of seahorse tails, each one
+; spiralling down into smaller seahorses.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'mandel)
+(namedpalette 'ice 0)
+(outcoloring 9)
+(maxiter 1000)
+(view -0.75 0 2.5 2.5)
+(textposition 'center 'bottom)
+(text "Seahorse Valley")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview -0.7453 0.1127 0.0065 0.0065)
+(usleep 9000000)

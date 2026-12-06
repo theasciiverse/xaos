@@ -450,6 +450,7 @@ uih_replaydisable (struct uih_context *uih)
         uih_setcomplettehandler (uih, NULL, NULL);
         uih_clear_lines (uih);
         free (uih->playc->directory);
+        free (uih->playc->loopname);
         free (uih->playc);
         uih_display (uih);
     }
@@ -916,6 +917,17 @@ uih_playupdate (struct uih_context *uih)
                 uih_message (uih, errtext);
             }
             /*errstring[255]=0; */
+        }
+        if (xio_feof (FD) && parsenext && !errstring && uih->playc->loopname && !uih->playc->level) {
+            /* the tour: from the start again, at once */
+            xio_file f = xio_ropen (uih->playc->loopname);
+            if (f != XIO_FAILED) {
+                xio_close (FD);
+                FD = f;
+                uih->playc->line = 1;
+                uih->playc->playframe++;
+                continue;
+            }
         }
         if ((xio_feof (FD) && parsenext) || errstring) {
             uih_replaydisable (uih);

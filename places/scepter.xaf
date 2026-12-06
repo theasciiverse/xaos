@@ -1,0 +1,19 @@
+; Scepter Valley
+;
+; Far west along the needle, where the period-4 bulb meets the smaller
+; period-8 one, drawn with the stripe average: the colour follows the paths the
+; orbits take, in long combed filaments.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'mandel)
+(namedpalette 'sunset 0)
+(outcoloring 15)
+(maxiter 1000)
+(view -0.75 0 2.5 2.5)
+(textposition 'center 'bottom)
+(text "Scepter Valley")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview -1.36 0 0.12 0.12)
+(usleep 8000000)

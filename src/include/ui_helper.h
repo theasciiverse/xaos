@@ -107,6 +107,7 @@ extern "C"
         int line;
         struct uih_lines lines;
         int morphlinetimes[2];
+        char *loopname;         /* the tour: played again from the start */
     };
 #define SQR(val) (((double)(val))*(val))
 #define MORPHVALUE(time,len,starttime,endtime) \
@@ -446,6 +447,9 @@ extern "C"
     int uih_replayenable (struct uih_context *uih, xio_file f, xio_constpath filename, int animroot);
     void uih_command (struct uih_context *uih, const char *command);
     void uih_playtutorial (struct uih_context *c, const char *name);
+    void uih_playplace (struct uih_context *c, const char *name);
+    void uih_playtour (struct uih_context *c);
+    int uih_tourplaying (struct uih_context *c);
 
 /* Easy to use functions for handling save/load*/
     void uih_loadfile (struct uih_context *uih, xio_constpath d);

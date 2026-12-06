@@ -654,6 +654,46 @@ uih_playtutorial (struct uih_context *c, const char *name)
     }
 }
 
+/* Places: a famous spot, flown to by its animation in places/. A replay
+   already playing (a tutorial, the tour, another place) gives way to it. */
+void
+uih_playplace (struct uih_context *c, const char *name)
+{
+    xio_pathdata tmp;
+    xio_file f;
+
+    f = xio_getplace (name, tmp);
+    if (f == NULL) {
+        uih_error (c, gettext ("Places not found. Reinstall XaoS"));
+        return;
+    }
+    if (c->play)
+        uih_replaydisable (c);
+    uih_replayenable (c, f, tmp, 1);
+}
+
+/* the tour: places/tour.xaf, which flies from place to place, played
+   over and over until a key is pressed (ui_tourkey) */
+void
+uih_playtour (struct uih_context *c)
+{
+    uih_playplace (c, "tour.xaf");
+    if (c->play) {
+        xio_pathdata tmp;
+        xio_file f = xio_getplace ("tour.xaf", tmp);
+        if (f != NULL) {
+            xio_close (f);
+            c->playc->loopname = mystrdup (tmp);
+        }
+    }
+}
+
+int
+uih_tourplaying (struct uih_context *c)
+{
+    return c->play && c->playc->loopname != NULL;
+}
+
 void
 uih_loadexample (struct uih_context *c)
 {

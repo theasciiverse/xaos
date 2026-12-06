@@ -133,6 +133,7 @@ extern "C"
     void ui_menu (const char *text);
     void ui_menuactivate (const menuitem * item, dialogparam * d);
     int ui_key (int);
+    int ui_tourkey (void);
     void ui_loadstr (const char *data);
     xio_path ui_getfile (const char *basename, const char *extension);
     void ui_help (const char *name);

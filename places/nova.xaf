@@ -1,0 +1,17 @@
+; Nova
+;
+; Newton's method for z^3 = 1 with c added at every step: a black set,
+; where the iteration never settles, in a sea of contour lines.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'nova)
+(namedpalette 'ocean 0)
+(maxiter 200)
+(view -0.4 0 2.4 1.8)
+(textposition 'center 'bottom)
+(text "Nova")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview -0.45 0 0.5 0.5)
+(usleep 7000000)

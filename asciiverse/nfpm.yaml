@@ -41,6 +41,9 @@ contents:
   - src: stage/lib/tutorial
     dst: /usr/lib/xaos/tutorial
     type: tree
+  - src: stage/lib/places
+    dst: /usr/lib/xaos/places
+    type: tree
   - src: stage/lib/catalogs
     dst: /usr/lib/xaos/catalogs
     type: tree

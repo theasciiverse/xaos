@@ -357,6 +357,35 @@ xio_gettutorial (const char *name, xio_path tmp)
     return (f);
 }
 
+/* a place to fly to (Places, and the tour), from places/ beside the binary
+   or the tutorials' other homes, found as xio_gettutorial finds those */
+xio_file
+xio_getplace (const char *name, xio_path tmp)
+{
+    int i;
+    xio_file f = XIO_FAILED;
+    static const xio_constpath paths[] = {
+        PLACESPATH,
+#ifndef _plan9_
+        "\01" XIO_PATHSEPSTR "places" XIO_PATHSEPSTR,
+        "\01" XIO_PATHSEPSTR ".." XIO_PATHSEPSTR "places" XIO_PATHSEPSTR,
+        "." XIO_PATHSEPSTR "places" XIO_PATHSEPSTR,
+        ".." XIO_PATHSEPSTR "places" XIO_PATHSEPSTR,
+#else
+        "./places/",
+        "../places/",
+#endif
+    };
+
+    for (i = 0; i < (int) (sizeof (paths) / sizeof (char *)) && f == XIO_FAILED; i++) {
+        char *p = xio_fixpath (paths[i]);
+        xio_addfname (tmp, p, name);
+        f = xio_ropen (tmp);
+        free (p);
+    }
+    return (f);
+}
+
 int
 xio_exist (xio_constpath name)
 {

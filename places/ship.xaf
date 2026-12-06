@@ -1,0 +1,18 @@
+; The Burning Ship's Masts
+;
+; Off the bow of the Burning Ship sails a smaller ship, its masts
+; and rigging flickering like flames.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'burningship)
+(namedpalette 'ember 0)
+(outcoloring 9)
+(maxiter 600)
+(view -0.3 -0.62 3.6 2.7)
+(textposition 'center 'bottom)
+(text "The Burning Ship's Masts")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview -1.762 -0.035 0.09 0.0675)
+(usleep 9000000)

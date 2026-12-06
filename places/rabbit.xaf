@@ -1,0 +1,20 @@
+; Douady's Rabbit
+;
+; A Julia set grows from a circle into Douady's rabbit, every ear
+; and foot a rabbit again, embossed in nebula colours.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'mandel)
+(namedpalette 'nebula 0)
+(outcoloring 12)
+(maxiter 1000)
+(juliaseed 0 0)
+(julia #t)
+(view 0 0 3.2 3.2)
+(textposition 'center 'bottom)
+(text "Douady's Rabbit")
+(usleep 1500000)
+(smoothmorph 'julia 1500000 2500000)
+(morphjulia -0.123 0.745)
+(usleep 7000000)

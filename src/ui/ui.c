@@ -510,6 +510,18 @@ ui_drawministatus (uih_context * uih, void *data)
     xprint (uih->image, uih->font, 0, ministatusstart, statustext, FGCOLOR (uih), BGCOLOR (uih), 0);
 }
 
+/* a key while the tour plays ends it, and goes no further: the picture
+   stays where the tour was, to explore from there */
+int
+ui_tourkey (void)
+{
+    if (uih == NULL || !uih_tourplaying (uih))
+        return 0;
+    uih_replaydisable (uih);
+    uih_message (uih, gettext ("Tour ended: explore from here"));
+    return 1;
+}
+
 static void
 ui_noguisw (uih_context * uih)
 {

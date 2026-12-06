@@ -58,6 +58,9 @@ render f zoom.xaf 256
 echo "== render, truecolor"
 render t zoom.xaf truecolor
 
+echo "== a place, from places/ beside xaos.exe"
+render p "$root/stage/places/seahorse.xaf" truecolor
+
 echo "== a random example, found beside xaos.exe, three times"
 # Load random example inside an animation used to end the animation's own
 # replay and crash on what it had freed (src/ui-hlp/play.c, uih_load)

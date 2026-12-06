@@ -31,6 +31,8 @@ why, is in PATCHES.md; upstream's own README is README.upstream.md.
   Fractal menu). **[** and **]**: the power of Morphing power.
 - **c** and **f**: outside and inside colouring. **p**: a random palette.
   **y**: colour cycling (left and right set its speed).
+- **w**: the tour, a flight through famous places one after another
+  until you press a key; the Places menu flies to any one of them.
 - **e**: filters. **n**: the next renderer, from the
   terminal's pixels through ever coarser blocks down to ASCII and round
   again. **q**: quit.
@@ -47,6 +49,13 @@ while you fly. The command line chooses too:
 ```sh
 xaos -blitter sextant     # auto, pixel, octant, sextant, quadrant, half, braille, ascii
 ```
+
+Places, on the menu bar, flies to the sights everyone zooms to:
+Seahorse and Elephant Valleys, a minibrot four hundred thousand times
+down, Douady's rabbit, the Burning Ship's masts, Zircon Zity and more,
+each in colours picked for it. Tour flies through them all, a name
+under each, and loops until a key brings you back to explore from
+wherever it was.
 
 The Help menu has animated tutorials: an introduction to fractals, the
 fractal types, XaoS's features, and more, several in other languages too.

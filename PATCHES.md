@@ -379,6 +379,37 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   the default one, and a saved Mandelbrot^9 carried the user formula
   along. It now asks the formula itself (`SFFE_FRACTAL`,
   `src/ui-hlp/save.c`).
+- **Places, and a tour.** A new menu on the bar, Places, holds thirteen
+  of the sights every fractal explorer knows, and XaoS flies to each from
+  the whole fractal, its name below the picture on the way: Seahorse,
+  Elephant, Triple Spiral and Scepter Valleys, a minibrot of period 39
+  four hundred thousand times down the seahorse spiral, the Bulb Garden
+  (inside coloured by period), Douady's Rabbit and Julia Island (Julia
+  sets that grow out of a circle as their seed moves), the Burning Ship's
+  Masts, the Perpendicular Ship, Buffalo Forest, Zircon Zity and Nova.
+  Each is set in its own named palette and colouring (Ice and smooth,
+  Gold and lit relief, Sunset and stripe average, Ember and period, ...),
+  so the place arrives looking its best and is yours to explore on.
+  Tour (key w, free) flies through them all, a few seconds at each and
+  back out to the whole fractal between them, and starts again until a
+  key is pressed; that key does nothing else, and the picture stays where
+  the tour was.
+  XaoS's own animation language does the flying: each place is a short
+  animation file in a new folder, `places/`, beside `tutorial/`
+  (`(morphview ...)` for a dive, `(morphjulia ...)` for a Julia set, the
+  name by `(text ...)`), and the tour is `places/tour.xaf`, which
+  `(load ...)`s them in turn. `xio_getplace` (`src/util/xstdio.c`) finds
+  the folder where `xio_gettutorial` finds `tutorial/`, the binary's own
+  folder first, which Windows reports through `GetModuleFileName`. The
+  replay starts over when the tour reaches its end (`loopname` in the play
+  context, `src/ui-hlp/play.c`), and the notcurses driver hands any key
+  to `ui_tourkey` before the menus get it, unless a menu or dialog is
+  open. Places is on the bar during replays as well, so another place can
+  be picked mid-flight; the places' items are their own table
+  (`placeitems`, `src/ui-hlp/menu.c`), so the fixed menu table gains only
+  the two Places titles (223 of 250). `asciiverse/stage.sh`,
+  `asciiverse/nfpm.yaml` and the Windows zip ship `places/`, and the
+  Windows smoke test renders a place from it. Help: Places and Tour.
 
 ## Build
 
@@ -437,7 +468,7 @@ CLANGARM64 for Arm, made and tested only on GitHub's Windows runners.
   are the same upstream releases, already built for both Windows
   architectures. xaos.exe needs only Windows' own DLLs (the C runtime,
   kernel32, user32, advapi32, ws2_32, secur32), which CI checks.
-- **The data beside xaos.exe.** XaoS looks for help/, tutorial/,
+- **The data beside xaos.exe.** XaoS looks for help/, tutorial/, places/,
   catalogs/ and examples/ in the folder of the binary it was started as,
   which it took from `argv[0]`; started from `PATH`, that holds no folder
   on Windows. `src/util/xstdio.c` asks Windows (`GetModuleFileName`)
@@ -497,10 +528,10 @@ licences. The Windows build also links libiconv, LGPL-2.1-or-later.
   it from, or your home folder when that is the install folder (av starts
   titles there), so saved files outlive an uninstall.
 - `asciiverse/stage.sh`: the archive, with the start script, `lib/xaos`
-  and `lib/{help,tutorial,catalogs,examples}` (the examples in one folder,
+  and `lib/{help,tutorial,places,catalogs,examples}` (the examples in one folder,
   as upstream's `make install` does), COPYING,
   COPYING.notcurses, COPYING.ncurses, README.md and this file. On
-  Windows: xaos.exe and the four folders at the top, without the start
+  Windows: xaos.exe and the five folders at the top, without the start
   script.
 - `asciiverse/ci/windows-smoke.sh`: the Windows tests above.
 - `asciiverse/nfpm.yaml`: .deb, .rpm and Arch packages, everything in
