@@ -927,8 +927,12 @@ void
 uih_load (struct uih_context *uih, xio_file f, xio_constpath filename)
 {
     nonblockmode = 1;
-    uih_replayenable (uih, f, filename, 0);
-    uih_replaydisable (uih);
+    /* not while an animation plays (Load random example in one): that
+       replay is not ours to end, and ending it freed what it still used */
+    if (uih_replayenable (uih, f, filename, 0))
+        uih_replaydisable (uih);
+    else if (f != XIO_FAILED)
+        xio_close (f);
     nonblockmode = 0;
 }
 
