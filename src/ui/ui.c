@@ -769,15 +769,15 @@ ui_setdriver (uih_context * c, int d)
 
 #ifdef NC_DRIVER
 /* View, Renderer: every way XaoS can draw in a terminal, in one menu: the
-   Notcurses blitters (ui_nc.c), then AAlib's text art, which is the aa
-   driver. The Driver and Blitter submenus it replaces stay as commands. */
+   Notcurses blitters (ui_nc.c). The Blitter submenu it replaces stays as a
+   command. */
 extern int nc_renderers (void);
 extern const char *nc_renderername (int);
 extern int nc_renderer (void);
 extern void nc_setrenderer (int);
 extern void nc_renderermessage (char *, int);
-static int ncdriver = -1, aadriver = -1;
-static int nrenderers;          /* the blitters, and AAlib if built in */
+static int ncdriver = -1;
+static int nrenderers;          /* the blitters */
 static int renderermsg;         /* say what it is once it draws */
 static menuitem *rendereritems;
 static int nrendereritems;
@@ -795,8 +795,6 @@ ui_finddriver (const char *name)
 static int
 ui_renderer (void)
 {
-    if (aadriver >= 0 && driver == drivers[aadriver])
-        return nc_renderers ();
     return nc_renderer ();
 }
 
@@ -809,14 +807,10 @@ ui_rendererselected (uih_context * c, int m)
 static void
 ui_setrenderer (uih_context * c, int m)
 {
-    if (m < nc_renderers ()) {
-        nc_setrenderer (m);
-        if (driver == drivers[ncdriver])
-            ui_call_resize ();
-        else
-            todriver = ncdriver + 1;
-    } else if (aadriver >= 0 && driver != drivers[aadriver])
-        todriver = aadriver + 1;
+    if (m < 0 || m >= nc_renderers ())
+        return;
+    nc_setrenderer (m);
+    ui_call_resize ();
     renderermsg = 1;
 }
 
@@ -831,12 +825,9 @@ ui_renderermessage (void)
 {
     char s[256];
     renderermsg = 0;
-    if (aadriver >= 0 && driver == drivers[aadriver])
-        snprintf (s, sizeof (s), "Renderer: text art, black and white");
-    else if (driver == drivers[ncdriver])
-        nc_renderermessage (s, sizeof (s));
-    else
+    if (driver != drivers[ncdriver])
         return;
+    nc_renderermessage (s, sizeof (s));
     /* in place of the menu entry's name, which XaoS shows as it chooses */
     uih_clearmessages (uih);
     uih_message (uih, s);
@@ -858,10 +849,9 @@ ui_registerrenderers (void)
     menuitem *item;
     int i;
     ncdriver = ui_finddriver ("notcurses");
-    aadriver = ui_finddriver ("aa");
     if (ncdriver < 0)
         return;
-    nrenderers = nc_renderers () + (aadriver >= 0);
+    nrenderers = nc_renderers ();
     if (nrenderers > 16)
         nrenderers = 16;
     nrendereritems = nrenderers + 2;
@@ -875,7 +865,7 @@ ui_registerrenderers (void)
         item[i].type = MENU_INT;
         item[i].flags = MENUFLAG_RADIO | RENDERERFLAGS;
         item[i].iparam = i;
-        item[i].name = i < nc_renderers ()? nc_renderername (i) : "Text art, black and white (AAlib)";
+        item[i].name = nc_renderername (i);
         item[i].function = (void (*)(void)) ui_setrenderer;
         item[i].control = (int (*)(void)) ui_rendererselected;
     }

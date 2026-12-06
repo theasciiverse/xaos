@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds XaoS with its terminal drivers as ./xaos: notcurses (the fractal in
-# colour, the default) and AAlib on curses (text, -driver aa).
+# Builds XaoS with its terminal driver as ./xaos: notcurses, the fractal in
+# colour.
 #
 # Upstream's configure looks for a system AAlib and wants gettext; here
 # everything the program needs is built from source into av-build/ and
@@ -11,10 +11,8 @@
 #     screen and others), so it starts even where no terminfo is installed
 #   - libunistring and notcurses-core, compiled from its sources with
 #     asciiverse/include/notcurses/ in place of its CMake (no multimedia)
-#   - AAlib from aalib/ (1.4rc5 with Debian's patches), compiled with only
-#     its curses drivers, from asciiverse/include/aalib/config.h
 # XaoS itself is compiled the same way, from asciiverse/include/xaos/
-# (aconfig.h and version.h in place of configure's), terminal drivers only
+# (aconfig.h and version.h in place of configure's), the notcurses driver
 # and without gettext (its menus are English; the tutorials keep their own
 # translations in catalogs/).
 #
@@ -132,27 +130,6 @@ if [ ! -f "$prefix/lib/libnotcurses-core.a" ] || [ -n "$(find "$root/asciiverse/
   ranlib "$prefix/lib/libnotcurses-core.a"
 fi
 
-# AAlib: the library's sources minus the drivers for X11, S-Lang, GPM, the
-# Linux console, DOS and OS/2
-if [ ! -f "$prefix/lib/libaa.a" ] || [ -n "$(find "$root/aalib/src" "$root/asciiverse/include/aalib" -newer "$prefix/lib/libaa.a" -type f)" ]; then
-  rm -rf "$deps/aalib-obj" && mkdir -p "$deps/aalib-obj"
-  for f in aafont aafonts aavyhen aamktabl aamem aaprintf aahelp aafastre fontgl font16 \
-           font14 fontx16 fontx13 fontx13b fontcour aarec font9 font8 fontline aacurses \
-           aacurkbd aacurmou aalib aaflush aarender aaout aain aaedit aaregist aakbdreg \
-           aamoureg aasave aastdout aastdin aaparse aaimgwidth aaimgheight aascrwidth \
-           aascrheight aammwidth aammheight aaimage aatext aacurrfnt aaattrs aaputpixel \
-           aarecfunc; do
-    # shellcheck disable=SC2086
-    cc $cflags -w -I"$root/asciiverse/include/aalib" -I"$root/asciiverse/include/compat" \
-      -I"$root/aalib/src" -I"$prefix/include" -c "$root/aalib/src/$f.c" -o "$deps/aalib-obj/$f.o"
-  done
-  rm -f "$prefix/lib/libaa.a"
-  ar rc "$prefix/lib/libaa.a" "$deps"/aalib-obj/*.o
-  ranlib "$prefix/lib/libaa.a"
-  mkdir -p "$prefix/include"
-  cp "$root/aalib/src/aalib.h" "$prefix/include/"
-fi
-
 cd "$root/src"
 srcs="
   engine/formulas.c engine/fractal.c engine/btrace.c engine/palettef.c engine/emboss.c
@@ -167,7 +144,7 @@ srcs="
   util/png.c util/catalog.c util/thread.c util/xstring.c util/help.c util/xerror.c
   util/xshl.c util/xldio.c util/xstdio.c util/xmenu.c util/timers.c
   sffe/sffe.c sffe/sffe_cmplx_gsl.c
-  ui/ui-drv/aa/ui_aa.c ui/ui-drv/nc/ui_nc.c ui/ui-drv/nc/nc_gui.c"
+  ui/ui-drv/nc/ui_nc.c ui/ui-drv/nc/nc_gui.c"
 static="-static"
 iconv=""
 [ "$(uname)" = Darwin ] && static="" iconv="-liconv"
@@ -175,7 +152,7 @@ rm -f "$root/xaos"
 # shellcheck disable=SC2086
 cc $cflags -fomit-frame-pointer -w -DSFFE_USING -DSFFE_CMPLX_GSL \
   -I"$root/asciiverse/include/xaos" -I"$root/asciiverse/include/compat" -Iinclude \
-  -I"$prefix/include" -I"$nc/include" $srcs $static -L"$prefix/lib" -laa -lnotcurses-core \
+  -I"$prefix/include" -I"$nc/include" $srcs $static -L"$prefix/lib" -lnotcurses-core \
   $curses -lunistring $iconv -lgsl -lpng -lz -lm -lpthread \
   -o "$root/xaos"
 strip "$root/xaos"

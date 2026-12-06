@@ -12,7 +12,6 @@ cp tutorial/*.xaf tutorial/*.xhf stage/lib/tutorial/
 cp catalogs/*.cat stage/lib/catalogs/
 cp examples/*/*.xaf examples/*/*.xpf examples/README stage/lib/examples/
 cp COPYING README.md PATCHES.md stage/
-cp aalib/COPYING stage/COPYING.AAlib
 # notcurses has only its COPYRIGHT notice; Apache-2.0 wants the licence too
 cat av-build/notcurses/COPYRIGHT - asciiverse/Apache-2.0.txt > stage/COPYING.notcurses <<'EOF'
 

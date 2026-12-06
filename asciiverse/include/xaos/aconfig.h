@@ -3,7 +3,6 @@
    (colour, the default) and AAlib (text), for Linux (musl or glibc) and
    macOS. */
 #define NC_DRIVER 1
-#define AA_DRIVER 1
 /* not a real folder: the data is found next to the binary ("\01" paths in
    src/util/xstdio.c), wherever the archive or package puts it */
 #define DATAPATH "/nonexistent/XaoS"

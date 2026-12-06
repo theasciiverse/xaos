@@ -22,14 +22,11 @@
 /*drivers registry */
 #include <config.h>
 #include <ui.h>
-extern const struct ui_driver aalib_driver, nc_driver;
-/* the terminal drivers: notcurses (colour) first, the default; AAlib (text) */
+extern const struct ui_driver nc_driver;
+/* the one driver: notcurses, the fractal in a terminal */
 const struct ui_driver *const drivers[] = {
 #ifdef NC_DRIVER
     &nc_driver,
-#endif
-#ifdef AA_DRIVER
-    &aalib_driver,
 #endif
     NULL
 };
