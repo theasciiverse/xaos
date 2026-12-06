@@ -92,6 +92,7 @@ const char *const incolorname[] = {
     "point trap",               /* 11 on: Asciiverse's, in lookshlp.c and looks.c */
     "cross trap",
     "stripe average",
+    "period",
     NULL
 };
 

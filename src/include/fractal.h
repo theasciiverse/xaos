@@ -29,7 +29,7 @@ extern "C"
 
 #include "config.h"
 #include "fconfig.h"
-#define INCOLORING 14
+#define INCOLORING 15
 #define OUTCOLORING 16
 #define TCOLOR 15
 

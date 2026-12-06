@@ -298,6 +298,19 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   the old modes, an orbit found periodic stops early, as the periodicity
   check would. No symmetry for the new modes. Help: Orbit traps and
   Stripe average, after Lit relief.
+- **Inside colouring by period, a new inside mode** (Incoloring mode,
+  Period; `(incoloring 14)`). Each bulb is coloured by the period of its
+  attracting cycle, stepping through the palette by the golden ratio of a
+  named palette's loop (the main cardioid half way round, where they are
+  brightest), and in true colour shaded by the cycle's multiplier, so the
+  bulbs look domed. XaoS's own periodicity check (`PERI` in `docalc.c`)
+  only says "periodic" and is off whenever an inside mode is chosen, so
+  the orbit loop of the traps does it: Brent's method (the orbit saved at
+  iterations 1, 2, 4, 8, ...), then the shortest return among the last 64
+  points, since a match can come at a multiple of the period while the
+  orbit is still circling in; the ratio of the last two returns is the
+  multiplier. Orbits not settled by the last iteration stay black. Every
+  formula; the plain inside's symmetry. Help: Inside coloring by period.
 
 ## Build
 

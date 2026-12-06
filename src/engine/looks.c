@@ -261,6 +261,8 @@ looks_calculate (void)
         looks_track |= TRACK_CROSS;
     if (out == OUT_STRIPE || in == IN_STRIPE)
         looks_track |= TRACK_STRIPE;
+    if (in == IN_PERIOD)
+        looks_track |= TRACK_PERIOD | TRACK_HISTORY;
     if (out == OUT_RELIEF) {
         /* the light from the upper left of the screen, in the fractal's
            coordinates (turned back with the picture's rotation) */

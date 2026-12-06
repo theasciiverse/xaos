@@ -126,7 +126,9 @@ combine_methods (void)
     const struct symmetryinfo *s1 = cfractalc.currentformula->out + cfractalc.coloringmode, *s2 = cfractalc.currentformula->in + cfractalc.incoloringmode;
     if (cfractalc.coloringmode >= 12)
         s1 = &nosymmetry;
-    if (cfractalc.incoloringmode >= 11)
+    if (cfractalc.incoloringmode == 14)
+        s2 = cfractalc.currentformula->in;  /* period: as the plain inside */
+    else if (cfractalc.incoloringmode >= 11)
         s2 = &nosymmetry;
     if (angle < 0) {
         angle = 360 - ((-angle) % 360);

@@ -1353,6 +1353,8 @@ static const menuitem looksinitems[] = {
      (void (*)(void)) uih_setincoloringmode, 12, NULL, (int (*)(void)) uih_selectedincoloring, NULL},
     {"mincoloring", NULL, "Stripe average", "in13", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
      (void (*)(void)) uih_setincoloringmode, 13, NULL, (int (*)(void)) uih_selectedincoloring, NULL},
+    {"mincoloring", NULL, "Period", "in14", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_setincoloringmode, 14, NULL, (int (*)(void)) uih_selectedincoloring, NULL},
 };
 
 static void

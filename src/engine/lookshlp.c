@@ -14,6 +14,7 @@
 #define IN_POINTTRAP 11
 #define IN_CROSSTRAP 12
 #define IN_STRIPE 13
+#define IN_PERIOD 14
 
 /* What the orbit loops keep track of, worked out by looks_calculate from
  * the modes in use. */
@@ -21,6 +22,8 @@
 #define TRACK_POINT 2           /* closest approach to 0 */
 #define TRACK_CROSS 4           /* closest approach to the axes */
 #define TRACK_STRIPE 8          /* average of the stripes */
+#define TRACK_HISTORY 16        /* the last HISTORY points, for the period's length */
+#define HISTORY 64
 static int looks_track;
 
 /* Orbit traps: the palette goes round once for every TRAPSCALE entries of
@@ -31,6 +34,8 @@ static int looks_track;
  * 1) spans STRIPESPAN palette entries: half a loop of a named palette,
  * dark to bright. */
 #define STRIPES 5
+/* the length of one loop of a named palette, in entries (palette.c) */
+#define NAMEDLOOP 32
 #define STRIPESPAN 16
 /* after escaping, the loop goes on to |z|^2 = ORBIT_FAR, in at most
  * ORBIT_EXTRA iterations, so the stripes blend without seams */
@@ -111,6 +116,8 @@ struct orbitacc
     unsigned int scount;
     number_t pmag, mag;         /* |z|^2 before and after the last step */
     int far;                    /* the loop went on to ORBIT_FAR */
+    number_t multiplier;        /* how fast the cycle attracts: 0 at once, 1 hardly */
+    number_t hre[HISTORY], him[HISTORY];       /* the last points, at n % HISTORY */
 };
 
 #define PERIOD_EPS 1e-20        /* squared distance that counts as the same point */
@@ -129,6 +136,38 @@ orbit_init (struct orbitacc *a, number_t zre, number_t zim)
     a->scount = 0;
     a->pmag = a->mag = zre * zre + zim * zim;
     a->far = 0;
+    a->multiplier = 0;
+}
+
+/* The cycle found by Brent's check can be a multiple of the real one when
+ * the orbit was still circling in towards it.  Every point of a cycle of
+ * length q is near the point q steps before, and far from all others, so
+ * the real length is the smallest q that comes back close.  The two last
+ * returns also say how much nearer each trip round the cycle gets: the
+ * cycle's multiplier, for the shading. */
+static void
+period_length (struct orbitacc *a, number_t zre, number_t zim)
+{
+    unsigned int q, n = a->n, max = n - 1 < HISTORY - 1 ? n - 1 : HISTORY - 1;
+    /* orbits that land on the cycle exactly (0 for z^n + 0) have no
+       returns to compare; a cycle too long to look back on is half lit */
+    a->multiplier = max < 1 ? 0 : 0.5;
+    for (q = 1; q <= max && q <= a->period; q++) {
+        number_t dre = zre - a->hre[(n - q) % HISTORY], dim = zim - a->him[(n - q) % HISTORY];
+        number_t d1 = dre * dre + dim * dim;
+        if (d1 < 1e-12) {
+            a->period = q;
+            if (2 * q <= max) {
+                number_t ere = a->hre[(n - q) % HISTORY] - a->hre[(n - 2 * q) % HISTORY];
+                number_t eim = a->him[(n - q) % HISTORY] - a->him[(n - 2 * q) % HISTORY];
+                number_t d2 = ere * ere + eim * eim;
+                a->multiplier = d2 > 0 ? sqrt (d1 / d2) : 0;
+                if (a->multiplier > 1)
+                    a->multiplier = 1;
+            }
+            return;
+        }
+    }
 }
 
 /* one more point of the orbit; 1 when the orbit has been seen to be
@@ -137,6 +176,8 @@ static INLINE int
 orbit_step (struct orbitacc *a, number_t zre, number_t zim)
 {
     a->n++;
+    if (looks_track & TRACK_HISTORY)
+        a->hre[a->n % HISTORY] = zre, a->him[a->n % HISTORY] = zim;
     if (looks_track & TRACK_POINT) {
         number_t d = zre * zre + zim * zim;
         if (d < a->ptrap)
@@ -157,6 +198,8 @@ orbit_step (struct orbitacc *a, number_t zre, number_t zim)
         number_t dre = zre - a->pre, dim = zim - a->pim;
         if (dre * dre + dim * dim < PERIOD_EPS) {
             a->period = a->n - a->psave;
+            if (looks_track & TRACK_HISTORY)
+                period_length (a, zre, zim);
             return 1;
         }
         if (a->n == a->pnext) {
@@ -210,6 +253,28 @@ looks_outside (const struct orbitacc *a)
     }
 }
 
+/* Inside by period: each bulb of the set holds orbits that settle into a
+ * cycle of one length, and the length picks the colour.  Lengths step
+ * through the palette by the golden ratio of a named palette's loop, so
+ * neighbouring bulbs differ, starting half way round the loop, where the
+ * named palettes are brightest, for the main cardioid (period 1).  In
+ * true colour the bulbs are also shaded by the cycle's multiplier: 0 at a
+ * bulb's centre, where orbits settle at once, and 1 at its edge, so each
+ * bulb looks domed.  Orbits that never settled within the iterations
+ * stay black. */
+#define PERIODSTEP 0.6180339887498949
+static unsigned int
+period_output (const struct orbitacc *a)
+{
+    unsigned int p;
+    if (!a->period)
+        return cpalette.pixels[0];
+    p = pos_output ((int) ((NAMEDLOOP / 2 + (a->period - 1) * PERIODSTEP * NAMEDLOOP) * 256) + 256);
+    if (!LOOKS_TRUECOLOR)
+        return p;
+    return shade_output (p, 0.3 + 0.9 * sqrt (1 - a->multiplier));
+}
+
 /* the colour of a point inside the set, for the inside mode in use */
 static unsigned int
 looks_inside (number_t zre, number_t zim, number_t pre, number_t pim, const struct orbitacc *a)
@@ -221,6 +286,8 @@ looks_inside (number_t zre, number_t zim, number_t pre, number_t pim, const stru
             return pos_output (trap_pos (a->ctrap));
         case IN_STRIPE:
             return pos_output ((int) (stripe_value (a, 0) * STRIPESPAN * 256) + 256);
+        case IN_PERIOD:
+            return period_output (a);
     }
     if (cfractalc.incoloringmode == 10)
         return (truecolor_output (zre, zim, pre, pim, cfractalc.intcolor, 1));

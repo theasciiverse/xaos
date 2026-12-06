@@ -2038,6 +2038,8 @@ following integers:
 <dd><a orbittraps>cross trap</a>
 <dt>13
 <dd><a stripeaverage>stripe average</a>
+<dt>14
+<dd><a period>period</a>
 </dl>
 <p>
 <emph>Available as</emph>: command line option, command
@@ -2152,7 +2154,7 @@ with rings.
 <emph>Available as</emph>: menu item (Outcoloring mode and Incoloring mode,
 Point trap and Cross trap), command line option, command
 
-<node stripeaverage, orbittraps, tcolor, fractal>
+<node stripeaverage, orbittraps, period, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %stripeaverage out15 in13
 <head>Stripe average</head>
@@ -2172,7 +2174,29 @@ It works for every formula, outside the set (outside coloring 15) and inside it
 <emph>Available as</emph>: menu item (Outcoloring mode and Incoloring mode,
 Stripe average), command line option, command
 
-<node tcolor, stripeaverage, , fractal>
+<node period, stripeaverage, tcolor, fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%period in14
+<head>Inside coloring by period</head>
+<p><emph>Syntax</emph>:(incoloring 14)
+<p>
+The black of the Mandelbrot set is made of bulbs, and every orbit in one bulb
+ends up going round the same number of points for ever: once in the big
+cardioid, twice in the disc to its left, three times in the bulbs above and
+below, and so on into the smallest buds. This mode paints each bulb by that
+number, so the set falls apart into its family of discs, and shades each one
+by how strongly its cycle pulls (brightest at the centre, where an orbit
+settles at once, darkest at the rim), so they look like domes.
+<p>
+XaoS watches each orbit for coming back to an earlier point (Brent's method)
+and then finds the shortest loop. Orbits that have not settled when the
+iterations run out stay black, which outlines every bulb; more
+<a maxiter>iterations</a> fill them in. It works for every formula; in a Julia
+set the whole inside shares one cycle and one color.
+<p>
+<emph>Available as</emph>: menu item (Incoloring mode, Period), command line option, command
+
+<node tcolor, period, , fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %tcolor intcoloring outtcoloring tincoloring toucoloring int0 int1 int2 int3 int4 int5 int6 int7 int8 int9 int10 int11 outt0 outt1 outt2 outt3 outt4 outt5 outt6 outt7 outt8 outt9 outt10 outt11
 <head>Truecolor coloring mode</head>
