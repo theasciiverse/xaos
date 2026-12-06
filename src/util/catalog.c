@@ -218,9 +218,13 @@ load_catalog (xio_file f, const char **error)
             c = xio_getc (f);
             if (c == '\n')
                 line++, size = 0;
+#ifdef DEBUG
+            /* a hint for catalog authors; printed into a running terminal
+               driver's screen otherwise */
             if (size == 40 && c != '"') {
                 fprintf (stderr, "Warning - too long text at line %i\n", line);
             }
+#endif
             size++;
             if (i == 1024) {
                 seterror ("Value is too long (>=1024 characters)");
