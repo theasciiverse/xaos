@@ -1189,6 +1189,7 @@ uih_registermenus_i18n (void)
     TUTOR_I ("otherf", gettext ("Mandelbar, Lambda, Manowar and Spider"), "fourfr.xaf");
     TUTOR_I ("otherf", gettext ("Sierpinski Gasket, S.Carpet, Koch Snowflake"), "classic.xaf");
     TUTOR_I ("new", gettext ("What's new in 3.0?"), "new30.xaf");
+    TUTOR_I ("new", gettext ("What's new in 4.0?"), "new40.xaf");
 #ifdef DEBUG
     printf ("Filled %d menu items out of %d.\n", no_menuitems_i18n, MAX_MENUITEMS_I18N);
 #endif
