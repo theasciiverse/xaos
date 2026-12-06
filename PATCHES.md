@@ -431,7 +431,7 @@ CLANGARM64 for Arm, made and tested only on GitHub's Windows runners.
   one, none crashing), and started in its own folder it saves in
   `%USERPROFILE%`.
 
-Two fixes found on the way, for every system:
+Three fixes found on the way, for every system:
 
 - **Load random example during an animation no longer crashes.** Loading
   a position file while an animation plays is refused ("Replay is already
@@ -442,6 +442,10 @@ Two fixes found on the way, for every system:
   now only closes its file (`src/ui-hlp/play.c`).
 - **`-help` exits 0.** It printed the help and then exited with 255, as
   for a mistyped option.
+- **Room for every dialog line.** The table the dialogs are registered
+  into held 100 lines, and Named palette brought them to 101; the one past
+  the end overwrote whatever lay beside it, and on Windows on Arm `-help`
+  crashed on a dialog left empty (`src/ui-hlp/menu.c`, now 150).
 
 ## Licence
 

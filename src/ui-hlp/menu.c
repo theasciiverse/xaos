@@ -79,7 +79,9 @@ const char *const uih_colornames[] = {
  * Zoltan Kovacs <kovzol@math.u-szeged.hu>, 2003-01-05
  */
 
-#define MAX_MENUDIALOGS_I18N 100
+/* room for every dialog line registered below (101 with Named palette),
+   which fill it without a bounds check */
+#define MAX_MENUDIALOGS_I18N 150
 #define Register(variable) variable = & menudialogs_i18n[no_menudialogs_i18n]
 static menudialog menudialogs_i18n[MAX_MENUDIALOGS_I18N];
 //static int no_menudialogs_i18n;
