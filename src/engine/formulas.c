@@ -1281,6 +1281,61 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 
 
 
+#define VARIABLES
+#define INIT
+#define BTEST (zre*zre+zim*zim<0.6944444444444445)
+#define FORMULA \
+	const double rd = 0.25; \
+	zre = 3 * zre; \
+	zim = 3 * zim; \
+	if ((zim + 2) * (zim + 2) + zre * zre < rd) { \
+	    zim = zim + 2; \
+	} \
+	if ((zim + 1.7320508075688772) * (zim + 1.7320508075688772) + (zre + 1) * (zre + 1) < rd) { \
+	    zim = zim + 1.7320508075688772; \
+	    zre = zre + 1; \
+	} \
+	if ((zim + 1) * (zim + 1) + (zre + 1.7320508075688772) * (zre + 1.7320508075688772) < rd) { \
+	    zim = zim + 1; \
+	    zre = zre + 1.7320508075688772; \
+	} \
+	if ((zre + 2) * (zre + 2) + zim * zim < rd) { \
+	    zre = zre + 2; \
+	} \
+	if ((zim - 1) * (zim - 1) + (zre + 1.7320508075688772) * (zre + 1.7320508075688772) < rd) { \
+	    zim = zim - 1; \
+	    zre = zre + 1.7320508075688772; \
+	} \
+	if ((zim - 1.7320508075688772) * (zim - 1.7320508075688772) + (zre + 1) * (zre + 1) < rd) { \
+	    zim = zim - 1.7320508075688772; \
+	    zre = zre + 1; \
+	} \
+	if ((zim - 2) * (zim - 2) + zre * zre < rd) { \
+	    zim = zim - 2; \
+	} \
+	if ((zim - 1.7320508075688772) * (zim - 1.7320508075688772) + (zre - 1) * (zre - 1) < rd) { \
+	    zim = zim - 1.7320508075688772; \
+	    zre = zre - 1; \
+	} \
+	if ((zim - 1) * (zim - 1) + (zre - 1.7320508075688772) * (zre - 1.7320508075688772) < rd) { \
+	    zim = zim - 1; \
+	    zre = zre - 1.7320508075688772; \
+	} \
+	if ((zre - 2) * (zre - 2) + zim * zim < rd) { \
+	    zre = zre - 2; \
+	} \
+	if ((zim + 1) * (zim + 1) + (zre - 1.7320508075688772) * (zre - 1.7320508075688772) < rd) { \
+	    zim = zim + 1; \
+	    zre = zre - 1.7320508075688772; \
+	} \
+	if ((zim + 1.7320508075688772) * (zim + 1.7320508075688772) + (zre - 1) * (zre - 1) < rd) { \
+	    zim = zim + 1.7320508075688772; \
+	    zre = zre - 1; \
+	}
+#define CALC clock_calc
+#define RANGE 2
+#include "docalc.c"
+
 #ifdef SFFE_USING
  /* SFFE - malczak */
  //#define VARIABLES sffe *p = globaluih->parser; 
@@ -2487,7 +2542,48 @@ const struct formula formulas[] = {
       },
      MANDEL_BTRACE,
      },
-    {                           /* formula added by Arpad Fekete *//* 28 */
+    {                           /* formula added by prrt714 *//* 28 */
+     FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+     clock_calc,
+     NULL,
+     NULL,
+     NULL,
+#endif
+     NULL,
+     {"Clock", "Clock"},
+     "clock",
+     {0.0, 0.0, 2.5, 2.5},
+     0, 0, 0.0, 0.0,
+     {
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      },
+     {
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      },
+     MANDEL_BTRACE,
+     },
+    {                           /* formula added by Arpad Fekete *//* 29 */
      FORMULAMAGIC,
 #ifndef SLOWFUNCPTR
      symbarn_calc,
@@ -2532,7 +2628,7 @@ const struct formula formulas[] = {
      }
 
 #ifdef SFFE_USING
-    , {                         /* formula added by M. Malczak - SFFE *//* 29 */
+    , {                         /* formula added by M. Malczak - SFFE *//* 30 */
        FORMULAMAGIC,
 #ifndef SLOWFUNCPTR
        sffe_calc,
@@ -2674,11 +2770,14 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
                     return (circle7_calc (x1, y1, x2, y2));
                     break;
                 case 28:
+                    return (clock_calc (x1, y1, x2, y2));
+                    break;
+                case 29:
                     return (symbarn_calc (x1, y1, x2, y2));
                     break;
 
 #ifdef SFFE_USING
-                case 29:
+                case 30:
                     return (sffe_calc (x1, y1, x2, y2));
                     break;
 #endif
@@ -2769,11 +2868,14 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
                     return (circle7_calc (x1, y1, x2, y2));
                     break;
                 case 28:
+                    return (clock_calc (x1, y1, x2, y2));
+                    break;
+                case 29:
                     return (symbarn_calc (x1, y1, x2, y2));
                     break;
 
 #ifdef SFFE_USING
-                case 29:
+                case 30:
                     return (sffe_calc (x1, y1, x2, y2));
                     break;
 #endif
@@ -2864,11 +2966,14 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
                 return (circle7_calc (x1, y1, x2, y2));
                 break;
             case 28:
+                return (clock_calc (x1, y1, x2, y2));
+                break;
+            case 29:
                 return (symbarn_calc (x1, y1, x2, y2));
                 break;
 
 #ifdef SFFE_USING
-            case 29:
+            case 30:
                 return (sffe_calc (x1, y1, x2, y2));
                 break;
 #endif
@@ -2959,11 +3064,14 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
                 return (circle7_calc (x1, y1, x2, y2));
                 break;
             case 28:
+                return (clock_calc (x1, y1, x2, y2));
+                break;
+            case 29:
                 return (symbarn_calc (x1, y1, x2, y2));
                 break;
 
 #ifdef SFFE_USING
-            case 29:
+            case 30:
                 return (sffe_calc (x1, y1, x2, y2));
                 break;
 #endif
