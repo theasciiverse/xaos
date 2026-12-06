@@ -377,7 +377,7 @@ uih_saveframe (struct uih_context *uih)
             save_keystringc (uih, "formula", uih->fcontext->currentformula->shortname), s->fcontext->currentformula = uih->fcontext->currentformula;
 #ifdef SFFE_USING
 /*SFFE : malczak */
-            if ((int) (uih->fcontext->currentformula - formulas) == 24) //user formula
+            if (uih->fcontext->currentformula->flags & SFFE_FRACTAL)  /* the user formula */
             {
                 save_stringc (uih, "usrform", uih->parser->expression);
                 if (uih->pinit)

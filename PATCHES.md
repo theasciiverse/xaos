@@ -373,6 +373,12 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   Lyapunov sequence. Julia sets, smooth colouring, periodicity checking,
   boundary tracing, the orbit modes, and lit relief, with dz carried as
   d z^(d-1) dz in the same polar form. Help: Morphing power.
+- **Saved user formulas keep their formula.** Saving wrote `usrform` and
+  `usrformInit` only when the formula was number 24, which is
+  Mandelbrot^9 (User defined is 31), so a saved user formula came back as
+  the default one, and a saved Mandelbrot^9 carried the user formula
+  along. It now asks the formula itself (`SFFE_FRACTAL`,
+  `src/ui-hlp/save.c`).
 
 ## Build
 
