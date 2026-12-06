@@ -771,10 +771,12 @@ XaoS draws in the terminal it is started in, in one of two ways.
 <p>
 <emph>notcurses</emph> (the default) paints the fractal in full colour with
 Unicode blocks, Braille dots or real pixels where the terminal can show them
-(Kitty or Sixel graphics). Pick the look you like in the View menu.
+(Kitty or Sixel graphics). Pick the look you like in View, <a renderer>Renderer</a>,
+or press <tt>n</tt> to step through them.
 <p>
 <emph>aa</emph> draws it as black-and-white ASCII art with AAlib, the way XaoS
-looked on text terminals for decades; start it with <tt>-driver aa</tt>.
+looked on text terminals for decades. It is the last entry in Renderer, which
+is there under AAlib too for the way back; <tt>-driver aa</tt> starts in it.
 <notex>
 <center>
 <p>
