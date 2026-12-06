@@ -1,11 +1,12 @@
 # Changes from upstream
 
 This is a terminal-only continuation of [XaoS](https://github.com/xaos-project/XaoS)
-3.7 with its AAlib text driver, maintained by Asciiverse. XaoS is the
-real-time fractal zoomer by Jan Hubicka, Thomas Marsh and the XaoS
-contributors (CREDITS.md), first released in 1996. Upstream is the
-`upstream` remote; the `asciiverse` branch starts from the tag
-`release-3.7` (`1709b93`, 2019-05-11), the last release with the AAlib
+3.7, maintained by Asciiverse. XaoS is the real-time fractal zoomer by Jan
+Hubicka, Thomas Marsh and the XaoS contributors (CREDITS.md), first
+released in 1996. A Notcurses driver of ours draws the fractal in colour,
+and its original text-mode driver on AAlib is still there (`-driver aa`).
+Upstream is the `upstream` remote; the `asciiverse` branch starts from the
+tag `release-3.7` (`1709b93`, 2019-05-11), the last release with the AAlib
 driver, and carries features and fixes ported from XaoS 4.x up to 4.3.8
 (2026-12-06), listed below. XaoS 4 itself is a Qt program.
 
@@ -67,8 +68,57 @@ binary for Linux and macOS. It is in `aalib/`, built up in the usual order:
    repository is the `aalib-debian` remote.
 3. **Ours**, below.
 
+## Notcurses, built from its release
+
+[Notcurses](https://github.com/dankamongmen/notcurses), the TUI and
+terminal graphics library by Nick Black and its contributors, draws the
+colour driver. `asciiverse/build.sh` clones the release **v3.0.18**
+(2026-12-05, commit `9a508f418cd4f45327acb8e2a5fdc4708476f24b`, checked)
+and compiles only notcurses-core (`src/lib/`, `src/compat/`) with `cc`,
+as it does AAlib, with `asciiverse/include/notcurses/version.h` and
+`builddef.h` in place of what its CMake writes. That matches CMake's
+`-DUSE_MULTIMEDIA=none -DUSE_DEFLATE=off -DUSE_CXX=off -DUSE_GPM=off
+-DUSE_QRCODEGEN=off`, static: no image or video decoding (XaoS hands it
+pixels), zlib for Kitty graphics, and none of its programs.
+
+One patch of ours, `asciiverse/patches/notcurses-tmux-replies.patch`:
+
+- **It starts inside tmux 3.6.** Notcurses waits at start for the
+  terminal's answer to its Device Attributes query, but its table of
+  replies had `?1;2c` and the XTSMGRAPHICS answers `?1;3;0S` only as
+  fixed strings, and those shadow the general patterns in its input
+  automaton. tmux 3.6, built with Sixel, answers `?1;2;4c`,
+  `?1;3;256S` and `?1;3;1024S`, so notcurses hung for good, and the
+  unmatched answers would have been replayed as key presses. Added
+  `[?1;2;\Dc` (read as attributes, so tmux's Sixel is seen) and made the
+  two `;3;0S` entries take any number.
+
 ## Code
 
+- **The fractal in colour: a Notcurses driver**, `src/ui/ui-drv/nc/ui_nc.c`,
+  now the default (`notcurses` in the Driver menu; `-driver aa` still
+  gives AAlib). XaoS renders a truecolor image as large as the blitter's
+  cells hold (1x2 pixels per cell for half blocks, 2x2 quadrants, 2x3
+  sextants, 2x4 octants and braille, 1x1 ASCII, and the cell's real
+  pixels, at most 1024x768 in all, for Sixel and Kitty graphics), and
+  notcurses draws it. The best blitter the terminal has is the default,
+  but character cells inside tmux and GNU screen, where pixels depend on
+  the terminal outside; View, Blitter and `-blitter` choose another.
+  Menus, help and messages go through XaoS's own text-mode path (the
+  AALIB flag): grlib draws their boxes into the picture, and the driver's
+  image_driver hooks take the text into a grid of cells drawn on a plane
+  above it, each on the colour of the picture under it, darkened, so it
+  reads on any fractal; AAlib's reversed text (messages, help links,
+  tutorial subtitles) is black on light grey. Text is UTF-8, as the
+  catalogs are. Keys, mouse buttons, motion with no button held (mode
+  1003, for the menu bar and fast Julia), resize; arrow keys are held
+  until released where the terminal reports releases (the kitty keyboard
+  protocol), and pulse as in the aa driver elsewhere. Ctrl+C quits; the
+  terminal is restored on any exit, SIGTERM included. Where `$TERM` has
+  no terminfo entry it carries on as `xterm-256color`.
+- **grlib's text cells can be any size.** Its AAIMAGE path took them as
+  2x2 image pixels; `aa_cellw` and `aa_cellh` (2 and 2 for AAlib) say how
+  many, for the notcurses blitters.
 - **AAlib draws the right way round.** Debian's patch for ncurses' opaque
   `WINDOW` (Debian bug #1057381) calls `getmaxyx(stdscr, *width, *height)`,
   but `getmaxyx` gives the rows first, so the curses driver swapped width
@@ -106,12 +156,25 @@ binary for Linux and macOS. It is in `aalib/`, built up in the usual order:
 system AAlib and wants gettext. Everything is built from source into
 `av-build/` and linked statically: zlib 1.3.2 and libpng 1.6.59 (saving
 images, rendering animations), GSL 2.8 (its complex functions, for user
-formulas; tarball checked against its sha256, the GNU signature verified
-when it was pinned), AAlib from `aalib/` with only its curses, stdout and
-stdin drivers (`asciiverse/include/aalib/config.h`), and XaoS with its
-text driver only, from `asciiverse/include/xaos/aconfig.h` in place of
-configure's. Linux is static musl (Alpine), needing only terminfo; macOS
-uses the system's ncurses.
+formulas), ncurses 6.5 and libunistring 1.3 (for notcurses and AAlib;
+GSL, ncurses and libunistring are GNU tarballs checked against their
+sha256, the GNU signatures verified when they were pinned), notcurses-core
+as above, AAlib from `aalib/` with only its curses, stdout and stdin
+drivers (`asciiverse/include/aalib/config.h`), and XaoS with its two
+terminal drivers only, from `asciiverse/include/xaos/aconfig.h` in place
+of configure's. Linux is static musl (Alpine); macOS links only its
+system libraries.
+
+ncurses is built twice: first `tic` and `infocmp` for the build machine,
+then the library with terminal descriptions compiled in (xterm-256color,
+xterm, xterm-direct, tmux-256color, tmux, screen-256color, screen, linux,
+vt100, alacritty, foot, wezterm, vte-256color, konsole-256color,
+st-256color, ms-terminal), used when the system has no terminfo entry,
+so XaoS starts even in a bare container. It looks in /etc/terminfo,
+/usr/share/terminfo, /lib/terminfo, /usr/lib/terminfo and Homebrew's
+folders first, and in `$TERMINFO`, `~/.terminfo` and `$TERMINFO_DIRS` as
+usual. macOS used its system ncurses 5.7 before; notcurses needs 6.1 or
+later.
 
 No gettext: the menus and help are English. The animated tutorials keep
 all their languages (`catalogs/`). `<malloc.h>`, which macOS lacks, comes
@@ -120,13 +183,18 @@ from a one-line shim in `asciiverse/include/compat/`.
 ## Licence
 
 XaoS is GPL-2.0-or-later (COPYING), AAlib LGPL-2.0-or-later
-(`aalib/COPYING`, shipped as COPYING.AAlib) and GSL GPL-3.0-or-later, so
-the binary, which links all three, is GPL-3.0-or-later. zlib, libpng and
-ncurses are under their own permissive licences.
+(`aalib/COPYING`, shipped as COPYING.AAlib), GSL GPL-3.0-or-later,
+Notcurses Apache-2.0 (its COPYRIGHT notice and the licence text, from
+`asciiverse/Apache-2.0.txt`, shipped as COPYING.notcurses) and
+libunistring LGPL-3.0-or-later or GPL-2.0-or-later, so the binary, which
+links them all, is GPL-3.0-or-later. ncurses (shipped as
+COPYING.ncurses), zlib and libpng are under their own permissive
+licences.
 
 ## Packaging (new files)
 
-- `asciiverse/build.sh`, `asciiverse/include/`: the build above.
+- `asciiverse/build.sh`, `asciiverse/include/`, `asciiverse/patches/`:
+  the build above.
 - `asciiverse/xaos`: the start script. XaoS finds its help, tutorials and
   examples beside the binary it was started as, so the script starts it by
   its full path. XaoS saves to the folder it runs in: the one you started
@@ -134,8 +202,8 @@ ncurses are under their own permissive licences.
   titles there), so saved files outlive an uninstall.
 - `asciiverse/stage.sh`: the archive, with the start script, `lib/xaos`
   and `lib/{help,tutorial,catalogs,examples}` (the examples in one folder,
-  as upstream's `make install` does), COPYING, COPYING.AAlib, README.md
-  and this file.
+  as upstream's `make install` does), COPYING, COPYING.AAlib,
+  COPYING.notcurses, COPYING.ncurses, README.md and this file.
 - `asciiverse/nfpm.yaml`: .deb, .rpm and Arch packages, everything in
   `/usr/lib/xaos`, the start script in `/usr/bin`; they conflict with the
   distributions' own `xaos` (XaoS 4).

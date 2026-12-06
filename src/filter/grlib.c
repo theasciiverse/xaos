@@ -33,6 +33,9 @@ extern const unsigned char xfont14il1[];
 unsigned char *aa_chardata;
 unsigned char *aa_colordata;
 int aa_cursorx, aa_cursory;
+/* image pixels per text cell in an AAIMAGE: 2x2 for AAlib; the notcurses
+   driver sets its blitter's cell geometry */
+int aa_cellw = 2, aa_cellh = 2;
 static const struct xfont *currentfont;
 const struct xfont xaafont = {
     NULL,
@@ -650,9 +653,9 @@ xrectangle (struct image *image, int x, int y, int width, int height, int fgcolo
         return;
     if (image->flags & AAIMAGE) {
         int x1, y1;
-        for (x1 = x / 2; x1 < (x + width) / 2; x1++)
-            for (y1 = y / 2; y1 < (y + height) / 2; y1++)
-                aa_colordata[x1 + y1 * image->width / 2] = 255;
+        for (x1 = x / aa_cellw; x1 < (x + width) / aa_cellw; x1++)
+            for (y1 = y / aa_cellh; y1 < (y + height) / aa_cellh; y1++)
+                aa_colordata[x1 + y1 * (image->width / aa_cellw)] = 255;
     }
     switch (image->bytesperpixel) {
 #ifdef SBITMAPS
@@ -917,7 +920,7 @@ void
 xprepareimage (struct image *img)
 {
     if (img->flags & AAIMAGE) {
-        memset (aa_colordata, (char) 255, img->width * img->height / 4);
+        memset (aa_colordata, (char) 255, (img->width / aa_cellw) * (img->height / aa_cellh));
     }
     aa_cursorx = -1;
     aa_cursory = -1;
@@ -927,8 +930,8 @@ void
 xdrawcursor (struct image *img, int x, int y, int color, int height)
 {
     if (img->flags & AAIMAGE) {
-        aa_cursorx = x / 2;
-        aa_cursory = y / 2;
+        aa_cursorx = x / aa_cellw;
+        aa_cursory = y / aa_cellh;
     } else {
         xvline (img, x, y, height, color);
         xhline (img, x - 1, y - 1, 1, color);

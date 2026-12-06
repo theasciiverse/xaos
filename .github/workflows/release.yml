@@ -1,5 +1,5 @@
-# Builds XaoS (text-mode driver on AAlib) for the Asciiverse catalog and as
-# system packages.
+# Builds XaoS (its Notcurses colour driver and the AAlib text driver) for
+# the Asciiverse catalog and as system packages.
 #
 # For av: one archive per target, named xaos-<target>.tar.gz, plus a
 # SHA256SUMS file, attached to a GitHub release (hub/catalog/SCHEMA.md,
@@ -9,10 +9,11 @@
 # made by nfpm (asciiverse/nfpm.yaml).
 #
 # Tags look like v3.7-av.1: upstream's version, then our packaging release.
-# zlib, libpng, GSL and AAlib are built from source and linked statically
-# (asciiverse/build.sh): Linux is static musl, built in Alpine; macOS
-# builds both architectures on one runner. No Windows build (AAlib's
-# drivers there are DOS ones).
+# zlib, libpng, GSL, ncurses, libunistring, notcurses and AAlib are built
+# from source and linked statically (asciiverse/build.sh): Linux is static
+# musl, built in Alpine; macOS builds both architectures on one runner.
+# No Windows build yet (notcurses would need MSYS2 UCRT; AAlib's drivers
+# there are DOS ones).
 
 name: release
 
@@ -124,5 +125,5 @@ jobs:
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "XaoS $TAG" \
-                 --notes "XaoS ${TAG%%-av.*}, the real-time fractal zoomer, with its text-mode driver on AAlib, built for the Asciiverse catalog, with .deb, .rpm and Arch packages. See PATCHES.md."
+                 --notes "XaoS ${TAG%%-av.*}, the real-time fractal zoomer, in the terminal: in colour through Notcurses, or in ASCII art through AAlib, built for the Asciiverse catalog, with .deb, .rpm and Arch packages. See PATCHES.md."
           gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber
