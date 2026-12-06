@@ -6,11 +6,12 @@
  * XaoS renders a truecolor image whose size follows the chosen blitter's
  * cell geometry (2x4 image pixels per cell for octants, 2x3 for sextants,
  * the cell's real pixels for Sixel or Kitty graphics, ...), and notcurses
- * draws it on a plane. Menus, help and messages use XaoS's text-mode
- * (AAIMAGE) path: grlib draws the boxes into the image and the text goes
- * through this driver's image_driver hooks into a grid of cells, which is
- * drawn on a second plane above the picture, so it stays readable over
- * any fractal.
+ * draws it on a plane. The menus, dialogs, file picker and help are this
+ * driver's own (nc_gui.c), on a plane of their own above it. XaoS's
+ * messages and status lines use its text-mode (AAIMAGE) path: the text
+ * goes through this driver's image_driver hooks into a grid of cells,
+ * drawn on a plane between the two on a shaded copy of the picture, so it
+ * stays readable over any fractal.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,11 +28,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <locale.h>
+#include <time.h>
 #include <notcurses/notcurses.h>
 #include <filter.h>
 #include <grlib.h>
 #include <ui.h>
 #include <xmenu.h>
+#include "nc_gui.h"
 
 /* from ncurses' term.h, which is not included for its many macros */
 struct term;
@@ -48,8 +51,10 @@ extern int aa_cellw, aa_cellh;
 struct ui_driver nc_driver;
 
 static struct notcurses *nc;
-static struct ncplane *stdp, *imgplane, *textplane;
+static struct ncplane *stdp, *imgplane, *textplane, *guiplane;
 static unsigned cols, rows;     /* terminal size in cells */
+static unsigned imgrows;        /* rows the picture covers: all, but where
+                                   pixel graphics must leave the bottom one */
 static unsigned cpixw, cpixh;   /* pixels of one cell, as the terminal reports them */
 static int cellw = 2, cellh = 2;        /* image pixels per cell */
 static ncblitter_e blitter;     /* the one in use */
@@ -60,7 +65,12 @@ static int current;
 static uint32_t *cellch;        /* text overlay: the character, */
 static uint32_t *cellfg, *cellbg;       /* its colours (pixels of the image) */
 static unsigned char *cellstyle;
-static int mousex, mousey, mouseb;
+static int mousex, mousey;
+static int buttons;             /* mouse buttons held */
+static int swallowed;           /* of them, those whose press went to the menus */
+static int wasmodal;
+static long wheel_until;        /* the wheel holds a button until then */
+static int wheel_dir;
 static int keys;                /* arrows held, where the terminal reports releases */
 static int releases;            /* it does (kitty keyboard protocol) */
 static int cursorshown;
@@ -135,9 +145,16 @@ choose_geometry (void)
     } else
         b = NCBLIT_2x1;
     blitter = b;
+    imgrows = rows;
     if (b == NCBLIT_PIXEL) {
         int f = 1;
-        while ((int) (cols * scalex) / f > MAXPIXELW || (int) (rows * scaley) / f > MAXPIXELH)
+        /* Sixel, and Kitty graphics without its don't-move-the-cursor
+           key, scroll the screen when an image reaches the bottom row, so
+           notcurses keeps them out of it: the picture is a row shorter
+           then, rather than squeezed into one row less */
+        if (geom.maxpixely && scaley && geom.maxpixely < rows * scaley && geom.maxpixely >= scaley)
+            imgrows = geom.maxpixely / scaley;
+        while ((int) (cols * scalex) / f > MAXPIXELW || (int) (imgrows * scaley) / f > MAXPIXELH)
             f++;
         scalex = scalex / f > 0 ? scalex / f : 1;
         scaley = scaley / f > 0 ? scaley / f : 1;
@@ -150,14 +167,17 @@ choose_geometry (void)
     nc_driver.textheight = cellh;
 }
 
-/* the planes, sized to the terminal: the picture below, the text above.
-   They are made anew when the blitter changes, as a plane that held a
-   Sixel or Kitty image does not go back to cells cleanly. */
+/* the planes, sized to the terminal: the picture below, XaoS's text above
+   it, the menus and dialogs on top. They are made anew when the blitter
+   changes, as a plane that held a Sixel or Kitty image does not go back
+   to cells cleanly. */
 static void
 make_planes (void)
 {
     struct ncplane_options po;
     uint64_t channels = 0;
+    if (guiplane)
+        ncplane_destroy (guiplane);
     if (textplane)
         ncplane_destroy (textplane);
     if (imgplane)
@@ -167,9 +187,12 @@ make_planes (void)
     po.cols = cols;
     imgplane = ncplane_create (stdp, &po);
     textplane = ncplane_create (stdp, &po);
+    guiplane = ncplane_create (stdp, &po);
     ncchannels_set_fg_alpha (&channels, NCALPHA_TRANSPARENT);
     ncchannels_set_bg_alpha (&channels, NCALPHA_TRANSPARENT);
     ncplane_set_base (textplane, "", 0, channels);
+    ncplane_set_base (guiplane, "", 0, channels);
+    ncgui_setplane (guiplane, rows, cols);
 }
 
 static void
@@ -230,7 +253,7 @@ nc_textprint (struct image *image, int x, int y, const char *text, int fgcolor, 
         int len;
         uint32_t c = utf8_next (text, &len);
         text += len;
-        if (row >= 0 && row < (int) rows && col >= 0 && col < (int) cols) {
+        if (row >= 0 && row < (int) imgrows && col >= 0 && col < (int) cols) {
             int i = col + row * cols;
             cellch[i] = c < 32 ? ' ' : c;
             cellfg[i] = fgcolor;
@@ -277,27 +300,31 @@ static const struct image_driver nc_image_driver = {
 };
 
 /* driver->print, for the messages before the image exists and the status
-   line during long calculations: reversed, as AAlib shows them */
+   line during long calculations: light on a dark strip */
 static void
 nc_print (int x, int y, const char *text)
 {
     int col = x / cellw, row = y / cellh;
     if (!textplane || row < 0 || row >= (int) rows || !*text)
         return;
-    ncplane_set_fg_rgb8 (textplane, 0, 0, 0);
-    ncplane_set_bg_rgb8 (textplane, 192, 192, 192);
+    ncplane_set_fg_rgb8 (textplane, 240, 240, 240);
+    ncplane_set_bg_rgb8 (textplane, 16, 18, 26);
     ncplane_set_styles (textplane, NCSTYLE_NONE);
     ncplane_putstr_yx (textplane, row, col, text);
 }
 
-/* the colour behind a text cell: the image under it, darkened. Menus and
-   help sit in boxes XaoS has already darkened to half brightness, so the
-   text seems written on them, and stays readable over any fractal. */
+/* the picture's colour under a cell, scaled by num/den: the text of
+   XaoS's messages sits on the picture darkened, so it reads over any
+   fractal */
 static void
-cell_shade (int x, int y, unsigned *r, unsigned *g, unsigned *b)
+cell_shade (int x, int y, unsigned *r, unsigned *g, unsigned *b, unsigned num, unsigned den)
 {
     unsigned long sr = 0, sg = 0, sb = 0, n = (unsigned long) cellw * cellh;
     int px, py;
+    if (!buffers[current] || x < 0 || y < 0 || x >= (int) cols || y >= (int) imgrows) {
+        *r = *g = *b = 0;
+        return;
+    }
     for (py = y * cellh; py < (y + 1) * cellh; py++) {
         const uint32_t *line = (const uint32_t *) (buffers[current] + (size_t) py * cols * cellw * 4);
         for (px = x * cellw; px < (x + 1) * cellw; px++) {
@@ -306,9 +333,21 @@ cell_shade (int x, int y, unsigned *r, unsigned *g, unsigned *b)
             sr += pr, sg += pg, sb += pb;
         }
     }
-    *r = sr * 3 / (n * 5);
-    *g = sg * 3 / (n * 5);
-    *b = sb * 3 / (n * 5);
+    *r = sr * num / (n * den);
+    *g = sg * num / (n * den);
+    *b = sb * num / (n * den);
+}
+
+void
+nc_picture_rgb (int col, int row, unsigned *r, unsigned *g, unsigned *b)
+{
+    cell_shade (col, row, r, g, b, 1, 1);
+}
+
+int
+nc_picture_pixels (void)
+{
+    return blitter == NCBLIT_PIXEL;
 }
 
 static void
@@ -319,7 +358,7 @@ draw_overlay (void)
     ncplane_erase (textplane);
     if (!aa_colordata)
         return;
-    for (y = 0; y < (int) rows; y++)
+    for (y = 0; y < (int) imgrows; y++)
         for (x = 0; x < (int) cols; x++) {
             int i = x + y * cols;
             unsigned r, g, b;
@@ -328,15 +367,18 @@ draw_overlay (void)
                 continue;
             switch (cellstyle[i]) {
                 case STYLE_SPECIAL:
-                    ncplane_set_fg_rgb8 (textplane, 0, 0, 0);
-                    ncplane_set_bg_rgb8 (textplane, 192, 192, 192);
+                    /* AAlib's reversed text (messages, tutorial
+                       subtitles): bright, on the picture darkened more */
+                    ncplane_set_fg_rgb8 (textplane, 246, 246, 246);
+                    cell_shade (x, y, &r, &g, &b, 1, 4);
+                    ncplane_set_bg_rgb8 (textplane, r, g, b);
                     ncplane_set_styles (textplane, NCSTYLE_NONE);
                     break;
                 default:
                     rgb_of (cellfg[i], &r, &g, &b);
                     ncplane_set_fg_rgb8 (textplane, r, g, b);
                     if (cellbg[i] == bgpixel)
-                        cell_shade (x, y, &r, &g, &b);
+                        cell_shade (x, y, &r, &g, &b, 2, 5);
                     else
                         rgb_of (cellbg[i], &r, &g, &b);
                     ncplane_set_bg_rgb8 (textplane, r, g, b);
@@ -368,7 +410,7 @@ nc_display (void)
            notcurses reads */
         const uint32_t *in = (const uint32_t *) buffers[current];
         unsigned char *out = rgba;
-        size_t i, n = (size_t) cols * cellw * rows * cellh;
+        size_t i, n = (size_t) cols * cellw * imgrows * cellh;
         for (i = 0; i < n; i++, out += 4) {
             uint32_t p = in[i];
             out[0] = p >> 16;
@@ -377,7 +419,7 @@ nc_display (void)
             out[3] = 255;
         }
     }
-    v = ncvisual_from_rgba (rgba, rows * cellh, cols * cellw * 4, cols * cellw);
+    v = ncvisual_from_rgba (rgba, imgrows * cellh, cols * cellw * 4, cols * cellw);
     if (v) {
         memset (&vo, 0, sizeof (vo));
         vo.n = imgplane;
@@ -387,18 +429,22 @@ nc_display (void)
         ncvisual_destroy (v);
     }
     draw_overlay ();
+    /* the menus' shadows show the picture under them */
+    if (ncgui_visible ())
+        ncgui_draw (1);
 }
 
 static void
 nc_flush (void)
 {
-    if (aa_cursorx >= 0 && aa_cursorx < (int) cols && aa_cursory >= 0 && aa_cursory < (int) rows) {
+    if (aa_cursorx >= 0 && aa_cursorx < (int) cols && aa_cursory >= 0 && aa_cursory < (int) imgrows) {
         notcurses_cursor_enable (nc, aa_cursory, aa_cursorx);
         cursorshown = 1;
     } else if (cursorshown) {
         notcurses_cursor_disable (nc);
         cursorshown = 0;
     }
+    ncgui_draw (0);
     notcurses_render (nc);
 }
 
@@ -430,8 +476,8 @@ nc_free_buffers (char *b1, char *b2)
 static int
 nc_alloc_buffers (char **b1, char **b2, void **data)
 {
-    size_t size = (size_t) cols * cellw * rows * cellh * 4;
-    size_t ncells = (size_t) cols * rows;
+    size_t size = (size_t) cols * cellw * imgrows * cellh * 4;
+    size_t ncells = (size_t) cols * imgrows;
     buffers[0] = calloc (1, size);
     buffers[1] = calloc (1, size);
     rgba = malloc (size);
@@ -464,14 +510,19 @@ nc_getsize (int *w, int *h)
     make_planes ();
     choose_geometry ();
     *w = cols * cellw;
-    *h = rows * cellh;
+    *h = imgrows * cellh;
     /* the screen's size, for the pixels' aspect ratio (XaoS keeps the
        fractal round); cells are taken as 1:2 when the terminal does not
        tell their size in pixels */
     nc_driver.width = cols * (cpixw ? cpixw : 8) * 0.025;
-    nc_driver.height = rows * (cpixh ? cpixh : 16) * 0.025;
+    nc_driver.height = imgrows * (cpixh ? cpixh : 16) * 0.025;
 }
 
+/* the pointer in image pixels. Terminals that report the pointer in pixels
+   (mode 1016, which notcurses turns on where it can) place it within the
+   cell, in every blitter: the half of a half block, the dot of a braille
+   cell, the pixel of a Kitty or Sixel picture. Elsewhere it is the cell's
+   middle. */
 static void
 mouse_at (const ncinput * ni)
 {
@@ -479,11 +530,107 @@ mouse_at (const ncinput * ni)
         return;
     mousex = ni->x * cellw + cellw / 2;
     mousey = ni->y * cellh + cellh / 2;
-    if (blitter == NCBLIT_PIXEL && cpixw && cpixh) {
-        if (ni->xpx >= 0)
+    if (cpixw && cpixh) {
+        if (ni->xpx >= 0 && ni->xpx < (int) cpixw)
             mousex = ni->x * cellw + ni->xpx * cellw / (int) cpixw;
-        if (ni->ypx >= 0)
+        if (ni->ypx >= 0 && ni->ypx < (int) cpixh)
             mousey = ni->y * cellh + ni->ypx * cellh / (int) cpixh;
+    }
+    if (mousey >= (int) (imgrows * cellh))
+        mousey = imgrows * cellh - 1;
+}
+
+static long
+now_ms (void)
+{
+    struct timespec ts;
+    clock_gettime (CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1000L + ts.tv_nsec / 1000000;
+}
+
+/* The wheel zooms at the pointer, as XaoS 4 does it: a turn holds the left
+   (in) or right (out) button down for a while. Each notch adds a little,
+   so one notch is a nudge, a spin is a dive, and XaoS's own easing makes
+   it glide; turning back starts over. */
+#define WHEEL_STEP_MS 260
+#define WHEEL_MAX_MS 900
+static void
+wheel (int dir)
+{
+    long n = now_ms ();
+    if (dir != wheel_dir || wheel_until < n)
+        wheel_until = n;
+    wheel_dir = dir;
+    wheel_until += WHEEL_STEP_MS;
+    if (wheel_until > n + WHEEL_MAX_MS)
+        wheel_until = n + WHEEL_MAX_MS;
+}
+
+static int
+wheel_buttons (void)
+{
+    if (!wheel_until)
+        return 0;
+    if (now_ms () >= wheel_until) {
+        wheel_until = 0;
+        wheel_dir = 0;
+        return 0;
+    }
+    return wheel_dir > 0 ? BUTTON1 : BUTTON3;
+}
+
+/* what XaoS is told is held: nothing while a menu or dialog is open, and
+   not a button whose press opened, chose or closed one */
+static int
+xaos_buttons (void)
+{
+    int b;
+    if (ncgui_modal ())
+        return 0;
+    b = buttons & ~swallowed;
+    if (!b)
+        b = wheel_buttons ();
+    return b;
+}
+
+static void
+mouse_event (uint32_t id, const ncinput * ni)
+{
+    int kind, b = 0, taken;
+    mouse_at (ni);
+    if (id == NCKEY_BUTTON4 || id == NCKEY_BUTTON5) {
+        if (ni->evtype == NCTYPE_RELEASE)
+            return;
+        kind = id == NCKEY_BUTTON4 ? NCG_WHEELUP : NCG_WHEELDOWN;
+    } else if (id == NCKEY_MOTION) {
+        kind = buttons ? NCG_DRAG : NCG_MOVE;
+    } else if (id >= NCKEY_BUTTON1 && id <= NCKEY_BUTTON3) {
+        b = id == NCKEY_BUTTON1 ? BUTTON1 : id == NCKEY_BUTTON2 ? BUTTON2 : BUTTON3;
+        if (ni->evtype == NCTYPE_RELEASE)
+            kind = NCG_RELEASE;
+        else if (buttons & b)
+            kind = NCG_DRAG;    /* motion with the button held */
+        else
+            kind = NCG_PRESS;
+    } else
+        return;
+    taken = ncgui_mouse (kind, b, ni->x, ni->y);
+    switch (kind) {
+        case NCG_PRESS:
+            buttons |= b;
+            if (taken)
+                swallowed |= b;
+            wheel_until = 0;
+            break;
+        case NCG_RELEASE:
+            buttons &= ~b;
+            swallowed &= ~b;
+            break;
+        case NCG_WHEELUP:
+        case NCG_WHEELDOWN:
+            if (!taken && !buttons)
+                wheel (kind == NCG_WHEELUP ? 1 : -1);
+            break;
     }
 }
 
@@ -498,22 +645,32 @@ nc_processevents (int wait, int *mx, int *my, int *mb, int *k)
     int pulse = 0;
     for (;;) {
         int bit = 0;
-        if (wait)
-            id = notcurses_get_blocking (nc, &ni);
-        else
+        if (wait) {
+            /* XaoS has nothing to do: sleep until input, or until the
+               menus' or the wheel's next timer */
+            int t = ncgui_timeout ();
+            if (wheel_until) {
+                long left = wheel_until - now_ms ();
+                if (left < 0)
+                    left = 0;
+                if (t < 0 || left < t)
+                    t = left;
+            }
+            if (t < 0)
+                id = notcurses_get_blocking (nc, &ni);
+            else {
+                struct timespec ts;
+                ts.tv_sec = t / 1000;
+                ts.tv_nsec = (t % 1000) * 1000000L;
+                id = notcurses_get (nc, &ts, &ni);
+            }
+        } else
             id = notcurses_get_nblock (nc, &ni);
         wait = 0;
         if (id == 0 || id == (uint32_t) - 1)
             break;
         if (nckey_mouse_p (id)) {
-            mouse_at (&ni);
-            if (id >= NCKEY_BUTTON1 && id <= NCKEY_BUTTON3) {
-                int b = id == NCKEY_BUTTON1 ? BUTTON1 : id == NCKEY_BUTTON2 ? BUTTON2 : BUTTON3;
-                if (ni.evtype == NCTYPE_RELEASE)
-                    mouseb &= ~b;
-                else
-                    mouseb |= b;
-            }
+            mouse_event (id, &ni);
             continue;
         }
         switch (id) {
@@ -530,12 +687,26 @@ nc_processevents (int wait, int *mx, int *my, int *mb, int *k)
                 bit = 8;
                 break;
         }
-        if (bit) {
-            int key = bit == 1 ? UIKEY_LEFT : bit == 2 ? UIKEY_RIGHT : bit == 4 ? UIKEY_UP : UIKEY_DOWN;
-            if (ni.evtype == NCTYPE_RELEASE) {
+        if (ni.evtype == NCTYPE_RELEASE) {
+            if (bit) {
                 releases = 1;
                 keys &= ~bit;
-            } else if (ni.evtype == NCTYPE_PRESS || ni.evtype == NCTYPE_REPEAT) {
+            }
+            continue;
+        }
+        if (id == NCKEY_RESIZE) {
+            ui_resize ();
+            continue;
+        }
+        if ((ni.modifiers & NCKEY_MOD_CTRL) && (id == 'c' || id == 'C')) {
+            ui_quit ();
+        }
+        /* the menus, dialogs and help take what they want first */
+        if (ncgui_key (id, &ni))
+            continue;
+        if (bit) {
+            int key = bit == 1 ? UIKEY_LEFT : bit == 2 ? UIKEY_RIGHT : bit == 4 ? UIKEY_UP : UIKEY_DOWN;
+            if (ni.evtype == NCTYPE_PRESS || ni.evtype == NCTYPE_REPEAT) {
                 if (ni.evtype == NCTYPE_PRESS)
                     ui_key (key);
                 if (releases)
@@ -547,15 +718,6 @@ nc_processevents (int wait, int *mx, int *my, int *mb, int *k)
                 pulse |= bit;
             }
             continue;
-        }
-        if (ni.evtype == NCTYPE_RELEASE)
-            continue;
-        if (id == NCKEY_RESIZE) {
-            ui_resize ();
-            continue;
-        }
-        if ((ni.modifiers & NCKEY_MOD_CTRL) && (id == 'c' || id == 'C')) {
-            ui_quit ();
         }
         switch (id) {
             case NCKEY_ESC:
@@ -594,10 +756,18 @@ nc_processevents (int wait, int *mx, int *my, int *mb, int *k)
                 }
         }
     }
+    ncgui_tick ();
+    /* a menu or dialog that opened while a button was held keeps that
+       button from XaoS until it is let go */
+    if (ncgui_modal () && !wasmodal)
+        swallowed |= buttons;
+    wasmodal = ncgui_modal ();
+    if (ncgui_draw (0))
+        notcurses_render (nc);
     *mx = mousex;
     *my = mousey;
-    *mb = mouseb;
-    *k = keys | pulse;
+    *mb = xaos_buttons ();
+    *k = wasmodal ? 0 : keys | pulse;
 }
 
 static void
@@ -605,7 +775,7 @@ nc_get_mouse (int *x, int *y, int *b)
 {
     *x = mousex;
     *y = mousey;
-    *b = mouseb;
+    *b = xaos_buttons ();
 }
 
 static void
@@ -676,9 +846,11 @@ nc_initialize (void)
     }
     stdp = notcurses_stdplane (nc);
     ncplane_set_base (stdp, " ", 0, 0);
-    imgplane = textplane = NULL;
+    imgplane = textplane = guiplane = NULL;
     releases = 0;
-    keys = mouseb = 0;
+    keys = buttons = swallowed = wasmodal = 0;
+    wheel_until = 0;
+    ncgui_start (nc);
     menu_add (menuitems, NITEMS (menuitems));
     menu_genernumbered (NBLITTERS, "nc_blitter", blitnames, NULL, MENU_INT, MENUFLAG_RADIO, nc_setblitter, nc_getblitter, "blitter");
     return 1;
@@ -689,7 +861,8 @@ nc_uninitialise (void)
 {
     menu_delnumbered (NBLITTERS, "blitter");
     menu_delete (menuitems, NITEMS (menuitems));
-    imgplane = textplane = NULL;
+    ncgui_stop ();
+    imgplane = textplane = guiplane = NULL;
     if (nc)
         notcurses_stop (nc), nc = NULL;
     /* back to AAlib's cells, should XaoS switch to the aa driver */
@@ -728,7 +901,7 @@ struct ui_driver nc_driver = {
     UI_TRUECOLOR,
     0, 0, 0,
     0xff0000, 0xff00, 0xff,     /* rgb masks */
-    NULL,
+    &nc_gui_driver,
     &nc_image_driver
 };
 

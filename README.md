@@ -19,10 +19,11 @@ why, is in PATCHES.md; upstream's own README is README.upstream.md.
 
 - **Left button**: hold to zoom in towards the pointer; drag to steer.
 - **Right button**: hold to zoom out. **Middle button** (or both): drag to
-  move.
+  move. **Wheel**: zoom in or out at the pointer.
 - **Arrow keys**: up and down change the zoom speed, left and right the
   number of iterations.
-- **a**: autopilot. **Enter**: the menu bar. **h**: help. **u**: undo.
+- **Esc**, **F10** or **Enter**, or rest the pointer on the top row: the
+  menu bar, by keyboard or mouse. **h**: help. **a**: autopilot. **u**: undo.
 - **m**: from the Mandelbrot set to the Julia set under the pointer, and
   back. **1** to **0**: the first ten fractal types (the rest are in the
   Fractal menu).

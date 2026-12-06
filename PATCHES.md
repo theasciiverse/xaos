@@ -81,7 +81,7 @@ as it does AAlib, with `asciiverse/include/notcurses/version.h` and
 -DUSE_QRCODEGEN=off`, static: no image or video decoding (XaoS hands it
 pixels), zlib for Kitty graphics, and none of its programs.
 
-One patch of ours, `asciiverse/patches/notcurses-tmux-replies.patch`:
+Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
 
 - **It starts inside tmux 3.6.** Notcurses waits at start for the
   terminal's answer to its Device Attributes query, but its table of
@@ -92,6 +92,14 @@ One patch of ours, `asciiverse/patches/notcurses-tmux-replies.patch`:
   unmatched answers would have been replayed as key presses. Added
   `[?1;2;\Dc` (read as attributes, so tmux's Sixel is seen) and made the
   two `;3;0S` entries take any number.
+
+`notcurses-ghostty-bottom-row.patch`:
+
+- **Pictures reach the bottom row in Ghostty.** With Kitty graphics
+  notcurses keeps images off the last row, for terminals that scroll
+  when an image touches it. Ghostty honours C=1 (place the image without
+  moving the cursor), as notcurses uses, so the reservation is dropped
+  there and the fractal fills the whole window.
 
 ## Code
 
@@ -104,18 +112,71 @@ One patch of ours, `asciiverse/patches/notcurses-tmux-replies.patch`:
   notcurses draws it. The best blitter the terminal has is the default,
   but character cells inside tmux and GNU screen, where pixels depend on
   the terminal outside; View, Blitter and `-blitter` choose another.
-  Menus, help and messages go through XaoS's own text-mode path (the
-  AALIB flag): grlib draws their boxes into the picture, and the driver's
-  image_driver hooks take the text into a grid of cells drawn on a plane
-  above it, each on the colour of the picture under it, darkened, so it
-  reads on any fractal; AAlib's reversed text (messages, help links,
-  tutorial subtitles) is black on light grey. Text is UTF-8, as the
+  Messages and status text go through XaoS's text-mode path (the AALIB
+  flag): the driver's image_driver hooks take the text into a grid of
+  cells drawn on a plane above the picture, light text on the picture
+  under it, darkened, so it reads on any fractal. Menus, dialogs and help
+  have their own plane (below). Text is UTF-8, as the
   catalogs are. Keys, mouse buttons, motion with no button held (mode
-  1003, for the menu bar and fast Julia), resize; arrow keys are held
+  1003, for the menu bar and fast Julia; in pixels where the terminal
+  reports them, mode 1016), resize; arrow keys are held
   until released where the terminal reports releases (the kitty keyboard
   protocol), and pulse as in the aa driver elsewhere. Ctrl+C quits; the
   terminal is restored on any exit, SIGTERM included. Where `$TERM` has
   no terminfo entry it carries on as `xterm-256color`.
+- **Menus, dialogs, a file picker and help of its own**,
+  `src/ui/ui-drv/nc/nc_gui.c`, a `gui_driver` for the notcurses driver,
+  as XaoS's GTK and Windows drivers have. Before, XaoS drew its text-mode
+  menus into the picture itself, so in pixel mode they came out as boxes
+  of mismatched cells with letters missing ("Files", "Filterse"). Now
+  everything is drawn on a notcurses
+  plane above the picture, the same in every blitter, and gone when
+  closed:
+  - a menu bar and menus with a letter underlined to choose by,
+    dropdowns with rounded borders and a shadow, check and radio marks,
+    XaoS's keys on the right, submenus that open to whichever side has
+    room, and lists longer than the screen that scroll; arrow keys,
+    Home, End, Page Up and Down, Enter, Esc (one level at a time), the
+    underlined letters, Alt+letter for a title, XaoS's own key for an
+    item, and F1 or ? for the item's help; with the mouse: hover,
+    click, or press on a title and release on an item;
+  - dialogs with entry fields (Ctrl+A, E, U, K, W, Delete, Backspace),
+    choice lists, on/off switches, two-number coordinates, OK and
+    Cancel, Tab and Shift+Tab, Enter for OK, Esc to cancel, F1 for
+    help, all of it by mouse too; saving over a file asks first;
+  - a file picker for Open, Save and the rest: folders first, then the
+    files of the dialog's kind, a name field, double-click to open,
+    Backspace or Left for the folder above;
+  - help in a box up to 88 columns wide with a scroll bar: Tab steps
+    through the links, Enter follows one, Backspace goes back, m opens
+    the contents, Esc closes; with the mouse: click a link, roll the
+    wheel, drag the scroll bar, use Back, Main and Close; tutorial links
+    play the tutorial;
+  - a row of key hints at the bottom while a menu or dialog is open.
+
+  The menu bar comes up when the pointer rests on the top row for 350 ms
+  with no button held, or with Esc, F10, Enter or Alt and a title's
+  letter. Shown by the pointer it is not in the way: it goes when the
+  pointer leaves, and a click on the picture still zooms. Passing over
+  the top row, or zooming near it, no longer opens it. The AAlib driver
+  keeps XaoS's own menus.
+- **The mouse, as in XaoS 4.** The wheel zooms towards the pointer (each
+  notch holds the zoom button for 260 ms, up to 900 ms when rolled
+  quickly, about 1.2 times a notch). The point under the pointer is the
+  zoom point in every blitter, to the pixel where the terminal reports
+  pixel positions, not the corner of the cell it is in. A click that
+  opens, closes or chooses in a menu or dialog never reaches the
+  picture, so it cannot start a zoom, and the button stays out of
+  XaoS's sight until it is released.
+- **Pixel pictures use the whole terminal.** Kitty graphics are kept off
+  the bottom row by notcurses (so an image does not scroll the screen);
+  the driver sizes the picture to the rows notcurses can draw, and under
+  Ghostty, which does not scroll for images placed with C=1, the patch
+  above gives it the bottom row as well.
+- **No warning printed into the screen.** Loading a catalog with a line
+  over 40 characters printed "Warning - too long text" to stderr, which
+  in a terminal driver lands in the middle of the picture; it is only
+  printed in debug builds now.
 - **Every filter works in the binary.** `src/include/config.h` turns on
   the image formats per driver, and with only AAlib built in XaoS had no
   16-bit images, so the filters that render iteration counts into one

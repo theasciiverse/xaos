@@ -167,7 +167,7 @@ srcs="
   util/png.c util/catalog.c util/thread.c util/xstring.c util/help.c util/xerror.c
   util/xshl.c util/xldio.c util/xstdio.c util/xmenu.c util/timers.c
   sffe/sffe.c sffe/sffe_cmplx_gsl.c
-  ui/ui-drv/aa/ui_aa.c ui/ui-drv/nc/ui_nc.c"
+  ui/ui-drv/aa/ui_aa.c ui/ui-drv/nc/ui_nc.c ui/ui-drv/nc/nc_gui.c"
 static="-static"
 iconv=""
 [ "$(uname)" = Darwin ] && static="" iconv="-liconv"
