@@ -17,6 +17,7 @@
 #include <xmenu.h>
 #include <misc-f.h>
 #include "play.h"
+#include <attractor.h>
 #include "i18n.h"
 
 #define LANG(name,name2) MENUSTRING("lang", NULL, name,name2,0, (void (*) (struct uih_context *c, char *))uih_loadcatalog, name2)
@@ -992,6 +993,10 @@ uih_mandelbrotselected (struct uih_context *c)
 static void
 uih_mandelbrotsw (struct uih_context *c, number_t x, number_t y)
 {
+    if (ISATTRACTOR (c->fcontext->currentformula)) {
+        uih_message (c, gettext ("An attractor has no Julia sets"));
+        return;
+    }
     c->fcontext->mandelbrot ^= 1;
     if (c->fcontext->mandelbrot == 0 && !c->juliamode) {
         c->fcontext->pre = x;
@@ -1247,6 +1252,7 @@ uih_registermenus_i18n (void)
     MENUNOP_I ("edit", NULL, gettext ("Redo"), "redo", MENUFLAG_INTERRUPT | MENUFLAG_NOPLAY | MENUFLAG_NOOPTION, uih_redo);
     SUBMENU_I ("fractal", NULL, gettext ("Formulae"), "mformula");
     SUBMENU_I ("fractal", NULL, gettext ("More formulae"), "oformula");
+    SUBMENU_I ("fractal", NULL, gettext ("Attractors"), "attractors");
 
 #ifdef SFFE_USING
     /*FIXME: Should allow multiline */
@@ -1541,8 +1547,144 @@ static const menuitem placeitems[] = {
     PLACE ("Buffalo Forest", "buffalo"),
     PLACE ("Zircon Zity", "zircon"),
     PLACE ("Nova", "nova"),
+    {"places", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
+    PLACE ("Clifford's Veils", "veils"),
+    PLACE ("De Jong's Bell", "bell"),
+    PLACE ("The One Ring", "ring"),
+    PLACE ("Bedhead", "bedhead"),
+    PLACE ("Hopalong Quilt", "quilt"),
+    PLACE ("Drifting Silk", "silk"),
 };
 #undef PLACE
+
+/* Fractal, Attractors (engine/attractor.c): the attractors themselves are
+ * formulas, put in this menu by uih_registermenus; the rest is here */
+static menudialog uih_attrdialog[] = {
+    {"a:", DIALOG_FLOAT, 0, NULL, 0, 0},
+    {"b:", DIALOG_FLOAT, 0, NULL, 0, 0},
+    {"c:", DIALOG_FLOAT, 0, NULL, 0, 0},
+    {"d:", DIALOG_FLOAT, 0, NULL, 0, 0},
+    {NULL, 0, 0, NULL, 0, 0}
+};
+
+static int
+uih_attrkind (struct uih_context *c)
+{
+    const struct formula *f = c->fcontext->currentformula;
+    return ISATTRACTOR (f) ? ATTRKIND (f) : ATTR_CLIFFORD;
+}
+
+static const char *
+uih_attrname (struct uih_context *c)
+{
+    int i;
+    if (ISATTRACTOR (c->fcontext->currentformula))
+        return c->fcontext->currentformula->name[0];
+    for (i = 0; i < nformulas && !ISATTRACTOR (formulas + i); i++);
+    return i < nformulas ? formulas[i].name[0] : "";
+}
+
+static menudialog *
+uih_getattrdialog (struct uih_context *c)
+{
+    if (c != NULL) {
+        int kind = uih_attrkind (c), n = attractor_nparams (kind), i;
+        static const char *const used[] = { "a:", "b:", "c:", "d:" };
+        static const char *const unused[] = { "a (not used):", "b (not used):", "c (not used):", "d (not used):" };
+        for (i = 0; i < 4; i++) {
+            uih_attrdialog[i].deffloat = c->fcontext->attrp[kind][i];
+            uih_attrdialog[i].question = i < n ? used[i] : unused[i];
+        }
+    }
+    return (uih_attrdialog);
+}
+
+static void
+uih_attrmessage (struct uih_context *c)
+{
+    char str[160];
+    int kind = uih_attrkind (c), n = attractor_nparams (kind), i;
+    char *e = str;
+    e += sprintf (e, "%s:", uih_attrname (c));
+    for (i = 0; i < n; i++)
+        e += sprintf (e, "  %c %.4g", 'a' + i, (double) c->fcontext->attrp[kind][i]);
+    uih_message (c, str);
+}
+
+/* (attractor a b c d) in files */
+static void
+uih_attractorcmd (struct uih_context *c, dialogparam * p)
+{
+    uih_setattractor (c, p[0].number, p[1].number, p[2].number, p[3].number);
+}
+
+static void
+uih_showattractor (struct uih_context *c)
+{
+    uih_attrfit (c);
+    uih_attrmessage (c);
+}
+
+/* Fractal, Attractors, Parameters: on to an attractor if none shows */
+static void
+uih_attractorui (struct uih_context *c, dialogparam * p)
+{
+    vinfo v;
+    uih_enterattractor (c);
+    uih_setattractor (c, p[0].number, p[1].number, p[2].number, p[3].number);
+    if (!attractor_fit (uih_attrkind (c), c->fcontext->attrp[uih_attrkind (c)], &v)) {
+        uih_message (c, gettext ("The orbit runs off to infinity: nothing to draw"));
+        return;
+    }
+    uih_showattractor (c);
+}
+
+/* Fractal, Attractors, Random beautiful attractor */
+static void
+uih_randomattractor (struct uih_context *c)
+{
+    static unsigned int seed;
+    number_t p[4];
+    int kind;
+    seed ^= (unsigned int) rand () * 2654435761u;
+    uih_enterattractor (c);
+    kind = uih_attrkind (c);
+    if (!attractor_random (kind, p, &seed)) {
+        uih_message (c, gettext ("No beautiful attractor turned up: try again"));
+        return;
+    }
+    uih_setattractor (c, p[0], p[1], p[2], p[3]);
+    uih_showattractor (c);
+}
+
+static void
+uih_attrdriftsw (struct uih_context *c)
+{
+    uih_setattrdrift (c, !c->fcontext->attrdrift);
+}
+
+static int
+uih_attrdriftselected (struct uih_context *c)
+{
+    if (c == NULL)
+        return 0;
+    return c->fcontext->attrdrift;
+}
+
+static const menuitem attritems[] = {
+    {"attractors", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
+    {"attractors", NULL, "Parameters", "uiattractor", MENU_CUSTOMDIALOG, MENUFLAG_INTERRUPT | UI,
+     (void (*)(void)) uih_attractorui, 0, NULL, NULL, (const menudialog * (*)(struct uih_context *)) uih_getattrdialog},
+    {"attractors", NULL, "Random beautiful attractor", "randomattractor", MENU_NOPARAM, MENUFLAG_INTERRUPT | UI,
+     (void (*)(void)) uih_randomattractor, 0, NULL, NULL, NULL},
+    {"attractors", NULL, "Drift", "attrdrift", MENU_NOPARAM, MENUFLAG_CHECKBOX,
+     (void (*)(void)) uih_attrdriftsw, 0, NULL, (int (*)(void)) uih_attrdriftselected, NULL},
+    {"attractors", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
+    {"attractors", NULL, "Back to the zoomer", "leaveattractor", MENU_NOPARAM, MENUFLAG_INTERRUPT | UI,
+     (void (*)(void)) uih_leaveattractor, 0, NULL, NULL, NULL},
+    {"attractors", NULL, "Attractor parameters", "attractor", MENU_CUSTOMDIALOG, MENUFLAG_NOMENU | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_attractorcmd, 0, NULL, NULL, (const menudialog * (*)(struct uih_context *)) uih_getattrdialog},
+};
 
 static menuitem *formulaitems;
 static menuitem *filteritems;
@@ -1559,7 +1701,9 @@ uih_registermenus (void)
      * menus*/
     keys = malloc (sizeof (*keys) * nformulas);
     for (i = 0; i < nformulas; i++) {
-        if (i < nmformulas) {
+        if (ISATTRACTOR (formulas + i)) {
+            item[i].menuname = "attractors";
+        } else if (i < nmformulas) {
             item[i].menuname = "mformula";
         } else {
             item[i].menuname = "oformula";
@@ -1586,6 +1730,7 @@ uih_registermenus (void)
         item[i].control = (int (*)(void)) uih_selectedformula;
     }
     menu_add (item, nformulas);
+    menu_add (attritems, NITEMS (attritems));
 
     menu_genernumbered (10, "mincoloring", incolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setincoloringmode, uih_selectedincoloring, "in");
 
@@ -1639,6 +1784,7 @@ uih_unregistermenus (void)
     free (keys);
     menu_delete (formulaitems, nformulas);
     free (formulaitems);
+    menu_delete (attritems, NITEMS (attritems));
 
     menu_delnumbered (10, "in");
     menu_delete (looksinitems, NITEMS (looksinitems));

@@ -284,6 +284,8 @@ extern "C"
         /* user data */
         void *data;
 
+        char *zoomerpos;        /* the escape-time view left for an attractor */
+
 #ifdef SFFE_USING
         /*User formulas (used in sffe parser) */
         /*sffe *cparser;  user define c evaluation formula, not used now, not used yet */
@@ -413,6 +415,11 @@ extern "C"
     void uih_setbailout (uih_context * c, number_t bailout);
     void uih_setlyapseq (uih_context * c, const char *seq);
     void uih_setmpower (uih_context * c, number_t d);
+    void uih_attrfit (uih_context * c);
+    void uih_setattractor (uih_context * c, number_t a, number_t b, number_t cc, number_t d);
+    void uih_setattrdrift (uih_context * c, int drift);
+    void uih_enterattractor (uih_context * c);
+    void uih_leaveattractor (uih_context * c);
     void uih_setincoloringmode (uih_context * c, int mode);
     void uih_setoutcoloringmode (uih_context * c, int mode);
     void uih_setintcolor (uih_context * c, int mode);

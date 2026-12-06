@@ -37,6 +37,7 @@ extern "C"
 #define MPOWERMIN 1.5            /* Morphing power's range and start */
 #define MPOWERMAX 8.0
 #define MPOWERDEFAULT 2.5
+#define NATTRACTORS 5           /* strange attractors (attractor.h) */
 
     typedef struct
     {
@@ -96,6 +97,9 @@ extern "C"
         float windowwidth, windowheight;
         char lyapseq[LYAPMAX + 1];      /* Lyapunov's sequence of A and B */
         number_t mpower;        /* Morphing power's exponent d */
+        number_t attrp[NATTRACTORS][4]; /* each attractor's a, b, c, d */
+        int attrdrift;          /* 1 while the attractor's parameters drift */
+        int namedpal;           /* the named palette shown, or -1 (for attractors) */
         vinfo s;
         vrect rs;
         number_t sin, cos;

@@ -11,6 +11,7 @@
 #include <filter.h>
 #include <fractal.h>
 #include <ui_helper.h>
+#include <attractor.h>
 #include <config.h>
 #include <version.h>
 #include <xmenu.h>
@@ -394,6 +395,18 @@ uih_saveframe (struct uih_context *uih)
             save_stringc (uih, "lyapseq", uih->fcontext->lyapseq), strcpy (s->fcontext->lyapseq, uih->fcontext->lyapseq);
         if (!strcmp (uih->fcontext->currentformula->shortname, "morph") && s->fcontext->mpower != uih->fcontext->mpower)
             save_floatc (uih, "morphpower", uih->fcontext->mpower), s->fcontext->mpower = uih->fcontext->mpower;
+        if (ISATTRACTOR (uih->fcontext->currentformula)) {
+            int k = ATTRKIND (uih->fcontext->currentformula), j;
+            number_t *p = uih->fcontext->attrp[k], *sp = s->fcontext->attrp[k];
+            if (p[0] != sp[0] || p[1] != sp[1] || p[2] != sp[2] || p[3] != sp[3]) {
+                start_save (uih, "attractor");
+                for (j = 0; j < 4; j++)
+                    save_float2 (uih, p[j], 15), sp[j] = p[j];
+                stop_save (uih);
+            }
+            if (s->fcontext->attrdrift != uih->fcontext->attrdrift)
+                save_onoffc (uih, "attrdrift", uih->fcontext->attrdrift), s->fcontext->attrdrift = uih->fcontext->attrdrift;
+        }
         if (s->mode >= UIH_SAVEALL)
             save_intc (uih, "letterspersec", uih->letterspersec);
         if (s->mode > UIH_SAVEPOS) {

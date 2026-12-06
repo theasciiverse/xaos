@@ -33,6 +33,7 @@
 #include "autopilot.h"
 #include "grlib.h"
 #include "play.h"
+#include <attractor.h>
 #include <archaccel.h>
 #ifdef HAVE_LIBGEN_H
 #include <libgen.h>
@@ -1013,6 +1014,8 @@ uih_do_fractal (uih_context * c)
 
     tl_reset_timer (c->doittimer);
     c->indofractal = 1;
+    /* attractors colour by the named palette's gradient itself */
+    c->fcontext->namedpal = c->palettetype >= UIH_NAMEDPALETTE ? c->palettetype - UIH_NAMEDPALETTE : -1;
     if (c->recalculatemode < UIH_PALETTEDRAW) {
         if (c->queue->palettechg != NULL)
             flags = c->queue->palettechg->action->doit (c->queue->palettechg, PALETTEONLY, 0);
@@ -1980,7 +1983,7 @@ uih_setfastmode (uih_context * c, int mode)
 static void
 uih_reliefcheck (uih_context * c)
 {
-    if (c->fcontext->coloringmode == 12 && !looks_relief_available (c->fcontext->currentformula))
+    if (c->fcontext->coloringmode == 12 && !looks_relief_available (c->fcontext->currentformula) && !ISATTRACTOR (c->fcontext->currentformula))
         uih_message (c, gettext ("Lit relief is not available for this formula: drawn smooth"));
 }
 
@@ -2264,10 +2267,106 @@ uih_clonepalette (uih_context * c)
 
 static void uih_reliefcheck (uih_context * c);
 
+/* Strange attractors (attractor.c).  Choosing one from the menus keeps
+ * the escape-time view as it was, as a position, for Fractal, Attractors,
+ * Back to the zoomer; the attractor arrives fitted to the window. */
+static void
+uih_savezoomer (uih_context * c)
+{
+    if (ISATTRACTOR (c->fcontext->currentformula))
+        return;
+    if (c->zoomerpos != NULL)
+        free (c->zoomerpos);
+    c->zoomerpos = uih_savepostostr (c);
+}
+
+/* the whole attractor in the window */
+void
+uih_attrfit (uih_context * c)
+{
+    vinfo v;
+    const struct formula *f = c->fcontext->currentformula;
+    if (!ISATTRACTOR (f))
+        return;
+    if (attractor_fit (ATTRKIND (f), c->fcontext->attrp[ATTRKIND (f)], &v)) {
+        c->fcontext->s = v;
+        c->fcontext->version++;
+        uih_newimage (c);
+    }
+}
+
+/* the attractor's a, b, c and d, as (attractor a b c d) in files says */
+void
+uih_setattractor (uih_context * c, number_t a, number_t b, number_t cc, number_t d)
+{
+    const struct formula *f = c->fcontext->currentformula;
+    number_t *p;
+    if (!ISATTRACTOR (f)) {
+        uih_error (c, gettext ("attractor: choose an attractor formula first"));
+        return;
+    }
+    if (!(a == a && b == b && cc == cc && d == d)) {
+        uih_error (c, gettext ("attractor: parameters must be numbers"));
+        return;
+    }
+    p = c->fcontext->attrp[ATTRKIND (f)];
+    if (p[0] != a || p[1] != b || p[2] != cc || p[3] != d) {
+        p[0] = a, p[1] = b, p[2] = cc, p[3] = d;
+        c->fcontext->version++;
+        uih_newimage (c);
+    }
+}
+
+void
+uih_setattrdrift (uih_context * c, int drift)
+{
+    drift = drift != 0;
+    if (c->fcontext->attrdrift != drift) {
+        c->fcontext->attrdrift = drift;
+        if (ISATTRACTOR (c->fcontext->currentformula))
+            uih_newimage (c);
+        uih_updatemenus (c, "attrdrift");
+    }
+}
+
+/* on to an attractor from the menus: Clifford, unless one shows already */
+void
+uih_enterattractor (uih_context * c)
+{
+    int i;
+    if (ISATTRACTOR (c->fcontext->currentformula))
+        return;
+    for (i = 0; i < nformulas && !ISATTRACTOR (formulas + i); i++);
+    if (i < nformulas)
+        uih_setformula (c, i);
+}
+
+/* Fractal, Attractors, Back to the zoomer */
+void
+uih_leaveattractor (uih_context * c)
+{
+    if (!ISATTRACTOR (c->fcontext->currentformula)) {
+        uih_message (c, gettext ("No attractor is showing"));
+        return;
+    }
+    uih_setattrdrift (c, 0);
+    if (c->zoomerpos != NULL) {
+        xio_file f = xio_strropen (c->zoomerpos);
+        c->zoomerpos = NULL;
+        uih_load (c, f, "");
+    } else
+        uih_setformula (c, 0);
+}
+
 void
 uih_setformula (uih_context * c, int num)
 {
+    int toattractor = num >= 0 && num < nformulas && ISATTRACTOR (formulas + num);
+    if (toattractor)
+        uih_savezoomer (c);
     set_formula (c->fcontext, num);
+    if (toattractor)
+        uih_attrfit (c);
     uih_newimage (c);
     uih_reliefcheck (c);
     uih_updatemenus (c, "uimandelbrot");
@@ -2315,6 +2414,9 @@ uih_initstate (struct uih_context *uih)
     uih_setbailout (uih, 4);
     uih_setlyapseq (uih, LYAPDEFAULT);
     uih_setmpower (uih, MPOWERDEFAULT);
+    for (i = 0; i < NATTRACTORS; i++)
+        attractor_defaults (i, uih->fcontext->attrp[i]);
+    uih_setattrdrift (uih, 0);
     uih_setincoloringmode (uih, 0);
     uih_setoutcoloringmode (uih, 0);
     uih_setcycling (uih, 30);
@@ -2365,6 +2467,8 @@ uih_freecontext (uih_context * c)
     for (i = 0; i < UNDOLEVEL; i++)
         if (c->undo.undos[i])
             free (c->undo.undos[i]), c->undo.undos[i] = 0;
+    if (c->zoomerpos != NULL)
+        free (c->zoomerpos), c->zoomerpos = NULL;
     while (c->queue->first) {
         f = c->queue->first;
         removefilter (c->queue->first);

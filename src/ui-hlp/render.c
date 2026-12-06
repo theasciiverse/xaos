@@ -21,6 +21,7 @@
 #include <filter.h>
 #include <fractal.h>
 #include <ui_helper.h>
+#include <attractor.h>
 #include <misc-f.h>
 #include <xmenu.h>
 #include <xerror.h>
@@ -352,6 +353,9 @@ uih_renderanimation (struct uih_context *gc1, const char *basename, xio_constpat
 #endif
         }
         framenum++;
+        /* a drifting attractor never comes to rest: the animation's end ends it */
+        if (!uih->play && uih->fcontext->attrdrift && ISATTRACTOR (uih->fcontext->currentformula))
+            break;
     }
     curframe.newimage = 1;
     if (uih->errstring) {

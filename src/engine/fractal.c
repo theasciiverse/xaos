@@ -37,6 +37,7 @@
 #include <limits.h>
 #include <assert.h>
 #include <math.h>
+#include <attractor.h>
 #endif
 #endif
 #ifdef __EMX__
@@ -403,6 +404,12 @@ make_fractalc (const int formula, float wi, float he)
     new_ctxt->angle = 0;
     strcpy (new_ctxt->lyapseq, LYAPDEFAULT);
     new_ctxt->mpower = MPOWERDEFAULT;
+    {
+        int k;
+        for (k = 0; k < NATTRACTORS; k++)
+            attractor_defaults (k, new_ctxt->attrp[k]);
+    }
+    new_ctxt->namedpal = -1;
     set_formula (new_ctxt, formula);
     return (new_ctxt);
 }

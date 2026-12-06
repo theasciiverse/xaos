@@ -60,6 +60,7 @@
 #include <filter.h>
 #include <fractal.h>
 #include "julia.h"
+#include <attractor.h>
 #include <ui_helper.h>
 #ifndef M_PI
 #define M_PI 3.1415
@@ -1594,6 +1595,17 @@ REGISTERS (3)
         double f = lambda == lambda ? exp (-lambda * 3) : 0;
         return rgb_output ((int) (6 * f), (int) (16 * f), (int) (16 + 74 * f));
     }
+    return cpalette.pixels[0];
+}
+
+/* An attractor's picture is made by attractor.c as a whole; this only
+ * stands in where the engine asks a formula for a single point. */
+static unsigned int
+attractor_calc (number_t zre, number_t zim, number_t pre, number_t pim)
+     CONSTF REGISTERS (3);
+REGISTERS (3)
+     static unsigned int attractor_calc (number_t zre, number_t zim, number_t pre, number_t pim)
+{
     return cpalette.pixels[0];
 }
 
@@ -3151,6 +3163,94 @@ const struct formula formulas[] = {
        {MANDELSYM_OUT},
        {MANDELSYM_IN},
        MANDEL_BTRACE,
+       }
+
+    /* strange attractors (Asciiverse): whole pictures of an orbit's
+       density, drawn by attractor.c through the zooming engine */
+    , {                         /* 39 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       attractor_calc,
+       NULL,
+       NULL,
+       NULL,
+#endif
+       NULL,
+       {"Clifford", "Clifford"},
+       "clifford",
+       {0.29, 0.09, 3.76, 3.11},
+       0, 1, 0.0, 0.0,
+       {NOSYM12},
+       {NOSYM11},
+       ATTRFLAGS (ATTR_CLIFFORD),
+       }
+    , {                         /* 40 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       attractor_calc,
+       NULL,
+       NULL,
+       NULL,
+#endif
+       NULL,
+       {"Peter de Jong", "Peter de Jong"},
+       "dejong",
+       {0.0, 0.0, 4.43, 4.45},
+       0, 1, 0.0, 0.0,
+       {NOSYM12},
+       {NOSYM11},
+       ATTRFLAGS (ATTR_DEJONG),
+       }
+    , {                         /* 41 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       attractor_calc,
+       NULL,
+       NULL,
+       NULL,
+#endif
+       NULL,
+       {"Svensson", "Svensson"},
+       "svensson",
+       {0.02, 0.01, 16.78, 5.34},
+       0, 1, 0.0, 0.0,
+       {NOSYM12},
+       {NOSYM11},
+       ATTRFLAGS (ATTR_SVENSSON),
+       }
+    , {                         /* 42 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       attractor_calc,
+       NULL,
+       NULL,
+       NULL,
+#endif
+       NULL,
+       {"Bedhead", "Bedhead"},
+       "bedhead",
+       {-0.31, -0.15, 8.7, 9.91},
+       0, 1, 0.0, 0.0,
+       {NOSYM12},
+       {NOSYM11},
+       ATTRFLAGS (ATTR_BEDHEAD),
+       }
+    , {                         /* 43 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       attractor_calc,
+       NULL,
+       NULL,
+       NULL,
+#endif
+       NULL,
+       {"Hopalong", "Hopalong"},
+       "hopalong",
+       {3.44, 6.36, 177.1, 177.1},
+       0, 1, 0.0, 0.0,
+       {NOSYM12},
+       {NOSYM11},
+       ATTRFLAGS (ATTR_HOPALONG),
        }
 
 };

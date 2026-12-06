@@ -54,6 +54,7 @@
 #endif
 #include <filter.h>
 #include <ui_helper.h>
+#include <attractor.h>
 #include <ui.h>
 #include <param.h>
 #include <version.h>
@@ -527,6 +528,14 @@ ui_drawministatus (uih_context * uih, void *data)
         sprintf (zoom, "x %.1e", times);
     if (!f->mandelbrot)
         sprintf (seed, "  seed %+.6f %+.6fi", (double) f->pre, (double) f->pim);
+    if (ISATTRACTOR (f->currentformula)) {
+        /* an attractor: its parameters in place of the iterations */
+        int k = ATTRKIND (f->currentformula), n = attractor_nparams (k), i;
+        char *e = seed;
+        for (i = 0; i < n; i++)
+            e += sprintf (e, "  %c %.4g", 'a' + i, (double) f->attrp[k][i]);
+        snprintf (str, sizeof (str), " %s  %+.*f %+.*fi  %s%s%s ", f->currentformula->name[0], digits, (double) f->s.cr, digits, (double) f->s.ci, zoom, seed, f->attrdrift ? "  drifting" : "");
+    } else
     snprintf (str, sizeof (str), " %s  %+.*f %+.*fi  %s  %u iterations%s ", f->currentformula->name[!f->mandelbrot], digits, (double) f->s.cr, digits, (double) f->s.ci, zoom, f->maxiter, seed);
     xprint (uih->image, uih->font, 0, ministatusstart, str, FGCOLOR (uih), BGCOLOR (uih), 0);
 }

@@ -61,6 +61,7 @@
 #include "calculate.h"          /*an inlined calulate function */
 
 #include "i18n.h"
+#include <attractor.h>
 
 
 #define ASIZE 16
@@ -93,6 +94,7 @@ typedef struct zoom_context
     realloc_t *reallocx, *reallocy;
     int incomplete;
     int changed;
+    void *attractor;            /* the cloud of an attractor formula (attractor.c) */
 } zoom_context;
 
 struct filltable
@@ -1435,6 +1437,7 @@ free_context (struct filter *f)
     zoom_context *c;
     c = getzcontext (f);
     free_tables (f);
+    attractor_free (c->attractor);
     free ((void *) c);
     f->data = NULL;
 }
@@ -1467,7 +1470,7 @@ startbgmkrealloc (void /*@unused@ */ *data,
 }
 
 static int
-do_fractal (struct filter *f, int flags, int /*@unused@ */ time)
+do_fractal (struct filter *f, int flags, int time)
 {
     number_t *posptr;
     int maxres;
@@ -1478,6 +1481,14 @@ do_fractal (struct filter *f, int flags, int /*@unused@ */ time)
     f->image->flip (f->image);
     cfilter = *f;
     set_fractalc (f->fractalc, f->image);
+
+    /* an attractor is a picture of an orbit, drawn whole; the tables are
+       made again when an escape-time formula comes back */
+    if (ISATTRACTOR (f->fractalc->currentformula)) {
+        getzcontext (f)->forversion = -1;
+        f->flags &= ~ZOOMMASK;
+        return attractor_doit (f, &getzcontext (f)->attractor, flags, time);
+    }
 
     if (getzcontext (f)->forversion != f->fractalc->version || getzcontext (f)->newcalc || getzcontext (f)->forpversion != f->image->palette->version) {
         clear_image (f->image);
