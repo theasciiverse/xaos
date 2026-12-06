@@ -332,6 +332,7 @@ static const struct
     {celtic_calc, celtic_orbit},
     {buffalo_calc, buffalo_orbit},
     {perpship_calc, perpship_orbit},
+    {nova_calc, nova_orbit},
 #ifdef SFFE_USING
     {sffe_calc, sffe_orbit},
 #endif

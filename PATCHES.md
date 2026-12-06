@@ -348,6 +348,19 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   and recorded animations keep it. Both registration tables in
   `src/ui-hlp/menu.c` (menu items, 250, and dialog lines, 150) now stop
   XaoS with a message if they are ever overfilled. Help: Lyapunov.
+- **Nova, a new fractal** (Fractal, More formulae, Nova; `(formula
+  'nova)`): Paul Derbyshire's Nova (mid 1990s), Newton's method for
+  z^3 = 1 with c added at each step, z = z - (z^3 - 1)/(3 z^2) + c (R = 1),
+  in the Mandelbrot-style form started at the critical point z = 1, and
+  its Julia sets (m). Like Newton it converges instead of escaping: the
+  loop runs while a step still moves z by more than 1e-3, Newton's own
+  test, and points that never settle are the inside. XaoS's Newton in
+  Julia mode already ran this step with c at the pixel and z starting at
+  the seed, which its help calls Julia-like sets "sometimes called Nova
+  formulae"; this is the Nova proper, from z = 1, with its own Julia
+  sets. The orbit
+  modes work; no smooth colouring or lit relief, which assume escape.
+  Help: Nova.
 
 ## Build
 

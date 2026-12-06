@@ -1477,6 +1477,31 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define RPIP
 #include "docalc.c"
 
+/* Nova (Paul Derbyshire, mid 1990s): Newton's method for z^3 = 1
+ * with c added at every step, z = z - (z^3 - 1) / (3 z^2) + c, which is
+ * (2/3) z + 1 / (3 z^2) + c, the Mandelbrot-style form started from the
+ * critical point z = 1.  It converges rather than escapes, so the loop
+ * runs while the steps are still longer than 1e-3, as Newton's does. */
+#define VARIABLES register number_t n,sqrr,sqri,zre1,zim1;
+#define INIT if (cfractalc.mandelbrot) zre += 1; n = (number_t) 1;
+#define BTEST greater_then_1Em6(n)
+#define FORMULA \
+	zre1 = zre; \
+	zim1 = zim; \
+	n = zim * zim; \
+	sqri = zre * zre; \
+	sqrr = sqri - n; \
+	sqri = n + sqri; \
+	n = (1.0 / 3.0) / ((sqri * sqri)); \
+	zim = (2.0 / 3.0) * zim - (zre + zre) * zim * n + pim; \
+	zre = (2.0 / 3.0) * zre + (sqrr) * n + pre; \
+	zre1 -= zre; \
+	zim1 -= zim; \
+	n = zre1 * zre1 + zim1 * zim1;
+#define CALC nova_calc
+#define ORBIT nova_orbit
+#include "docalc.c"
+
 /* Markus-Lyapunov fractals, found by Mario Markus in the late 1980s.  Not
  * an escape-time fractal: the pixel (a, b) drives the logistic map
  * x = r x (1 - x), r taking a or b by the letters of the sequence, from
@@ -3057,6 +3082,23 @@ const struct formula formulas[] = {
        {NOSYM12},
        {NOSYM11},
        0,
+       }
+    , {                         /* 37 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       nova_calc,
+       NULL,
+       NULL,
+       NULL,
+#endif
+       NULL,
+       {"Nova", "Nova Julia"},
+       "nova",
+       {-0.4, 0.0, 2.4, 1.8},
+       0, 1, 0.0, 0.0,
+       {MANDELSYM_OUT},
+       {MANDELSYM_IN},
+       STARTZERO,
        }
 
 };

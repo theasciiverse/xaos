@@ -1706,6 +1706,8 @@ following:
 <dd>The <a burningship>Burning Ship family</a>.
 <dt>'lyapunov
 <dd><a lyapunov>Lyapunov</a>.
+<dt>'nova
+<dd><a nova>Nova</a>.
 </dl>
 <p>
 <emph>Available as</emph>: command
@@ -3229,7 +3231,7 @@ More formulae. They work with every coloring mode, lit relief included.
 <p>
 <emph>Available as</emph>: menu item, command line option
 
-<node lyapunov, burningship, , mformula>
+<node lyapunov, burningship, nova, mformula>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %lyapunov uilyapseq lyapseq
 <head>Lyapunov</head>
@@ -3260,6 +3262,25 @@ In the scripting language, <tt>lyapseq</tt> sets the sequence, which
 saved files keep.
 <p>
 <emph>Available as</emph>: menu item, command
+
+<node nova, lyapunov, , mformula>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%nova
+<head>Nova</head>
+<p>
+Paul Derbyshire's Nova, from the mid 1990s, is <a newton>Newton's
+method</a> for <math>z^3=1</math> with a push of <math>c</math> at every
+step: <math>z=z-(z^3-1)/(3z^2)+c</math>, started from <math>z=1</math>.
+Points don't escape here, they settle, so XaoS counts the steps until
+<math>z</math> stops moving. The result is a horseshoe of bubbling foam
+round a glowing pool, with a spine of tiny copies running off to the
+left, and black islands where nothing ever settles, budding bulbs like
+the Mandelbrot set's.
+<p>
+Press <tt>m</tt> over a point for its Julia set, where <math>c</math>
+stays put and the starting point moves with the picture.
+<p>
+<emph>Available as</emph>: menu item, command line option
 
 <node palettemenu, mformula, , menus>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
