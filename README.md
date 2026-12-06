@@ -2,7 +2,8 @@
 
 [XaoS](https://github.com/xaos-project/XaoS) is a real-time fractal zoomer:
 hold a mouse button and fly into the Mandelbrot set, smoothly and without
-waiting for each picture to be drawn. This is XaoS 3.7 carried on by
+waiting for each picture to be drawn. Thirty-five fractals are built in, from
+the Mandelbrot set to the Burning Ship, and you can type in your own. This is XaoS 3.7 carried on by
 [Asciiverse](https://github.com/theasciiverse) as a terminal-only XaoS,
 with the new fractals, colouring and fixes of XaoS 4 brought over. It
 draws in full colour through Notcurses, down to the terminal's own pixels

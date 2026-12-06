@@ -16,6 +16,12 @@
 #define RELIEF_BARNSLEY1 2
 #define RELIEF_BARNSLEY2 3
 #define RELIEF_BARNSLEY3 4
+/* the Burning Ship family: not complex-differentiable, so these follow
+   the whole Jacobian (relief_jac_calc) */
+#define RELIEF_SHIP 5
+#define RELIEF_CELTIC 6
+#define RELIEF_BUFFALO 7
+#define RELIEF_PERPSHIP 8
 static int relief_kind, relief_power;
 
 #define RELIEF_FAR 1e10         /* |z|^2 to go on to after escaping, for clean normals */
@@ -79,6 +85,31 @@ static int relief_kind, relief_power;
             break; \
     }
 
+/* The colour at palette position pos (in 1/256ths of an entry), lit
+ * from light_re, light_im: (ure, uim) is the direction the potential
+ * slopes in, of any length. */
+static unsigned int
+relief_light (int pos, number_t ure, number_t uim)
+{
+    number_t t, ul;
+    ul = sqrt (ure * ure + uim * uim);
+    if (ul > 0 && ul == ul && ul < 1e300) {
+        ure /= ul, uim /= ul;
+        t = (ure * light_re + uim * light_im + LIGHT_HEIGHT) / (1 + LIGHT_HEIGHT);
+    } else
+        t = 0.5;
+    if (t < 0)
+        t = 0;
+    if (t > 1)
+        t = 1;
+    if (!LOOKS_TRUECOLOR)
+        /* 256 colours can not be shaded: the light picks from the
+           first stretch of the palette, dark to bright in the named
+           palettes */
+        return pos_output ((int) (t * 31 * 256) + 256);
+    return shade_output (pos_output (pos), 0.28 + 0.95 * t * t);
+}
+
 static unsigned int
 relief_calc (number_t zre, number_t zim, number_t pre, number_t pim)
      CONSTF REGISTERS (3);
@@ -113,7 +144,7 @@ REGISTERS (3)
     {
         /* the smooth colouring's value: iterations plus how far the last
            one went past the bailout */
-        number_t frac = 0, t, ure, uim, ul;
+        number_t frac = 0, ure, uim;
         int pos;
         if (mag > pmag && pmag > 0 && cfractalc.bailout > pmag)
             frac = log (cfractalc.bailout / pmag) / log (mag / pmag);
@@ -127,22 +158,99 @@ REGISTERS (3)
         /* u = z / dz, as a unit vector */
         ure = zre * dre + zim * dim;
         uim = zim * dre - zre * dim;
-        ul = sqrt (ure * ure + uim * uim);
-        if (ul > 0 && ul == ul && ul < 1e300) {
-            ure /= ul, uim /= ul;
-            t = (ure * light_re + uim * light_im + LIGHT_HEIGHT) / (1 + LIGHT_HEIGHT);
-        } else
-            t = 0.5;
-        if (t < 0)
-            t = 0;
-        if (t > 1)
-            t = 1;
-        if (!LOOKS_TRUECOLOR)
-            /* 256 colours can not be shaded: the light picks from the
-               first stretch of the palette, dark to bright in the named
-               palettes */
-            return pos_output ((int) (t * 31 * 256) + 256);
-        return shade_output (pos_output (pos), 0.28 + 0.95 * t * t);
+        return relief_light (pos, ure, uim);
+    }
+}
+
+/* For the Burning Ship family, whose absolute values make z depend on c
+ * in a way no complex derivative describes: the loop follows both columns
+ * of the Jacobian, a = dz/d(re c) and b = dz/d(im c) (or by z0 for the
+ * Julia sets), and the slope of the potential is (re(conj(z) a),
+ * re(conj(z) b)), which for the holomorphic formulas is z / dz again.
+ * Each formula is x' = F(x, y), y' = G(x, y) plus c; fx, fy, gx, gy are
+ * the partial derivatives of F and G. */
+#define RELIEF_JAC_STEP(zre, zim, are, aim, bre, bim, pre, pim, m) \
+    { \
+        number_t x = zre, y = zim, fx, fy, gx, gy, t; \
+        number_t sx = x < 0 ? -1 : 1, sy = y < 0 ? -1 : 1; \
+        switch (relief_kind) { \
+            case RELIEF_SHIP: /* x^2 - y^2, 2|x||y| */ \
+                fx = 2 * x, fy = -2 * y; \
+                gx = 2 * sx * myabs (y), gy = 2 * myabs (x) * sy; \
+                zre = x * x - y * y + pre; \
+                zim = 2 * myabs (x * y) + pim; \
+                break; \
+            case RELIEF_CELTIC: /* |x^2 - y^2|, 2xy */ \
+                t = x * x - y * y < 0 ? -1 : 1; \
+                fx = 2 * x * t, fy = -2 * y * t; \
+                gx = 2 * y, gy = 2 * x; \
+                zre = myabs (x * x - y * y) + pre; \
+                zim = 2 * x * y + pim; \
+                break; \
+            case RELIEF_BUFFALO: /* |x^2 - y^2|, 2|xy| */ \
+                t = x * x - y * y < 0 ? -1 : 1; \
+                fx = 2 * x * t, fy = -2 * y * t; \
+                t = sx * sy; \
+                gx = 2 * y * t, gy = 2 * x * t; \
+                zre = myabs (x * x - y * y) + pre; \
+                zim = 2 * myabs (x * y) + pim; \
+                break; \
+            default: /* RELIEF_PERPSHIP: x^2 - y^2, -2x|y| */ \
+                fx = 2 * x, fy = -2 * y; \
+                gx = -2 * myabs (y), gy = -2 * x * sy; \
+                zre = x * x - y * y + pre; \
+                zim = -2 * x * myabs (y) + pim; \
+                break; \
+        } \
+        t = fx * are + fy * aim + m; \
+        aim = gx * are + gy * aim; \
+        are = t; \
+        t = fx * bre + fy * bim; \
+        bim = gx * bre + gy * bim + m; \
+        bre = t; \
+    }
+
+static unsigned int
+relief_jac_calc (number_t zre, number_t zim, number_t pre, number_t pim)
+     CONSTF REGISTERS (3);
+REGISTERS (3)
+     static unsigned int relief_jac_calc (number_t zre, number_t zim, number_t pre, number_t pim)
+{
+    unsigned int iter = cfractalc.maxiter, k;
+    number_t are, aim, bre, bim, mag, pmag, m;
+    struct orbitacc a;
+    if (cfractalc.mandelbrot) {
+        m = 1;
+        are = bim = (cformula.flags & STARTZERO) ? 0 : 1;
+    } else
+        m = 0, are = bim = 1;
+    aim = bre = 0;
+    orbit_init (&a, zre, zim);
+    mag = zre * zre + zim * zim;
+    pmag = mag;
+    while (mag < cfractalc.bailout && iter) {
+        pmag = mag;
+        RELIEF_JAC_STEP (zre, zim, are, aim, bre, bim, pre, pim, m);
+        mag = zre * zre + zim * zim;
+        iter--;
+        if (orbit_step (&a, zre, zim)) {
+            iter = 0;
+            break;
+        }
+    }
+    if (!iter)
+        return looks_inside (zre, zim, pre, pim, &a);
+    {
+        number_t frac = 0;
+        int pos;
+        if (mag > pmag && pmag > 0 && cfractalc.bailout > pmag)
+            frac = log (cfractalc.bailout / pmag) / log (mag / pmag);
+        pos = (int) (((cfractalc.maxiter - iter) + frac) * 256);
+        for (k = 0; k < RELIEF_EXTRA && mag < RELIEF_FAR; k++) {
+            RELIEF_JAC_STEP (zre, zim, are, aim, bre, bim, pre, pim, m);
+            mag = zre * zre + zim * zim;
+        }
+        return relief_light (pos, zre * are + zim * aim, zre * bre + zim * bim);
     }
 }
 
@@ -168,6 +276,14 @@ relief_setup (void)
         relief_kind = RELIEF_BARNSLEY2;
     else if (cformula.calculate == barnsley3_calc)
         relief_kind = RELIEF_BARNSLEY3;
+    else if (cformula.calculate == ship_calc)
+        relief_kind = RELIEF_SHIP;
+    else if (cformula.calculate == celtic_calc)
+        relief_kind = RELIEF_CELTIC;
+    else if (cformula.calculate == buffalo_calc)
+        relief_kind = RELIEF_BUFFALO;
+    else if (cformula.calculate == perpship_calc)
+        relief_kind = RELIEF_PERPSHIP;
     return relief_kind != RELIEF_NONE;
 }
 
@@ -212,6 +328,10 @@ static const struct
     {octo_calc, octo_orbit},
     {beryl_calc, beryl_orbit},
     {clock_calc, clock_orbit},
+    {ship_calc, ship_orbit},
+    {celtic_calc, celtic_orbit},
+    {buffalo_calc, buffalo_orbit},
+    {perpship_calc, perpship_orbit},
 #ifdef SFFE_USING
     {sffe_calc, sffe_orbit},
 #endif
@@ -269,7 +389,7 @@ looks_calculate (void)
         number_t x = -0.70710678118654752, y = -0.70710678118654752;
         rotateback (cfractalc, x, y);
         light_re = x, light_im = y;
-        return relief_calc;
+        return relief_kind >= RELIEF_SHIP ? relief_jac_calc : relief_calc;
     }
     {
         iterationfunc f = orbit_loop ();

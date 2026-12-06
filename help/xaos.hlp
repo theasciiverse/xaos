@@ -1702,6 +1702,8 @@ following:
 <dd><a phoenix>Phoenix</a>.
 <dt>'magnet
 <dd><a magnet>Magnet</a>.
+<dt>'burningship, 'celtic, 'buffalo, 'perpship
+<dd>The <a burningship>Burning Ship family</a>.
 </dl>
 <p>
 <emph>Available as</emph>: command
@@ -3184,7 +3186,7 @@ See the <tutor phoenix.xaf>tutorial chapter</tutor>.
 <p>
 <emph>Available as</emph>: menu item, command line option
 
-<node magnet, phoenix, , mformula>
+<node magnet, phoenix, burningship, mformula>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %magnet
 <head>Magnet</head>
@@ -3193,6 +3195,35 @@ This is a formula that comes from theoretical physics.
 It is derived from the study of theoretical lattices in the context of magnetic
 renormalization transformations.
 See the <tutor phoenix.xaf>tutorial chapter</tutor>.
+<p>
+<emph>Available as</emph>: menu item, command line option
+
+<node burningship, magnet, , mformula>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%burningship celtic buffalo perpship
+<head>Burning Ship, Celtic, Buffalo and Perpendicular Burning Ship</head>
+<p>
+Take the <a mandel>Mandelbrot</a> formula and fold it with absolute values,
+and the bulbs and spirals give way to ragged hulls, masts and flames.
+<p>
+The <emph>Burning Ship</emph>, found by Michael Michelitsch and Otto
+E. Roessler in 1992, folds both parts of <math>z</math> before squaring:
+<math>z=(|x|+i|y|)^2+c</math>. Its set is a ship ablaze, sailing to the
+left along a thin trail of smoke, and zooming into that trail turns up a
+whole armada of smaller burning ships.
+<p>
+The <emph>Celtic</emph> folds the real part after squaring,
+<math>z=|re(z^2)|+i im(z^2)+c</math>: the Mandelbrot set's cardioid is
+squeezed into a wedge and the spirals around it into knotwork. The
+<emph>Buffalo</emph> folds both parts after squaring: a hunched beast,
+its back bristling with flames. The <emph>Perpendicular Burning Ship</emph>
+folds only the imaginary part, <math>z=(x-i|y|)^2+c</math>, and swims like
+a whale with the ship's trail of smoke ahead of it and a long curved tail
+behind.
+<p>
+Each has its Julia sets: press <tt>m</tt> over a point. The Burning Ship
+is also on key <tt>W</tt> and the Celtic on <tt>X</tt>; all four are in
+More formulae. They work with every coloring mode, lit relief included.
 <p>
 <emph>Available as</emph>: menu item, command line option
 

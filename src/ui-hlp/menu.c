@@ -1412,16 +1412,19 @@ uih_registermenus (void)
         } else {
             item[i].menuname = "oformula";
         }
-        item[i].key = keys[i];
+        keys[i][0] = 0;
         if (i < 9)
             keys[i][0] = '1' + i;
         else if (i == 9)
             keys[i][0] = '0';
 #ifndef _MAC
-        else
+        /* capitals from A, as far as X: Y is Reversed color cycling, and
+           past Z come punctuation and the lower-case keys */
+        else if ('7' + i <= 'X')
             keys[i][0] = '7' + i;
 #endif
         keys[i][1] = 0;
+        item[i].key = keys[i][0] ? keys[i] : NULL;
         item[i].type = MENU_INT;
         item[i].flags = MENUFLAG_RADIO | MENUFLAG_INTERRUPT | MENUFLAG_NOPLAY;
         item[i].iparam = i;

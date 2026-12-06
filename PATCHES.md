@@ -307,6 +307,23 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
 - **`-renderimage truecolor` works.** It stopped with "Unknown image
   type:truecolor", the error meant for anything else; true colour was the
   default anyway.
+- **The Burning Ship family, four new fractals** (Fractal, More formulae:
+  Burning Ship, Celtic, Buffalo, Perpendicular Burning Ship; `(formula
+  'burningship)`, `'celtic`, `'buffalo`, `'perpship`). The Mandelbrot
+  formula folded with absolute values, as Kalles Fraktaler defines them:
+  Michelitsch and Rössler's Burning Ship (1992) folds both parts of z
+  before squaring, Celtic the real part after squaring, Buffalo both parts
+  after, and the Perpendicular Burning Ship only the imaginary part
+  before. Each has its Julia sets (m), smooth colouring, periodicity
+  checking, fast Julia, the orbit modes, and lit relief, which follows the
+  whole Jacobian, since the folds have no complex derivative. XaoS's
+  imaginary axis points down the screen, so the ship sails upright, as in
+  the pictures everyone knows. They come after User defined, so every
+  older formula keeps its number. The capital keys for formulas 11 and on
+  now stop at X, before Y (Reversed color cycling) and the punctuation
+  and lower-case keys past Z: Burning Ship is W, Celtic X, the rest have
+  no key. Octo left `CUSTOMSAVEZMAG` defined for every later formula; the
+  new ones undefine it. Help: Burning Ship, after Magnet.
 
 ## Build
 

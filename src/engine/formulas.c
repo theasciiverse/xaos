@@ -1397,6 +1397,87 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define RANGE 2
 #include "docalc.c"
 
+/* The Burning Ship family: the Mandelbrot formula with absolute values
+ * taken before or after squaring (formulas as in Kalles Fraktaler).  The
+ * Burning Ship is Michael Michelitsch and Otto E. Rossler's, 1992:
+ * z = (|x| + i|y|)^2 + c. */
+#undef CUSTOMSAVEZMAG          /* left defined by Octo */
+#define VARIABLES
+#define BTEST less_than_4(rp+ip)
+#define FORMULA \
+	zim = 2 * myabs (zre * zim) + pim; \
+	zre = rp - ip + pre; \
+	rp = zre * zre; \
+	ip = zim * zim;
+#define SMOOTH
+#define SCALC sship_calc
+#define SPERI sship_peri
+#define CALC ship_calc
+#define ORBIT ship_orbit
+#define PERI ship_peri
+#define JULIA ship_julia
+#define RANGE 2
+#define RPIP
+#include "docalc.c"
+
+/* Celtic: z = |re(z^2)| + i im(z^2) + c */
+#define VARIABLES
+#define BTEST less_than_4(rp+ip)
+#define FORMULA \
+	zim = 2 * zre * zim + pim; \
+	zre = myabs (rp - ip) + pre; \
+	rp = zre * zre; \
+	ip = zim * zim;
+#define SMOOTH
+#define SCALC sceltic_calc
+#define SPERI sceltic_peri
+#define CALC celtic_calc
+#define ORBIT celtic_orbit
+#define PERI celtic_peri
+#define JULIA celtic_julia
+#define RANGE 2
+#define RPIP
+#include "docalc.c"
+
+/* Buffalo: z = |re(z^2)| + i |im(z^2)| + c */
+#define VARIABLES
+#define BTEST less_than_4(rp+ip)
+#define FORMULA \
+	zim = 2 * myabs (zre * zim) + pim; \
+	zre = myabs (rp - ip) + pre; \
+	rp = zre * zre; \
+	ip = zim * zim;
+#define SMOOTH
+#define SCALC sbuffalo_calc
+#define SPERI sbuffalo_peri
+#define CALC buffalo_calc
+#define ORBIT buffalo_orbit
+#define PERI buffalo_peri
+#define JULIA buffalo_julia
+#define RANGE 2
+#define RPIP
+#include "docalc.c"
+
+/* Perpendicular Burning Ship: z = (x - i|y|)^2 + c */
+#define VARIABLES
+#define BTEST less_than_4(rp+ip)
+#define FORMULA \
+	zim = -2 * zre * myabs (zim) + pim; \
+	zre = rp - ip + pre; \
+	rp = zre * zre; \
+	ip = zim * zim;
+#define SMOOTH
+#define SCALC sperpship_calc
+#define SPERI sperpship_peri
+#define CALC perpship_calc
+#define ORBIT perpship_orbit
+#define PERI perpship_peri
+#define JULIA perpship_julia
+#define RANGE 2
+#define RPIP
+#include "docalc.c"
+
+
 #ifdef SFFE_USING
  /* SFFE - malczak */
  //#define VARIABLES sffe *p = globaluih->parser; 
@@ -1438,6 +1519,22 @@ static const symmetrytype sym16[] = {
     {0, 2.414214},
     {0, -2.414214}
 };
+
+/* symmetry tables for the formulas Asciiverse added: none, and the
+   Mandelbrot set's (for formulas symmetric about the real axis) */
+#define NOSYM {INT_MAX, INT_MAX, 0, NULL}
+#define NOSYM11 NOSYM, NOSYM, NOSYM, NOSYM, NOSYM, NOSYM, NOSYM, NOSYM, NOSYM, NOSYM, NOSYM
+#define NOSYM12 NOSYM11, NOSYM
+#define MANDELSYM_OUT \
+      {INT_MAX, 0, 0, NULL}, {INT_MAX, 0, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, \
+      {INT_MAX, INT_MAX, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, \
+      {INT_MAX, 0, 0, NULL}, {INT_MAX, 0, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, \
+      {INT_MAX, 0, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, {INT_MAX, 0, 0, NULL}
+#define MANDELSYM_IN \
+      {INT_MAX, 0, 0, NULL}, {INT_MAX, 0, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, \
+      {INT_MAX, INT_MAX, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, \
+      {INT_MAX, INT_MAX, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}, \
+      {INT_MAX, INT_MAX, 0, NULL}, {INT_MAX, INT_MAX, 0, NULL}
 
 const struct formula formulas[] = {
     {                           /* 0 */
@@ -2814,6 +2911,77 @@ const struct formula formulas[] = {
        MANDEL_BTRACE | SFFE_FRACTAL,
        }
 #endif
+
+    /* The Burning Ship family (Asciiverse): after User defined, so
+       every older formula keeps its number */
+    , {                         /* 32 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       ship_calc,
+       ship_peri,
+       sship_calc,
+       sship_peri,
+#endif
+       ship_julia,
+       {"Burning Ship", "Burning Ship Julia"},
+       "burningship",
+       {-0.3, -0.62, 3.6, 2.7},
+       1, 1, 0.0, 0.0,
+       {NOSYM12},
+       {NOSYM11},
+       MANDEL_BTRACE,
+       }
+    , {                         /* 33 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       celtic_calc,
+       celtic_peri,
+       sceltic_calc,
+       sceltic_peri,
+#endif
+       celtic_julia,
+       {"Celtic", "Celtic Julia"},
+       "celtic",
+       {-0.8, 0.0, 2.8, 3.8},
+       1, 1, 0.0, 0.0,
+       {MANDELSYM_OUT},
+       {MANDELSYM_IN},
+       MANDEL_BTRACE,
+       }
+    , {                         /* 34 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       buffalo_calc,
+       buffalo_peri,
+       sbuffalo_calc,
+       sbuffalo_peri,
+#endif
+       buffalo_julia,
+       {"Buffalo", "Buffalo Julia"},
+       "buffalo",
+       {-0.79, -0.63, 2.8, 2.6},
+       1, 1, 0.0, 0.0,
+       {NOSYM12},
+       {NOSYM11},
+       MANDEL_BTRACE,
+       }
+    , {                         /* 35 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       perpship_calc,
+       perpship_peri,
+       sperpship_calc,
+       sperpship_peri,
+#endif
+       perpship_julia,
+       {"Perpendicular Burning Ship", "Perpendicular Burning Ship Julia"},
+       "perpship",
+       {-0.36, 0.1, 3.2, 2.6},
+       1, 1, 0.0, 0.0,
+       {NOSYM12},
+       {NOSYM11},
+       MANDEL_BTRACE,
+       }
 
 };
 
