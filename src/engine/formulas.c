@@ -1075,6 +1075,24 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define RPIP
 #include "docalc.c"
 
+#define VARIABLES
+#define INIT \
+	if((zre==pre)&&(zim==pim)){pre=1;pim=1;} \
+	if(pre<0)pre=(-pre);if(pim<0)pim=(-pim); \
+	if((zre<0)||(zre>pre)){zre=pre/4;zim=pim/4;} \
+	if((zim<0)||(zim>pim)){zre=pre/4;zim=pim/4;}
+#define BTEST \
+	((zre<pre/4)||(zre>3*pre/4)|| \
+	(zim<pim/4)||(zim>3*pim/4))
+#define FORMULA \
+	zre=4*zre;zim=4*zim; \
+	if(zre>3*pre)zre=zre-3*pre;else if(zre>2*pre)zre=zre-2*pre;else if(zre>pre)zre=zre-pre; \
+	if(zim>3*pim)zim=zim-3*pim;else if(zim>2*pim)zim=zim-2*pim;else if(zim>pim)zim=zim-pim;
+#define CALC carpet4_calc
+#define RANGE 2
+#define RPIP
+#include "docalc.c"
+
 
 #define VARIABLES
 #define BTEST \
@@ -2625,10 +2643,51 @@ const struct formula formulas[] = {
       {INT_MAX, INT_MAX, 0, NULL},
       },
      MANDEL_BTRACE,
+     },
+    {                           /* formula added by Z. Kovacs, making minor changes on carpet_calc *//* 30 */
+     FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+     carpet4_calc,
+     NULL,
+     NULL,
+     NULL,
+#endif
+     NULL,
+     {"Sierpinski Carpet 4", "Sierpinski Carpet 4"},
+     "carpet4",
+     {0.5, 0.5, 1.5, 1.5},
+     0, 0, 1, 1,
+     {
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      },
+     {
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      {INT_MAX, INT_MAX, 0, NULL},
+      },
+     MANDEL_BTRACE,
      }
 
 #ifdef SFFE_USING
-    , {                         /* formula added by M. Malczak - SFFE *//* 30 */
+    , {                         /* formula added by M. Malczak - SFFE *//* 31 */
        FORMULAMAGIC,
 #ifndef SLOWFUNCPTR
        sffe_calc,
@@ -2775,9 +2834,12 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
                 case 29:
                     return (symbarn_calc (x1, y1, x2, y2));
                     break;
+                case 30:
+                    return (carpet4_calc (x1, y1, x2, y2));
+                    break;
 
 #ifdef SFFE_USING
-                case 30:
+                case 31:
                     return (sffe_calc (x1, y1, x2, y2));
                     break;
 #endif
@@ -2873,9 +2935,12 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
                 case 29:
                     return (symbarn_calc (x1, y1, x2, y2));
                     break;
+                case 30:
+                    return (carpet4_calc (x1, y1, x2, y2));
+                    break;
 
 #ifdef SFFE_USING
-                case 30:
+                case 31:
                     return (sffe_calc (x1, y1, x2, y2));
                     break;
 #endif
@@ -2971,9 +3036,12 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
             case 29:
                 return (symbarn_calc (x1, y1, x2, y2));
                 break;
+            case 30:
+                return (carpet4_calc (x1, y1, x2, y2));
+                break;
 
 #ifdef SFFE_USING
-            case 30:
+            case 31:
                 return (sffe_calc (x1, y1, x2, y2));
                 break;
 #endif
@@ -3069,9 +3137,12 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
             case 29:
                 return (symbarn_calc (x1, y1, x2, y2));
                 break;
+            case 30:
+                return (carpet4_calc (x1, y1, x2, y2));
+                break;
 
 #ifdef SFFE_USING
-            case 30:
+            case 31:
                 return (sffe_calc (x1, y1, x2, y2));
                 break;
 #endif
@@ -3082,4 +3153,6 @@ calculateswitch (register number_t x1, register number_t y1, register number_t x
 
 const struct formula *currentformula;
 const int nformulas = sizeof (formulas) / sizeof (struct formula);
-const int nmformulas = 16;      // Is this correct here? -- Zoltan, 2009-07-30
+const int nmformulas = 16;      // This is the number of formulas in the main "Formulae" menu.
+// The first formulas go into that menu.
+// The rest will appear in the "More formulae" menu.
