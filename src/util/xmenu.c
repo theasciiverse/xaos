@@ -616,6 +616,7 @@ menu_fillparam (struct uih_context *uih, tokenfunc f, const menudialog * d, dial
                     return NULL;
                 }
             }
+            break;
         default:
             x_error ("Unknown dialog parameter type!");
     }                           /*switch */
