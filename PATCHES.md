@@ -311,6 +311,17 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   orbit is still circling in; the ratio of the last two returns is the
   multiplier. Orbits not settled by the last iteration stay black. Every
   formula; the plain inside's symmetry. Help: Inside coloring by period.
+- **View, Smooth edges.** XaoS's Antialiasing filter (`src/engine/anti.c`)
+  already does what anti-aliasing for still frames should: it computes
+  the picture at 4x4 its size and averages each pixel's 16 values (2x2
+  and 4 values once the picture passes about 350x350 pixels, a 1997
+  memory limit), for every renderer, Pixels included, and for Save image,
+  which saves the screen's picture; `-render ... -antialiasing` and
+  Render animation use the same filter at any size. It cures the single
+  bright pixels along the set's edge. It was only in Filters, as
+  Antialiasing; View now has Smooth edges beside Renderer, a checkbox for
+  the same filter, with a message when switched. The help said four
+  values for every picture; it now says what the filter does, and where.
 
 ## Build
 

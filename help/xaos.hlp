@@ -2699,16 +2699,28 @@ a real paletted mode).
 
 <node anti, palettef, truecolor, mfilter>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%anti
+%anti smoothedges
 <head>Antialiasing</head>
 <p>
 Antialiasing is a technique to increase image quality by eliminating jagged
-edges. XaoS calculates four values for each pixel (on the subpixel boundaries)
-and uses the average of them for the pixel value.
+edges. XaoS calculates the picture at four times its width and height and
+gives each pixel the average of the sixteen values under it; for pictures
+larger than about 350 by 350 pixels, twice the width and height and four
+values. The single bright pixels that sparkle along the edge of the set melt
+into its glow, and the steps between color bands soften.
 <p>
-This filter slows XaoS down a <emph>lot</emph> and greatly increases memory
-requirements. It is useful mainly when you want to save images and want to make
-them look as nice as possible. Antialiasing also helps a lot when you want to
+It is in View as <emph>Smooth edges</emph>, beside the
+<a renderer>renderer</a>, and in Filters as Antialiasing; both switch the
+same filter. It works with every renderer and is worth most with Pixels,
+where every pixel shows.
+<p>
+This filter slows XaoS down a <emph>lot</emph> (it calculates four or sixteen
+times as many points) and needs more memory. It is useful mainly when you
+want a still picture to look as nice as possible: <emph>Save image</emph>
+saves the picture as it is on the screen, smoothed when this is on, and
+<emph>Render animation</emph> (or <tt>xaos -render file.xpf -antialiasing</tt>)
+draws a position or an animation into PNG files at any size, smoothed the same
+way. Antialiasing also helps a lot when you want to
 encode JPEG or MPEG files; they are much shorter if antialiased (MPEG and JPEG
 hate jagged edges).
 <notex>
