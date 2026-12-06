@@ -1,12 +1,20 @@
 ; The tour (Places, Tour, key w): every place in turn, flown to with its
-; name below, a few seconds there, then back out to the whole fractal and
-; on to the next. XaoS plays it again from the top until a key is pressed.
+; name below, a few seconds there, then back out to the whole fractal (or
+; the whole attractor) and on to the next. XaoS plays it again from the
+; top until a key is pressed.
 
 (load "seahorse.xaf")
 (display)
 (usleep 3500000)
 (smoothmorph 'view 2500000 1500000)
 (morphview -0.75 0 2.5 2.5)
+(usleep 5000000)
+
+(load "veils.xaf")
+(display)
+(usleep 3500000)
+(smoothmorph 'view 2500000 1500000)
+(morphview 0.29 0.09 3.76 3.11)
 (usleep 5000000)
 
 (load "rabbit.xaf")
@@ -30,6 +38,13 @@
 (morphview -0.75 0 2.5 2.5)
 (usleep 5000000)
 
+(load "ring.xaf")
+(display)
+(usleep 3500000)
+(smoothmorph 'view 2500000 1500000)
+(morphview 0.02 0.01 16.78 5.34)
+(usleep 5000000)
+
 (load "zircon.xaf")
 (display)
 (usleep 3500000)
@@ -44,6 +59,10 @@
 (morphview -0.75 0 2.5 2.5)
 (usleep 5000000)
 
+(load "silk.xaf")
+(display)
+(usleep 3000000)
+
 (load "bulbs.xaf")
 (display)
 (usleep 3500000)
@@ -56,6 +75,13 @@
 (usleep 3500000)
 (smoothmorph 'view 2500000 1500000)
 (morphview -0.79 -0.63 2.8 2.6)
+(usleep 5000000)
+
+(load "bell.xaf")
+(display)
+(usleep 3500000)
+(smoothmorph 'view 2500000 1500000)
+(morphview 0 0 4.43 4.45)
 (usleep 5000000)
 
 (load "minibrot.xaf")
@@ -72,6 +98,13 @@
 (morphjulia 0 0)
 (usleep 3500000)
 
+(load "quilt.xaf")
+(display)
+(usleep 3500000)
+(smoothmorph 'view 2500000 1500000)
+(morphview 3.44 6.36 177.1 177.1)
+(usleep 5000000)
+
 (load "nova.xaf")
 (display)
 (usleep 3500000)
@@ -84,6 +117,13 @@
 (usleep 3500000)
 (smoothmorph 'view 2500000 1500000)
 (morphview -0.75 0 2.5 2.5)
+(usleep 5000000)
+
+(load "bedhead.xaf")
+(display)
+(usleep 3500000)
+(smoothmorph 'view 2500000 1500000)
+(morphview -0.31 -0.15 8.7 9.91)
 (usleep 5000000)
 
 (load "perpship.xaf")

@@ -1,0 +1,17 @@
+; Bedhead
+;
+; Two numbers and a tangle of hair in the morning light: the Bedhead
+; attractor, combed out in Viridis.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'bedhead)
+(attractor 0.64 0.76 0 0)
+(namedpalette 'viridis 0)
+(view -0.31 -0.15 8.7 9.91)
+(textposition 'center 'bottom)
+(text "Bedhead")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview 0.2 1.2 3.4 3)
+(usleep 7000000)

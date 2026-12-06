@@ -1,0 +1,18 @@
+; Hopalong Quilt
+;
+; Barry Martin's Hopalong, named by A. K. Dewdney in 1986: the point
+; hops from side to side and lays down a quilt of stars and squares.
+; XaoS flies into the rosette at its heart.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'hopalong)
+(attractor 9.8 4.1 3.8 0)
+(namedpalette 'sunset 0)
+(view 3.44 6.36 177.1 177.1)
+(textposition 'center 'bottom)
+(text "Hopalong Quilt")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview 6.9 2.8 80 64)
+(usleep 7000000)

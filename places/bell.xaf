@@ -1,0 +1,17 @@
+; De Jong's Bell
+;
+; Peter de Jong's map from Scientific American, 1987: a bell of blue
+; smoke with veils curling into a single cusp. XaoS flies down into it.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'dejong)
+(attractor 1.4 -2.3 2.4 -2.1)
+(namedpalette 'ice 0)
+(view 0 0 4.43 4.45)
+(textposition 'center 'bottom)
+(text "De Jong's Bell")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview 0 0.62 1.5 1.3)
+(usleep 7000000)

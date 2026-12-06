@@ -1,0 +1,16 @@
+; Drifting Silk
+;
+; A Clifford attractor whose numbers drift, each at its own slow pace,
+; so the cloud folds and unfolds like silk under water and never quite
+; repeats (Fractal, Attractors, Drift).
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'clifford)
+(attractor 1.7 1.7 0.6 1.2)
+(namedpalette 'ocean 0)
+(view 0.08 0 4.2 5.6)
+(attrdrift #t)
+(textposition 'center 'bottom)
+(text "Drifting Silk")
+(usleep 12000000)

@@ -1,0 +1,18 @@
+; The One Ring
+;
+; Johnny Svensson's own favourite of his attractors: a ring of beaten
+; gold seen edge on. XaoS flies to its rim, where the band folds back
+; on itself.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'svensson)
+(attractor 1.4 1.56 1.4 -6.56)
+(namedpalette 'gold 0)
+(view 0.02 0.01 16.78 5.34)
+(textposition 'center 'bottom)
+(text "The One Ring")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview -5.4 0.4 4.2 3.2)
+(usleep 7000000)

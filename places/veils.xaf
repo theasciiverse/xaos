@@ -1,0 +1,18 @@
+; Clifford's Veils
+;
+; Clifford Pickover's attractor: one restless point, millions of hops,
+; and a cloud of silk scarves folding over each other. XaoS flies into
+; the knot of loops where the veils cross.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'clifford)
+(attractor -1.4 1.6 1 0.7)
+(namedpalette 'nebula 0)
+(view 0.29 0.09 3.76 3.11)
+(textposition 'center 'bottom)
+(text "Clifford's Veils")
+(usleep 1500000)
+(smoothmorph 'view 1500000 3000000)
+(morphview 0.19 0.7 1.3 1.1)
+(usleep 7000000)
