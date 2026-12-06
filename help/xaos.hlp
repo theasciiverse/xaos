@@ -2183,7 +2183,7 @@ following:
 <dt>'barnsley
 <dd><a barnsley>First Barnsley's formula</a>.
 <dt>'octo
-<dd><a octal>Fractint's octo</a>.
+<dd><a octo>Fractint's octo</a>.
 <dt>'phoenix
 <dd><a phoenix>Phoenix</a>.
 <dt>'magnet
@@ -3429,7 +3429,7 @@ formulae:
 <p><a mandel5>Mandelbrot^5</a>
 <p><a mandel6>Mandelbrot^6</a>
 </notex>
-<p><a octal>Octal</a>
+<p><a octo>Octo</a>
 <p><a newton>Newton</a>
 <p><a barnsley>Barnsley1</a>
 <p><a phoenix>Phoenix</a>
@@ -3445,7 +3445,7 @@ simple formula <math>z=z^2+c</math>. See the <tutor mset.xaf>tutorial chapter</t
 <p>
 <emph>Available as</emph>: menu item, command line option
 
-<node mandel3, mandel, octal, mformula>
+<node mandel3, mandel, octo, mformula>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %mandel3 mandel4 mandel5 mandel6
 <head>Mandelbrot^3--Mandelbrot^6 and Mandelbrot^9</head>
@@ -3458,10 +3458,10 @@ Other derivations of the Mandelbrot set (Mandelbrot^4 and so on) use even
 higher powers. See the <tutor power.xaf>tutorial chapter</tutor>.
 <p>
 <emph>Available as</emph>: menu item, command line option
-<node octal, mandel3, newton, mformula>
+<node octo, mandel3, newton, mformula>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%octal
-<head>Octal</head>
+%octo octal
+<head>Octo</head>
 <p>
 This is a less well-known fractal that Thomas discovered in Fractint.
 It has an interesting shape when displayed in the alternative 
@@ -3469,7 +3469,7 @@ It has an interesting shape when displayed in the alternative
 <p>
 <emph>Available as</emph>: menu item, command line option
 
-<node newton, octal, barnsley, mformula>
+<node newton, octo, barnsley, mformula>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %newton
 <head>Newton</head>

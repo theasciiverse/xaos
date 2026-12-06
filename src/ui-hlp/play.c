@@ -599,6 +599,9 @@ void
 uih_play_formula (struct uih_context *uih, char *fname)
 {
     int i;
+    /* Octo was saved as 'octal before it got its own name */
+    if (!strcmp (fname, "octal"))
+        fname = "octo";
     for (i = 0; i < nformulas; i++) {
         if (!strcmp (formulas[i].shortname, fname)) {
             set_formula (uih->fcontext, i);

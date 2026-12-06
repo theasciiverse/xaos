@@ -1824,8 +1824,8 @@ const struct formula formulas[] = {
      /*socto_peri, */ NULL,
 #endif
      NULL,
-     {"Octal", "Octal"},
-     "octal",
+     {"Octo", "Octo"},
+     "octo",
      /*{1.25, -1.25, 1.25, -1.25}, */
      {0.0, 0.0, 2.5, 2.5},
      0, 1, 0.0, 0.0,
@@ -2280,7 +2280,7 @@ const struct formula formulas[] = {
      NULL,
 #endif
      NULL,
-     {"S.Carpet", "S.Carpet"},
+     {"Sierpinski Carpet", "Sierpinski Carpet"},
      "carpet",
      {0.5, 0.5, 1.5, 1.5},
      0, 0, 1, 1,
@@ -2362,7 +2362,7 @@ const struct formula formulas[] = {
      NULL,
 #endif
      NULL,
-     {"Spidron hornflake", "Spidron hornflake"},
+     {"Spidron Hornflake", "Spidron Hornflake"},
      "hornflake",
      {-0.75, 0, 3.8756, 3.8756},
      0, 1, 0, 0,
@@ -2610,7 +2610,7 @@ const struct formula formulas[] = {
      NULL,
 #endif
      symbarn_julia,
-     {"Sym. Barnsley M.", "Sym. Barnsley"},
+     {"Symmetric Barnsley M.", "Symmetric Barnsley"},
      "symbarn",
      {0.0, 0.0, 8.0, 1.0},
      0, 0, 1.3, 1.3,
