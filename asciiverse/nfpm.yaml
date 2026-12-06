@@ -22,12 +22,12 @@ conflicts:
   - xaos
 description: |
   Real-time fractal zooming in the terminal, drawn in ASCII art.
-  Hold a mouse button to fly into the Mandelbrot set, 28 other
+  Hold a mouse button to fly into the Mandelbrot set, 30 other
   fractals and their Julia sets, or a formula of your own, or let the
   autopilot find the way; with colour cycling, filters, animated
   tutorials and a built-in help.
   XaoS 3.7 by Jan Hubicka, Thomas Marsh and the XaoS contributors, with
-  AAlib, packaged by Asciiverse.
+  AAlib, maintained by Asciiverse with features and fixes from XaoS 4.
 contents:
   - src: stage/xaos
     dst: /usr/bin/xaos
