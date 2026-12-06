@@ -10,6 +10,7 @@
 - [Tim Goodwin](mailto:tgoodwin@cygnus.co.uk): english.cat corrections
 - Ben Hines: autoconf suggestions, Mac OS X port
 - [Jan Hubicka](mailto:jh@ucw.cz): Zooming routines, ugly interface, palettes, drivers, autopilot, filters, documentation, tutorials etc.
+- [iaoesch](https://github.com/iaoesch): Outcoloring mode smoothlog
 - [Jens Kilian](mailto:jjk@acm.org): BeOS driver, deutsch.cat
 - [Thomas A. K. Kjaer](mailto:takjaer@imv.aau.dk): OS/2 ports (320x200 graphics and AA-lib)
 - [Zoltan Kovacs](mailto:kovzol@math.u-szeged.hu): Internationalization, Hungarian translations, finalizing version 3.1, bug fixes, web design, current maintainer
