@@ -2,12 +2,14 @@
 
 (alphabetically)
 
+- [Anurag Aggarwal](mailto:kanurag94@gmail.com): Bug fixes
 - [Eric Courteau](mailto:ecourteau@cplus.fr): francais.cat (translation of tutorials)
 - [Jean-Pierre Demailly](mailto:Jean-Pierre.Demailly@ujf-grenoble.fr): Updates for French translation
 - [Radek Doulik](mailto:rodo@atrey.karlin.mff.cuni.cz): TK interface, windowid patches
 - [Martin Dozsa](mailto:madsoft@centrum.cz): cs.po (Czech translation of menus)
 - [Arpad Fekete](mailto:Fekete.Arpad.2@stud.u-szeged.hu): some new fractals, and the 'More formulae' menu
 - [Tim Goodwin](mailto:tgoodwin@cygnus.co.uk): english.cat corrections
+- [Asher Gordon](mailto:AsDaGo@posteo.net): Bugfix for rendering files in a subdirectory
 - Ben Hines: autoconf suggestions, Mac OS X port
 - [Jan Hubicka](mailto:jh@ucw.cz): Zooming routines, ugly interface, palettes, drivers, autopilot, filters, documentation, tutorials etc.
 - [iaoesch](https://github.com/iaoesch): Outcoloring mode smoothlog
@@ -18,6 +20,7 @@
 - [J.B. Langston III](mailto:jb-langston@austin.rr.com): Native Mac OS X port (from version 3.2.2); web redesign; co-maintainer
 - [Andreas Madritsch](mailto:amadritsch@datacomm.ch): New fractal types, bailout, many fixes
 - [Mateusz Malczak](mailto:xaos@malczak.info): User formula evaluation library
+- [Adam Majewski](mailto:adammaj1@o2.pl): Fractal examples
 - [Giorgio Marazzi](mailto:gmarazzi@vtr.net): Improvements and fixes for espanhol.cat
 - [Thomas Marsh](mailto:thomas.marsh2@gmail.com): First zoomer, formulae, planes, X11 driver, inversions, many ideas
 - [Dominic Mazzoni](mailto:dmazzoni@cs.cmu.edu): Macintosh port (version 2.0)
@@ -27,6 +30,8 @@
 - [Terje Pedersen](mailto:terjepe@login.eunet.no): Amiga port
 - [Cesar Perez](mailto:oroz@users.sourceforge.net): Spanish translations
 - [Fabrice Premel](mailto:premelfa@etu.utc.fr): Periodicity checking
+- [prrt714](https://github.com/prrt714): New fractal type "clock"
+- [Davit Harutyunyan (Rezocrypt)](mailto:rezocrypt@gmail.com): Fractal examples
 - [Jan Olderdissen](mailto:jan@olderdissen.com): Win32 port
 - [Ilinca Sitaru](mailto:ilinca.sitaru@gmail.com): Romanian translation
 - Daniel Skarda: Fractal examples
