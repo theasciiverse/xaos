@@ -3065,6 +3065,7 @@ This menu contains functions to control the user interface layer of XaoS:
 zooming speed, the autopilot, realtime status information, and so on.
 
 <menuitems><center>
+<p><submenu><a renderer>Renderer</a>
 <p><a speed>Zooming speed</a>
 <p><a letterspersec>Letters per second</a>
 <p><a autopilot>Autopilot</a>
@@ -3074,7 +3075,52 @@ zooming speed, the autopilot, realtime status information, and so on.
 <p><a status>Status</a>
 <p><a ministatus>Ministatus</a>
 </center></menuitems>
-<node speed, , letterspersec, ui>
+<node renderer, , speed, ui>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%renderer nextrenderer renderer0 renderer1 renderer2 renderer3 renderer4 renderer5 renderer6 renderer7 renderer8 nc_blitter
+<head>Renderer</head>
+<p>
+How the fractal reaches your terminal. The same picture can be painted
+with the terminal's own pixels, with tiny coloured blocks, with braille
+dots or with plain letters, and each one gives the zoom a different
+texture. The first item in the View menu; <tt>n</tt> steps to the next
+one while you fly, and a message says what you got.
+<p>
+<dl>
+<dt>Best available
+<dd>The finest the terminal can do, picked when XaoS starts; the entry
+says what that is, for example <emph>Best available: octants</emph>.
+Inside tmux or GNU screen it keeps to character cells.
+<dt>Pixels (Kitty or Sixel graphics)
+<dd>A real picture, as sharp as the window, in terminals that show
+images: Kitty, Ghostty, WezTerm, foot, Konsole, xterm with Sixel and
+others.
+<dt>Octants, sextants, quadrants, half blocks
+<dd>Coloured blocks, eight, six, four or two to a character cell, from
+finest to coarsest. Half blocks work almost anywhere.
+<dt>Braille dots, one colour per cell
+<dd>Eight dots to a cell, fine as octants but one colour each, which
+gives a speckled, engraved look.
+<dt>ASCII characters
+<dd>One colour block per cell, the coarsest, for the oldest terminals.
+<dt>Text art, black and white (AAlib)
+<dd>XaoS as it always looked in a terminal: the fractal shaded in
+letters and symbols by AAlib. The Renderer menu is there too, so the
+way back to colour is one choice away.
+</dl>
+<p>
+When the terminal cannot draw the one you pick, XaoS says so and uses
+the best it has, for example <emph>Pixels not supported here: using
+octants</emph>.
+<p>
+On the command line, <tt>-blitter</tt> chooses one of the colour
+renderers (<tt>auto</tt>, <tt>pixel</tt>, <tt>octant</tt>, <tt>sextant</tt>,
+<tt>quadrant</tt>, <tt>half</tt>, <tt>braille</tt> or <tt>ascii</tt>) and
+<tt>-driver aa</tt> starts in text art.
+<p>
+<emph>Available as</emph>: menu item
+
+<node speed, renderer, letterspersec, ui>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %speed speedup maxstep
 <head>Zooming speed</head>

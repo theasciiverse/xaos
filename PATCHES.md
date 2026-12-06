@@ -104,14 +104,13 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
 ## Code
 
 - **The fractal in colour: a Notcurses driver**, `src/ui/ui-drv/nc/ui_nc.c`,
-  now the default (`notcurses` in the Driver menu; `-driver aa` still
-  gives AAlib). XaoS renders a truecolor image as large as the blitter's
+  now the default (`-driver aa` still gives AAlib). XaoS renders a truecolor image as large as the blitter's
   cells hold (1x2 pixels per cell for half blocks, 2x2 quadrants, 2x3
   sextants, 2x4 octants and braille, 1x1 ASCII, and the cell's real
   pixels, at most 1024x768 in all, for Sixel and Kitty graphics), and
   notcurses draws it. The best blitter the terminal has is the default,
   but character cells inside tmux and GNU screen, where pixels depend on
-  the terminal outside; View, Blitter and `-blitter` choose another.
+  the terminal outside; View, Renderer and `-blitter` choose another.
   Messages and status text go through XaoS's text-mode path (the AALIB
   flag): the driver's image_driver hooks take the text into a grid of
   cells drawn on a plane above the picture, light text on the picture
@@ -164,6 +163,24 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   until they close. The choice holds for the session. Shadows are one
   cell to the right and one row below. The AAlib driver keeps XaoS's own
   menus.
+- **View, Renderer: every way to draw, in one menu.** The choice was
+  split over two submenus at the bottom of View, Blitter (Notcurses'
+  jargon) and Driver (notcurses or aa). Renderer is now the first item
+  in View, with plain names: Best available (which says what it chose,
+  "Best available: octants"), Pixels (Kitty or Sixel graphics), Octants,
+  Sextants, Quadrants, Half blocks, Braille dots, ASCII characters, and
+  Text art, black and white (AAlib), which switches to the aa driver.
+  It is in View under AAlib as well (`src/ui/ui.c` owns it, not the
+  driver), so colour is one choice away from text art. A radio mark
+  shows the one in use, Next renderer (key n, free: r is Recalculate
+  and the capitals choose fractals) steps round them all, and a message says what is drawing
+  ("Renderer: half blocks"), or what notcurses used instead where the
+  terminal lacks the one asked for ("Pixels not supported here: using
+  octants"). Driver and Blitter are hidden from the menu but kept as
+  commands, with `-driver` and `-blitter`; `-blitter` is read once, so a
+  trip to text art and back keeps the renderer chosen since.
+  `menu_insertfirst` (`src/util/xmenu.c`) puts an item at the top of its
+  menu. Help: the Renderer page, in View's help.
 - **The mouse, as in XaoS 4.** The wheel zooms towards the pointer (each
   notch holds the zoom button for 260 ms, up to 900 ms when rolled
   quickly, about 1.2 times a notch). The point under the pointer is the

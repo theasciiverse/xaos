@@ -767,6 +767,146 @@ ui_setdriver (uih_context * c, int d)
     todriver = d + 1;
 }
 
+#ifdef NC_DRIVER
+/* View, Renderer: every way XaoS can draw in a terminal, in one menu: the
+   Notcurses blitters (ui_nc.c), then AAlib's text art, which is the aa
+   driver. The Driver and Blitter submenus it replaces stay as commands. */
+extern int nc_renderers (void);
+extern const char *nc_renderername (int);
+extern int nc_renderer (void);
+extern void nc_setrenderer (int);
+extern void nc_renderermessage (char *, int);
+static int ncdriver = -1, aadriver = -1;
+static int nrenderers;          /* the blitters, and AAlib if built in */
+static int renderermsg;         /* say what it is once it draws */
+static menuitem *rendereritems;
+static int nrendereritems;
+
+static int
+ui_finddriver (const char *name)
+{
+    int i;
+    for (i = 0; i < ndrivers; i++)
+        if (!strcmp (drivers[i]->name, name))
+            return i;
+    return -1;
+}
+
+static int
+ui_renderer (void)
+{
+    if (aadriver >= 0 && driver == drivers[aadriver])
+        return nc_renderers ();
+    return nc_renderer ();
+}
+
+static int
+ui_rendererselected (uih_context * c, int m)
+{
+    return ui_renderer () == m;
+}
+
+static void
+ui_setrenderer (uih_context * c, int m)
+{
+    if (m < nc_renderers ()) {
+        nc_setrenderer (m);
+        if (driver == drivers[ncdriver])
+            ui_call_resize ();
+        else
+            todriver = ncdriver + 1;
+    } else if (aadriver >= 0 && driver != drivers[aadriver])
+        todriver = aadriver + 1;
+    renderermsg = 1;
+}
+
+static void
+ui_nextrenderer (uih_context * c)
+{
+    ui_setrenderer (c, (ui_renderer () + 1) % nrenderers);
+}
+
+static void
+ui_renderermessage (void)
+{
+    char s[256];
+    renderermsg = 0;
+    if (aadriver >= 0 && driver == drivers[aadriver])
+        snprintf (s, sizeof (s), "Renderer: text art, black and white");
+    else if (driver == drivers[ncdriver])
+        nc_renderermessage (s, sizeof (s));
+    else
+        return;
+    /* in place of the menu entry's name, which XaoS shows as it chooses */
+    uih_clearmessages (uih);
+    uih_message (uih, s);
+}
+
+#define RENDERERFLAGS (MENUFLAG_NOPLAY | MENUFLAG_NOOPTION | MENUFLAG_INTERRUPT)
+/* first in View, and in View while a recording plays */
+static const menuitem rendererheads[] = {
+    SUBMENU ("ui", NULL, "Renderer", "renderer"),
+    MENUSEPARATOR ("ui"),
+    SUBMENU ("uia", NULL, "Renderer", "renderer"),
+    MENUSEPARATOR ("uia"),
+};
+
+static void
+ui_registerrenderers (void)
+{
+    static char shortnames[16][16];
+    menuitem *item;
+    int i;
+    ncdriver = ui_finddriver ("notcurses");
+    aadriver = ui_finddriver ("aa");
+    if (ncdriver < 0)
+        return;
+    nrenderers = nc_renderers () + (aadriver >= 0);
+    if (nrenderers > 16)
+        nrenderers = 16;
+    nrendereritems = nrenderers + 2;
+    rendereritems = item = (menuitem *) calloc (nrendereritems, sizeof (menuitem));
+    if (!item)
+        return;
+    for (i = 0; i < nrenderers; i++) {
+        sprintf (shortnames[i], "renderer%i", i);
+        item[i].menuname = "renderer";
+        item[i].shortname = shortnames[i];
+        item[i].type = MENU_INT;
+        item[i].flags = MENUFLAG_RADIO | RENDERERFLAGS;
+        item[i].iparam = i;
+        item[i].name = i < nc_renderers ()? nc_renderername (i) : "Text art, black and white (AAlib)";
+        item[i].function = (void (*)(void)) ui_setrenderer;
+        item[i].control = (int (*)(void)) ui_rendererselected;
+    }
+    item[i].menuname = "renderer";
+    item[i].type = MENU_SEPARATOR;
+    item[i].name = "";
+    i++;
+    item[i].menuname = "renderer";
+    item[i].key = "n";
+    item[i].shortname = "nextrenderer";
+    item[i].type = MENU_NOPARAM;
+    item[i].flags = RENDERERFLAGS;
+    item[i].name = "Next renderer";
+    item[i].function = (void (*)(void)) ui_nextrenderer;
+    menu_add (item, nrendereritems);
+    menu_insertfirst (rendererheads, 2);
+    menu_insertfirst (rendererheads + 2, 2);
+}
+
+static void
+ui_unregisterrenderers (void)
+{
+    if (!rendereritems)
+        return;
+    menu_delete (rendererheads, NITEMS (rendererheads));
+    menu_delete (rendereritems, nrendereritems);
+    free (rendereritems);
+    rendereritems = NULL;
+}
+#endif
+
 static void
 processbuffer (void)
 {
@@ -967,7 +1107,14 @@ ui_registermenus_i18n (void)
     MENUNOPCB_I ("uia", "l", gettext ("Ministatus"), "animministatus", UI | MENUFLAG_INCALC, ui_ministatus, ui_ministatusenabled);
     MENUSEPARATOR_I ("uia");
     SUBMENU_I ("ui", NULL, gettext ("Driver"), "drivers");
+#ifdef NC_DRIVER
+    /* in View, Renderer now, and kept as a command */
+    menuitems_i18n[no_menuitems_i18n - 1].flags = MENUFLAG_NOMENU;
+#endif
     SUBMENU_I ("uia", NULL, gettext ("Driver"), "drivers");
+#ifdef NC_DRIVER
+    menuitems_i18n[no_menuitems_i18n - 1].flags = MENUFLAG_NOMENU;
+#endif
     no_menuitems_i18n -= ui_no_menuitems_i18n;
     menu_add (&(menuitems_i18n[ui_no_menuitems_i18n]), no_menuitems_i18n);
     ui_no_menuitems_i18n += no_menuitems_i18n;
@@ -994,6 +1141,9 @@ ui_registermenus (void)
         item[i].control = (int (*)(void)) ui_driverselected;
     }
     menu_add (item, ndrivers);
+#ifdef NC_DRIVER
+    ui_registerrenderers ();
+#endif
 }
 
 static void
@@ -1001,6 +1151,9 @@ ui_unregistermenus (void)
 {
     menu_delete (menuitems, NITEMS (menuitems));
     menu_delete (driveritems, ndrivers);
+#ifdef NC_DRIVER
+    ui_unregisterrenderers ();
+#endif
     menu_delete (menuitems_i18n, ui_no_menuitems_i18n);
     free (driveritems);
 }
@@ -1643,6 +1796,10 @@ ui_mainloop (int loop)
             ui_driver (todriver - 1), todriver = 0;
         if (callresize)
             ui_resize (), callresize = 0;
+#ifdef NC_DRIVER
+        if (renderermsg)
+            ui_renderermessage ();
+#endif
     }
     while (loop);
 }

@@ -112,6 +112,17 @@ menu_insert (const menuitem * item, const char *before, int n)
     x_menu_insert (item, e, n);
 }
 
+/* items at the top of their menu (all n in the same one), above what it
+   has */
+void
+menu_insertfirst (const menuitem * item, int n)
+{
+    struct entry *e = firstitem;
+    while (e != NULL && strcmp (e->item->menuname, item->menuname))
+        e = e->next;
+    x_menu_insert (item, e, n);
+}
+
 void
 menu_delete (const menuitem * items, int n)
 {

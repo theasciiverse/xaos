@@ -30,14 +30,18 @@ why, is in PATCHES.md; upstream's own README is README.upstream.md.
   Fractal menu).
 - **c** and **f**: outside and inside colouring. **p**: a random palette.
   **y**: colour cycling (left and right set its speed).
-- **e**: filters. **q**: quit.
+- **e**: filters. **n**: the next renderer, from the
+  terminal's pixels through ever coarser blocks to AAlib's text art and
+  round again. **q**: quit.
 
 ## Drawing
 
 XaoS picks the finest way the terminal can draw: its pixels (Sixel or
 Kitty graphics), else octants, sextants, quadrants or half blocks. Inside
-tmux or GNU screen it keeps to character cells. View, Blitter changes it
-while playing, and so does the command line:
+tmux or GNU screen it keeps to character cells. View, Renderer, the first
+item in View, holds every way it can draw, braille dots, plain ASCII and
+AAlib's black and white text art among them, and n steps through them
+while you fly. The command line chooses too:
 
 ```sh
 xaos -blitter sextant     # auto, pixel, octant, sextant, quadrant, half, braille, ascii

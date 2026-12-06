@@ -344,6 +344,7 @@ menuitems_i18n[no_menuitems_i18n].function = (void (*)(void))_function;  \
 
     void menu_add (const menuitem * item, int n);
     void menu_insert (const menuitem * item, const char *before, int n);
+    void menu_insertfirst (const menuitem * item, int n);
     const menuitem *menu_findkey (const char *key, const char *root);
     const menuitem *menu_findcommand (const char *name);
     const char *menu_fullname (const char *menu);

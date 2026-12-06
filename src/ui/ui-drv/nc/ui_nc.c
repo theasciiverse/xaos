@@ -82,16 +82,22 @@ static uint32_t bgpixel;        /* XaoS's background colour (BGCOLOR) */
 #define STYLE_SELECTED 1
 #define STYLE_SPECIAL 2
 
-/* the -blitter option and the Blitter menu */
+/* the -blitter option and View, Renderer (in ui.c, which adds AAlib's
+   text art after these) */
 static const char *const blitnames[] = {
     "Best available",
-    "Pixels (Sixel or Kitty graphics)",
-    "Octants (2x4)",
-    "Sextants (2x3)",
-    "Quadrants (2x2)",
-    "Half blocks (1x2)",
-    "Braille (2x4, one colour)",
-    "ASCII (1x1)",
+    "Pixels (Kitty or Sixel graphics)",
+    "Octants, finest blocks",
+    "Sextants, six blocks per cell",
+    "Quadrants, four blocks per cell",
+    "Half blocks, two per cell",
+    "Braille dots, one colour per cell",
+    "ASCII characters",
+};
+/* the same, as a message says them */
+static const char *const blitsay[] = {
+    "best available", "pixels", "octants", "sextants", "quadrants", "half blocks",
+    "braille dots", "ASCII characters",
 };
 static const char *const blitshort[] = {
     "auto", "pixel", "octant", "sextant", "quadrant", "half", "braille", "ascii",
@@ -103,6 +109,19 @@ static const ncblitter_e blitters[] = {
 #define NBLITTERS ((int) (sizeof (blitters) / sizeof (*blitters)))
 static int blitchoice;
 static char *blitparam;
+static int blitparsed;          /* -blitter is read once, so a trip to
+                                   AAlib and back keeps the choice made */
+static char bestname[64] = "Best available";    /* "Best available: octants" */
+
+static int
+blitindex (ncblitter_e b)
+{
+    int i;
+    for (i = 1; i < NBLITTERS; i++)
+        if (blitters[i] == b)
+            return i;
+    return 0;
+}
 
 /* the largest image a pixel blitter gets; bigger terminals get it scaled */
 #define MAXPIXELW 1024
@@ -163,6 +182,9 @@ choose_geometry (void)
         scalex = scalex / f > 0 ? scalex / f : 1;
         scaley = scaley / f > 0 ? scaley / f : 1;
     }
+    /* what Best available stands for here, for its menu entry */
+    snprintf (bestname, sizeof (bestname), "%s: %s", blitnames[0],
+              blitsay[blitindex (blitchoice ? best_blitter () : b)]);
     cellw = scalex;
     cellh = scaley;
     aa_cellw = cellw;
@@ -800,7 +822,50 @@ nc_setblitter (struct uih_context *c, int m)
     if (m < 0 || m >= NBLITTERS)
         return;
     blitchoice = m;
+    blitparsed = 1;
     ui_call_resize ();
+}
+
+/* View, Renderer: the blitters, for ui.c, which puts AAlib after them and
+   switches drivers */
+int
+nc_renderers (void)
+{
+    return NBLITTERS;
+}
+
+const char *
+nc_renderername (int m)
+{
+    return m ? blitnames[m] : bestname;
+}
+
+int
+nc_renderer (void)
+{
+    return blitchoice;
+}
+
+/* the choice, taken up when the driver starts or by ui_call_resize () */
+void
+nc_setrenderer (int m)
+{
+    if (m >= 0 && m < NBLITTERS)
+        blitchoice = m, blitparsed = 1;
+}
+
+/* the message once the driver drew with it: what it is, or what notcurses
+   used instead, where the terminal lacks the one asked for */
+void
+nc_renderermessage (char *s, int size)
+{
+    int got = blitindex (blitter);
+    if (!blitchoice)
+        snprintf (s, size, "Renderer: best available, %s", blitsay[got]);
+    else if (got != blitchoice)
+        snprintf (s, size, "%c%s not supported here: using %s", blitnames[blitchoice][0], blitsay[blitchoice] + 1, blitsay[got]);
+    else
+        snprintf (s, size, "Renderer: %s", blitsay[got]);
 }
 
 static int
@@ -826,7 +891,8 @@ nc_menubaron (struct uih_context *c)
 
 #define NC_UI (MENUFLAG_NOPLAY | MENUFLAG_NOOPTION)
 static const menuitem menuitems[] = {
-    SUBMENU ("ui", NULL, "Blitter", "nc_blitter"),
+    /* the old Blitter submenu, for scripts: View, Renderer has them now */
+    {"ui", NULL, "Blitter", "nc_blitter", MENU_SUBMENU, MENUFLAG_NOMENU, NULL, 0, NULL},
     MENUNOPCB ("ui", "t", "Menu bar", "nc_menubar", NC_UI | MENUFLAG_INCALC, nc_menubarsw, nc_menubaron),
     MENUNOPCB ("uia", "t", "Menu bar", "nc_animmenubar", NC_UI | MENUFLAG_INCALC, nc_menubarsw, nc_menubaron),
 };
@@ -853,7 +919,8 @@ nc_initialize (void)
         opts.termtype = "xterm-256color";
     else
         del_curterm (cur_term);
-    if (blitparam) {
+    if (blitparam && !blitparsed) {
+        blitparsed = 1;
         for (i = 0; i < NBLITTERS; i++)
             if (!strcmp (blitparam, blitshort[i]))
                 blitchoice = i;
