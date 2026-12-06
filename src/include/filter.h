@@ -275,6 +275,11 @@ extern "C"
     int mkgraypalette (struct palette *palette);
     int mkrgb (struct palette *palette);
     int mkpalette (struct palette *palette, int seed, int algorithm);
+    int mknamedpalette (struct palette *palette, int n);
+    void namedpalettecolor (int n, double t, int *r, int *g, int *b);
+    extern const char *const namedpalettenames[];
+    extern const char *const namedpalettekeys[];
+    extern const int nnamedpalettes;
     int shiftpalette (struct palette *palette, int n);
     void preallocpalette (struct palette *pal);
     struct palette *clonepalette (struct palette *palette);

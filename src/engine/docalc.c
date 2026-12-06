@@ -588,6 +588,89 @@ REGISTERS (3)
 #undef PCHECK
 #endif
 
+/* The orbit loop for the colouring modes Asciiverse added (orbit traps,
+ * stripe average, period; lookshlp.c): the formula's own iteration, with
+ * each point of the orbit handed to orbit_step.  The modes XaoS had are
+ * coloured here exactly as in CALC, for when only the inside or only the
+ * outside uses one of ours. */
+#ifndef SMOOTHMODE
+#ifdef ORBIT
+#ifdef SMOOTH
+#ifdef CUSTOMSAVEZMAG
+#define ORBIT_SAVEZMAG CUSTOMSAVEZMAG
+#else
+#define ORBIT_SAVEZMAG szmag=rp+ip
+#endif
+#else
+#define ORBIT_SAVEZMAG
+#endif
+static unsigned int
+ORBIT (register number_t zre, register number_t zim, register number_t pre, register number_t pim)
+     CONSTF REGISTERS (3);
+REGISTERS (3)
+     static unsigned int ORBIT (register number_t zre, register number_t zim, register number_t pre, register number_t pim)
+{
+    register unsigned int iter = cfractalc.maxiter;
+#ifdef RPIP
+    register number_t rp = 0, ip = 0;
+#endif
+    number_t szmag = 0;
+    struct orbitacc a;
+    VARIABLES;
+    INIT;
+    orbit_init (&a, zre, zim);
+    if (PRETEST)
+        iter = 0;
+    else {
+#ifdef RPIP
+        rp = zre * zre;
+        ip = zim * zim;
+#endif
+        while (BTEST && iter) {
+            ORBIT_SAVEZMAG;
+            a.pmag = zre * zre + zim * zim;
+            FORMULA;
+            iter--;
+            if (orbit_step (&a, zre, zim)) {
+                iter = 0;
+                break;
+            }
+        }
+    }
+    if (iter && cfractalc.coloringmode >= OUT_POINTTRAP) {
+        a.mag = zre * zre + zim * zim;
+        a.far = 0;
+#ifdef SMOOTH
+        /* on, away from the bailout, so the stripes blend smoothly */
+        if (looks_track & TRACK_STRIPE) {
+            int k;
+            for (k = 0; k < ORBIT_EXTRA && a.mag < ORBIT_FAR; k++) {
+                a.pmag = a.mag;
+                FORMULA;
+                a.mag = zre * zre + zim * zim;
+                if (!(a.mag < 1e300))
+                    break;
+                orbit_step (&a, zre, zim);
+            }
+            a.far = a.mag >= ORBIT_FAR && a.mag < 1e300;
+        }
+#endif
+        return looks_outside (&a);
+    }
+    if (!iter && cfractalc.incoloringmode >= IN_POINTTRAP)
+        return looks_inside (zre, zim, pre, pim, &a);
+#ifdef SMOOTH
+    if (iter && (cfractalc.coloringmode == 9 || cfractalc.coloringmode == 11) && (cpalette.type & (TRUECOLOR | TRUECOLOR16 | TRUECOLOR24 | GRAYSCALE | LARGEITER)))
+        SMOOTHOUTPUT ();
+#endif
+    POSTCALC;
+    iter = cfractalc.maxiter - iter;
+    OUTPUT ();
+}
+#undef ORBIT_SAVEZMAG
+#endif
+#endif
+
 #ifndef SMOOTHMODE
 #ifdef JULIA
 static void
@@ -737,6 +820,7 @@ JULIA (struct image *image, register number_t pre, register number_t pim)
 #undef BTEST
 #undef FORMULA
 #undef CALC
+#undef ORBIT
 #undef SCALC
 #undef RPIP
 #undef POSTCALC

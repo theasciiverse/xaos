@@ -90,9 +90,8 @@ ui_dorender_params (void)
         if (imgtype != NULL) {
             if (!strcmp ("256", imgtype))
                 imagetype = C256;
-            else if (!strcmp ("truecolor", imgtype)) {
+            else if (strcmp ("truecolor", imgtype))
                 x_fatalerror ("Unknown image type:%s", imgtype);
-            }
         }
 #ifdef QT_DRIVER
         imagetype = TRUECOLOR;
