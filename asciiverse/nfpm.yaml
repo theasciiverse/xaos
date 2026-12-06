@@ -16,7 +16,7 @@ section: graphics
 priority: optional
 maintainer: Asciiverse <packages@asciiverse.sh>
 vendor: Asciiverse
-homepage: https://github.com/theasciiverse/xaos
+homepage: https://github.com/theasciiverse/xaos-terminal
 license: GPL-3.0-or-later AND LGPL-2.0-or-later AND Apache-2.0
 conflicts:
   - xaos
