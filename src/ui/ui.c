@@ -1413,8 +1413,14 @@ ui_init (int argc, char **argv)
         driver->gui_driver->setrootmenu (uih, uih->menuroot);
     ui_flush ();
 #ifdef HOMEDIR
-    if (getenv ("HOME") != NULL) {
-        char home[256], *env = getenv ("HOME");
+#ifdef _WIN32
+    /* XaoS.cfg in %APPDATA%, where Windows keeps settings */
+#define CONFIGHOME (getenv ("APPDATA") ? "APPDATA" : "USERPROFILE")
+#else
+#define CONFIGHOME "HOME"
+#endif
+    if (getenv (CONFIGHOME) != NULL) {
+        char home[256], *env = getenv (CONFIGHOME);
         int maxsize = 255 - (int) strlen (CONFIGFILE) - 1;      /*Avoid buffer owerflow */
         int i;
         for (i = 0; i < maxsize && env[i]; i++)

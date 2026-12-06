@@ -36,11 +36,13 @@
 #include <xmenu.h>
 #include "nc_gui.h"
 
+#ifndef _WIN32
 /* from ncurses' term.h, which is not included for its many macros */
 struct term;
 extern struct term *cur_term;
 extern int setupterm (const char *, int, int *);
 extern int del_curterm (struct term *);
+#endif
 
 /* grlib's text-mode overlay */
 extern unsigned char *aa_chardata;
@@ -915,10 +917,12 @@ nc_initialize (void)
     opts.loglevel = NCLOGLEVEL_SILENT;
     /* with no terminfo entry for $TERM (a newer terminal over ssh, a bare
        container), carry on as an xterm, built into our ncurses */
+#ifndef _WIN32
     if (setupterm (NULL, 1, &err) != 0)
         opts.termtype = "xterm-256color";
     else
         del_curterm (cur_term);
+#endif
     if (blitparam && !blitparsed) {
         blitparsed = 1;
         for (i = 0; i < NBLITTERS; i++)

@@ -8,11 +8,7 @@
 #include <stdio.h>
 #include <setjmp.h>
 
-#ifdef __APPLE__
-  #include <ctype.h>
-#elif __linux
-  #include <ctype.h>
-#endif
+#include <ctype.h>
 
 #include <string.h>
 

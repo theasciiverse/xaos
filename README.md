@@ -7,7 +7,8 @@ waiting for each picture to be drawn. This is XaoS 3.7 carried on by
 with the new fractals, colouring and fixes of XaoS 4 brought over. It
 draws in full colour through Notcurses, down to the terminal's own pixels
 where it shows Sixel or Kitty graphics, or in ASCII art through AAlib,
-XaoS's original text-mode driver.
+XaoS's original text-mode driver. It runs on Linux, macOS and Windows
+(where it draws through Notcurses alone).
 
 XaoS is by Jan Hubicka, Thomas Marsh and the XaoS contributors (see
 CREDITS.md), first released in 1996. AAlib is by Jan Hubicka, Kamil Toman
@@ -56,6 +57,7 @@ fractal types, XaoS's features, and more, several in other languages too.
 ```sh
 docker run --rm -v "$PWD":/src -w /src alpine:3.22 sh asciiverse/build.sh   # Linux, static
 CC_ARCH=arm64 sh asciiverse/build.sh                                       # macOS
+sh asciiverse/build.sh                                                     # Windows, in MSYS2 (UCRT64, CLANGARM64)
 sh asciiverse/stage.sh                                                     # the archive, in stage/
 ```
 

@@ -47,6 +47,30 @@
 #define PATH_MAX 4096
 #endif
 
+/* paths in the file picker: Windows takes either slash, starts absolute
+   paths with a drive letter, has _fullpath for realpath and USERPROFILE
+   for HOME */
+#ifdef _WIN32
+#define realpath(path, resolved) _fullpath ((resolved), (path), PATH_MAX)
+#define HOMEVAR "USERPROFILE"
+#define ISSEP(c) ((c) == '/' || (c) == '\\')
+#define ISABS(p) (ISSEP ((p)[0]) || ((p)[0] && (p)[1] == ':'))
+#else
+#define HOMEVAR "HOME"
+#define ISSEP(c) ((c) == '/')
+#define ISABS(p) ((p)[0] == '/')
+#endif
+
+static const char *
+lastsep (const char *p)
+{
+    const char *s = NULL;
+    for (; *p; p++)
+        if (ISSEP (*p))
+            s = p;
+    return s;
+}
+
 /* colours: a dark slate panel with amber accents */
 #define C_BAR 0x262a38
 #define C_PANEL 0x181a24
@@ -1876,7 +1900,7 @@ picker_open (int field, int direct)
     struct field *f = &dg.f[field];
     const char *star = f->d->defstr ? strchr (f->d->defstr, '*') : NULL;
     const char *cur = f->e[0].s;
-    const char *slash = strrchr (cur, '/');
+    const char *slash = lastsep (cur);
     char cwd[PATH_MAX];
     memset (&pk.name, 0, sizeof (pk.name));
     pk.field = field;
@@ -1890,7 +1914,7 @@ picker_open (int field, int direct)
         snprintf (d, sizeof (d), "%.*s", (int) (slash - cur), cur);
         if (!d[0])
             strcpy (d, "/");
-        if (d[0] != '/') {
+        if (!ISABS (d)) {
             char t[PATH_MAX * 2];
             snprintf (t, sizeof (t), "%s/%s", cwd, d);
             snprintf (d, sizeof (d), "%s", t);
@@ -1931,7 +1955,7 @@ picker_cd (const char *sub)
     char p[PATH_MAX * 2], r[PATH_MAX], from[256] = "";
     snprintf (p, sizeof (p), "%s/%s", pk.dir, sub);
     if (!strcmp (sub, "..")) {
-        const char *s = strrchr (pk.dir, '/');
+        const char *s = lastsep (pk.dir);
         snprintf (from, sizeof (from), "%s", s ? s + 1 : "");
     }
     if (realpath (p, r)) {
@@ -1956,7 +1980,7 @@ picker_choose (const char *name)
     size_t l;
     if (!name[0])
         return;
-    if (name[0] == '/')
+    if (ISABS (name))
         snprintf (path, sizeof (path), "%s", name);
     else
         snprintf (path, sizeof (path), "%s/%s", strcmp (pk.dir, "/") ? pk.dir : "", name);
@@ -1978,7 +2002,7 @@ picker_choose (const char *name)
         size_t pl = strlen (path);
         snprintf (path + pl, sizeof (path) - pl, "%s", pk.ext);
     }
-    if (getcwd (cwd, sizeof (cwd)) && (l = strlen (cwd)) && !strncmp (path, cwd, l) && path[l] == '/')
+    if (getcwd (cwd, sizeof (cwd)) && (l = strlen (cwd)) && !strncmp (path, cwd, l) && ISSEP (path[l]))
         memmove (path, path + l + 1, strlen (path + l + 1) + 1);
     entry_set (&dg.f[pk.field].e[0], path);
     picker_close (1);
@@ -2022,14 +2046,14 @@ draw_picker (void)
 {
     int r, lx, lw, ny;
     char t[96];
-    const char *home = getenv ("HOME");
+    const char *home = getenv (HOMEVAR);
     char shown[PATH_MAX + 2];
     picker_layout ();
     lx = pk.x + 2;
     lw = pk.w - 4;
     snprintf (t, sizeof (t), "%s", pk.save ? "Save as" : "Open");
     box (pk.y, pk.x, pk.h, pk.w, t);
-    if (home && *home && !strncmp (pk.dir, home, strlen (home)) && (pk.dir[strlen (home)] == '/' || !pk.dir[strlen (home)]))
+    if (home && *home && !strncmp (pk.dir, home, strlen (home)) && (ISSEP (pk.dir[strlen (home)]) || !pk.dir[strlen (home)]))
         snprintf (shown, sizeof (shown), "~%s", pk.dir + strlen (home));
     else
         snprintf (shown, sizeof (shown), "%s", pk.dir);

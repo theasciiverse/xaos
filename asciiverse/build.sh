@@ -22,6 +22,13 @@
 #       Linux: static musl, needs nothing on the system
 #   CC_ARCH=arm64 sh asciiverse/build.sh     (or x86_64)
 #       macOS, on the runner
+#   sh asciiverse/build.sh                   in an MSYS2 UCRT64 or CLANGARM64 shell
+#       Windows, as ./xaos.exe: notcurses alone (AAlib's curses driver has
+#       no Windows terminal), on MSYS2's static zlib, libpng, GSL, ncurses,
+#       libunistring and libiconv (.github/workflows/release.yml installs
+#       them); notcurses-core is still ours, built below. Notcurses on
+#       Windows reads no terminfo, so ncurses' built-in terminals would add
+#       nothing there.
 set -eu
 ZLIB=1.3.2
 LIBPNG=1.6.59
@@ -38,6 +45,9 @@ FALLBACKS=xterm-256color,xterm,xterm-direct,tmux-256color,tmux,screen-256color,s
 # where ncurses looks for terminfo: Linux distributions, macOS, Homebrew
 TERMINFO_DIRS_BUILTIN=/etc/terminfo:/usr/share/terminfo:/lib/terminfo:/usr/lib/terminfo:/usr/local/share/terminfo:/opt/homebrew/share/terminfo
 
+windows=""
+case "${MSYSTEM:-}" in UCRT64|MINGW64|CLANG64|CLANGARM64) windows=1 ;; esac
+
 if [ -f /etc/alpine-release ] && [ "$(id -u)" = 0 ]; then
   apk add --no-cache build-base curl git linux-headers >/dev/null
 fi
@@ -45,7 +55,7 @@ fi
 root=$(cd "$(dirname "$0")/.." && pwd)
 deps="$root/av-build"
 prefix="$deps/prefix"
-mkdir -p "$deps" "$prefix"
+mkdir -p "$deps" "$prefix/lib" "$prefix/include"
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 # fetch NAME URL SHA256: a GNU tarball, checked, unpacked into av-build/
 fetch() {
@@ -55,7 +65,8 @@ fetch() {
   tar -xzf "$deps/$1.tar.gz" -C "$deps"
 }
 jobs=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
-cflags="-O2${CC_ARCH:+ -arch $CC_ARCH}"
+# EXTRA_CFLAGS=-g NOSTRIP=1 for a binary a debugger can read
+cflags="-O2${CC_ARCH:+ -arch $CC_ARCH}${EXTRA_CFLAGS:+ $EXTRA_CFLAGS}"
 host=""
 if [ "$(uname)" = Darwin ]; then
   case "${CC_ARCH:-$(uname -m)}" in
@@ -64,6 +75,7 @@ if [ "$(uname)" = Darwin ]; then
   esac
 fi
 
+if [ -z "$windows" ]; then
 if [ ! -f "$prefix/lib/libz.a" ]; then
   [ -d "$deps/zlib" ] || git clone -q --depth 1 -b "v$ZLIB" https://github.com/madler/zlib "$deps/zlib"
   (cd "$deps/zlib" && CFLAGS="$cflags" ./configure --static --prefix="$prefix" >/dev/null &&
@@ -109,6 +121,7 @@ if [ ! -f "$prefix/lib/libunistring.a" ]; then
      --prefix="$prefix" ${host:+--host=$host} >/dev/null && make -j "$jobs" >/dev/null &&
      make install >/dev/null)
 fi
+fi
 
 # notcurses-core, from the pinned release plus asciiverse/patches/
 nc="$deps/notcurses"
@@ -120,7 +133,11 @@ fi
 if [ ! -f "$prefix/lib/libnotcurses-core.a" ] || [ -n "$(find "$root/asciiverse/include/notcurses" "$root/asciiverse/patches" -newer "$prefix/lib/libnotcurses-core.a" -type f)" ]; then
   rm -rf "$deps/notcurses-obj" && mkdir -p "$deps/notcurses-obj"
   ncdefs=""
-  [ "$(uname)" = Darwin ] || ncdefs="-D_XOPEN_SOURCE=700 -D_GNU_SOURCE -D_DEFAULT_SOURCE"
+  if [ -n "$windows" ]; then
+    ncdefs="-DNCURSES_STATIC -I$MINGW_PREFIX/include/ncursesw"
+  elif [ "$(uname)" != Darwin ]; then
+    ncdefs="-D_XOPEN_SOURCE=700 -D_GNU_SOURCE -D_DEFAULT_SOURCE"
+  fi
   for f in "$nc"/src/lib/*.c "$nc"/src/compat/compat.c; do
     # shellcheck disable=SC2086
     cc $cflags -std=gnu2x -w -DNDEBUG $ncdefs -I"$root/asciiverse/include/notcurses" \
@@ -134,7 +151,7 @@ fi
 
 # AAlib: the library's sources minus the drivers for X11, S-Lang, GPM, the
 # Linux console, DOS and OS/2
-if [ ! -f "$prefix/lib/libaa.a" ] || [ -n "$(find "$root/aalib/src" "$root/asciiverse/include/aalib" -newer "$prefix/lib/libaa.a" -type f)" ]; then
+if [ -z "$windows" ] && { [ ! -f "$prefix/lib/libaa.a" ] || [ -n "$(find "$root/aalib/src" "$root/asciiverse/include/aalib" -newer "$prefix/lib/libaa.a" -type f)" ]; }; then
   rm -rf "$deps/aalib-obj" && mkdir -p "$deps/aalib-obj"
   for f in aafont aafonts aavyhen aamktabl aamem aaprintf aahelp aafastre fontgl font16 \
            font14 fontx16 fontx13 fontx13b fontcour aarec font9 font8 fontline aacurses \
@@ -167,16 +184,27 @@ srcs="
   util/png.c util/catalog.c util/thread.c util/xstring.c util/help.c util/xerror.c
   util/xshl.c util/xldio.c util/xstdio.c util/xmenu.c util/timers.c
   sffe/sffe.c sffe/sffe_cmplx_gsl.c
-  ui/ui-drv/aa/ui_aa.c ui/ui-drv/nc/ui_nc.c ui/ui-drv/nc/nc_gui.c"
-static="-static"
-iconv=""
-[ "$(uname)" = Darwin ] && static="" iconv="-liconv"
-rm -f "$root/xaos"
+  ui/ui-drv/nc/ui_nc.c ui/ui-drv/nc/nc_gui.c"
+if [ -n "$windows" ]; then
+  # notcurses wants Winsock and GetUserNameEx (secur32) on Windows
+  exe="$root/xaos.exe"
+  libs="-lnotcurses-core -lncursesw -lunistring -liconv -lgsl -lgslcblas -lpng -lz -lm
+    -lpthread -lws2_32 -lwsock32 -lsecur32"
+  static="-static" defs="-DNCURSES_STATIC"
+else
+  exe="$root/xaos"
+  srcs="$srcs ui/ui-drv/aa/ui_aa.c"
+  libs="-laa -lnotcurses-core $curses -lunistring -lgsl -lpng -lz -lm -lpthread"
+  static="-static" defs=""
+  [ "$(uname)" = Darwin ] && static="" libs="$libs -liconv"
+fi
+rm -f "$exe"
 # shellcheck disable=SC2086
-cc $cflags -fomit-frame-pointer -w -DSFFE_USING -DSFFE_CMPLX_GSL \
+cc $cflags -fomit-frame-pointer -w -DSFFE_USING -DSFFE_CMPLX_GSL $defs \
   -I"$root/asciiverse/include/xaos" -I"$root/asciiverse/include/compat" -Iinclude \
-  -I"$prefix/include" -I"$nc/include" $srcs $static -L"$prefix/lib" -laa -lnotcurses-core \
-  $curses -lunistring $iconv -lgsl -lpng -lz -lm -lpthread \
-  -o "$root/xaos"
-strip "$root/xaos"
-echo "built xaos"
+  -I"$prefix/include" -I"$nc/include" $srcs $static -L"$prefix/lib" $libs \
+  -o "$exe"
+if [ -z "${NOSTRIP:-}" ]; then
+  if command -v strip >/dev/null; then strip "$exe"; else llvm-strip "$exe"; fi
+fi
+echo "built $(basename "$exe")"

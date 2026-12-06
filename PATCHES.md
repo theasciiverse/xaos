@@ -293,6 +293,67 @@ DOS and OS/2, AAlib's own autotools build and its demo programs (aafire,
 aainfo, aatest, aasavefont) are removed too. INSTALL.md says how to build
 with `asciiverse/build.sh`.
 
+## Windows
+
+XaoS runs on Windows in the terminal too, through the same Notcurses
+driver, in Windows Terminal or any console that takes virtual terminal
+sequences, which Notcurses switches on. The build is
+`asciiverse/build.sh` in an MSYS2 shell, UCRT64 for x86_64 and
+CLANGARM64 for Arm, made and tested only on GitHub's Windows runners.
+
+- **Notcurses alone, no AAlib.** AAlib's drivers here are its curses ones,
+  which have no Windows console to draw in, so the Windows build leaves
+  AAlib out (`AA_DRIVER` is off for `_WIN32` in
+  `asciiverse/include/xaos/aconfig.h`). View, Renderer offers every
+  Notcurses way of drawing, plain ASCII among them, but not AAlib's text
+  art, and `-driver aa` is not there.
+- **Our notcurses, MSYS2's libraries.** notcurses-core is compiled from
+  the same pinned release with our patches, as on Linux and macOS. zlib,
+  libpng, GSL, ncurses, libunistring and libiconv are MSYS2's own static
+  libraries, linked in: on Windows Notcurses reads no terminfo, so our
+  ncurses with its built-in terminals has nothing to add, and the others
+  are the same upstream releases, already built for both Windows
+  architectures. xaos.exe needs only Windows' own DLLs (the C runtime,
+  kernel32, user32, advapi32, ws2_32, secur32), which CI checks.
+- **The data beside xaos.exe.** XaoS looks for help/, tutorial/,
+  catalogs/ and examples/ in the folder of the binary it was started as,
+  which it took from `argv[0]`; started from `PATH`, that holds no folder
+  on Windows. `src/util/xstdio.c` asks Windows (`GetModuleFileName`)
+  instead, so the zip has xaos.exe and its data at the top and no start
+  script. Started in that folder, as av starts titles, it moves to the
+  user's folder (`%USERPROFILE%`), as the start script does on Unix, so
+  saved files stay out of the install folder; `~` in paths is
+  `%USERPROFILE%` too, and the settings file (XaoS.cfg) is in `%APPDATA%`.
+- **The file picker** takes either slash, drive letters and `_fullpath`
+  for `realpath` (`nc_gui.c`), and shows `%USERPROFILE%` as `~`.
+- **Smaller things:** no `setupterm` before Notcurses starts
+  (`ui_nc.c`); no pipe input (`-pipe`, which wants `select` on a file
+  descriptor) and no SIGALRM timer, as `timers.c` has its Windows clock;
+  on Arm, `long double` is `double`, so XaoS uses `double` and leaves out
+  `xldio.c`'s x87 code. `sffe.c` includes `<ctype.h>` everywhere, not
+  only on Linux and macOS.
+- **Tested in CI** (`asciiverse/ci/windows-smoke.sh`): only Windows' own
+  DLLs remain, `-help` exits 0, headless renders in 256 colours and
+  truecolor write their PNG frames, an animation includes a file beside
+  it, a random example is found beside xaos.exe (three renders that load
+  one, none crashing), and started in its own folder it saves in
+  `%USERPROFILE%`.
+
+Three fixes found on the way, for every system:
+
+- **Load random example during an animation no longer crashes.** Loading
+  a position file while an animation plays is refused ("Replay is already
+  active"), but `uih_load` then ended the replay anyway, the animation's
+  own, and its reader carried on in freed memory. Rendering an animation
+  that loads an example crashed on Windows every time under gdb (in
+  `uih_playupdate`); musl's allocator hid it on Linux. The refused load
+  now only closes its file (`src/ui-hlp/play.c`).
+- **`-help` exits 0.** It printed the help and then exited with 255, as
+  for a mistyped option.
+- **`-renderimage truecolor` renders.** It stopped with "Unknown image
+  type", as the test that should have caught other names caught this one
+  (`src/ui/fparams.c`); truecolor was the default all along.
+
 ## Licence
 
 XaoS is GPL-2.0-or-later (COPYING), AAlib LGPL-2.0-or-later
@@ -302,7 +363,8 @@ Notcurses Apache-2.0 (its COPYRIGHT notice and the licence text, from
 libunistring LGPL-3.0-or-later or GPL-2.0-or-later, so the binary, which
 links them all, is GPL-3.0-or-later. ncurses (shipped as
 COPYING.ncurses), zlib and libpng are under their own permissive
-licences.
+licences. The Windows build also links libiconv, LGPL-2.1-or-later, and
+has no AAlib.
 
 ## Packaging (new files)
 
@@ -316,13 +378,16 @@ licences.
 - `asciiverse/stage.sh`: the archive, with the start script, `lib/xaos`
   and `lib/{help,tutorial,catalogs,examples}` (the examples in one folder,
   as upstream's `make install` does), COPYING, COPYING.AAlib,
-  COPYING.notcurses, COPYING.ncurses, README.md and this file.
+  COPYING.notcurses, COPYING.ncurses, README.md and this file. On
+  Windows: xaos.exe and the four folders at the top, without the start
+  script and COPYING.AAlib.
+- `asciiverse/ci/windows-smoke.sh`: the Windows tests above.
 - `asciiverse/nfpm.yaml`: .deb, .rpm and Arch packages, everything in
   `/usr/lib/xaos`, the start script in `/usr/bin`; they conflict with the
   distributions' own `xaos` (XaoS 4).
-- `.github/workflows/release.yml`: static Linux (x86_64, aarch64) and
-  macOS (x86_64, arm64), plus the packages and SHA256SUMS, on our tags
-  (`v3.7-av.N`).
+- `.github/workflows/release.yml`: static Linux (x86_64, aarch64),
+  macOS (x86_64, arm64) and Windows (x86_64, Arm64, as .zip), plus the
+  packages and SHA256SUMS, on our tags (`v3.7-av.N`).
 - `asciiverse/record-preview.py`, `asciiverse/preview.xaf`,
   `asciiverse/xaos.cast`: the catalog preview, 100x30, about 26 s, XaoS
   playing its own animation script: the whole set, a dive into Elephant

@@ -1,10 +1,12 @@
 # Builds XaoS (its Notcurses colour driver and the AAlib text driver) for
 # the Asciiverse catalog and as system packages.
 #
-# For av: one archive per target, named xaos-<target>.tar.gz, plus a
-# SHA256SUMS file, attached to a GitHub release (hub/catalog/SCHEMA.md,
-# release.source = "github"). Each archive holds the start script, the
-# binary and its data in lib/, the licences, README.md and PATCHES.md.
+# For av: one archive per target, named xaos-<target>.tar.gz (Linux,
+# macOS) or .zip (Windows), plus a SHA256SUMS file, attached to a GitHub
+# release (hub/catalog/SCHEMA.md, release.source = "github"). Each
+# archive holds the start script, the binary and its data in lib/, the
+# licences, README.md and PATCHES.md; on Windows xaos.exe and its data
+# sit at the top instead, with no start script.
 # For everyone else: .deb, .rpm and Arch packages from the same Linux build,
 # made by nfpm (asciiverse/nfpm.yaml).
 #
@@ -12,8 +14,10 @@
 # zlib, libpng, GSL, ncurses, libunistring, notcurses and AAlib are built
 # from source and linked statically (asciiverse/build.sh): Linux is static
 # musl, built in Alpine; macOS builds both architectures on one runner.
-# No Windows build yet (notcurses would need MSYS2 UCRT; AAlib's drivers
-# there are DOS ones).
+# Windows builds in MSYS2 (UCRT64 on x86_64, CLANGARM64 on Arm) with the
+# notcurses driver alone, on MSYS2's static libraries, and is tested
+# there by asciiverse/ci/windows-smoke.sh: only Windows' own DLLs, -help,
+# headless renders, its data found beside xaos.exe.
 
 name: release
 
@@ -106,8 +110,59 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-msvc, runner: windows-2025, msystem: UCRT64, pkg: mingw-w64-ucrt-x86_64 }
+          - { target: aarch64-pc-windows-msvc, runner: windows-11-arm, msystem: CLANGARM64, pkg: mingw-w64-clang-aarch64 }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # the files as they are in git: the notcurses patches want LF
+      - run: git config --global core.autocrlf false
+        shell: pwsh
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.msystem }}
+          # its cache step wants paccache, which windows-11-arm lacks
+          cache: false
+          install: >-
+            git zip unzip file
+            ${{ matrix.pkg }}-cc ${{ matrix.pkg }}-zlib ${{ matrix.pkg }}-libpng
+            ${{ matrix.pkg }}-gsl ${{ matrix.pkg }}-ncurses ${{ matrix.pkg }}-libunistring
+            ${{ matrix.pkg }}-libiconv
+
+      - name: Build
+        run: |
+          sh asciiverse/build.sh
+          file xaos.exe
+
+      - name: Package
+        run: |
+          sh asciiverse/stage.sh
+          mkdir -p dist
+          (cd stage && zip -qr "../dist/$ID-${{ matrix.target }}.zip" .)
+          unzip -l "dist/$ID-${{ matrix.target }}.zip" | tail -1
+
+      - name: Smoke tests
+        run: sh asciiverse/ci/windows-smoke.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
@@ -125,5 +180,5 @@ jobs:
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "XaoS $TAG" \
-                 --notes "XaoS ${TAG%%-av.*}, the real-time fractal zoomer, in the terminal: in colour through Notcurses, or in ASCII art through AAlib, built for the Asciiverse catalog, with .deb, .rpm and Arch packages. See PATCHES.md."
+                 --notes "XaoS ${TAG%%-av.*}, the real-time fractal zoomer, in the terminal: in colour through Notcurses, or in ASCII art through AAlib, built for the Asciiverse catalog for Linux, macOS and Windows, with .deb, .rpm and Arch packages. See PATCHES.md."
           gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber

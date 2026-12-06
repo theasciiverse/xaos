@@ -1,9 +1,12 @@
 /* XaoS's aconfig.h for the Asciiverse build (asciiverse/build.sh), written
    by hand in place of configure's: the terminal drivers only, notcurses
    (colour, the default) and AAlib (text), for Linux (musl or glibc) and
-   macOS. */
+   macOS; on Windows (MSYS2, UCRT64 or CLANGARM64) notcurses alone, as
+   AAlib's curses driver has no Windows terminal to draw in. */
 #define NC_DRIVER 1
+#ifndef _WIN32
 #define AA_DRIVER 1
+#endif
 /* not a real folder: the data is found next to the binary ("\01" paths in
    src/util/xstdio.c), wherever the archive or package puts it */
 #define DATAPATH "/nonexistent/XaoS"
@@ -64,3 +67,18 @@
 #define STDC_HEADERS 1
 #define TIME_WITH_SYS_TIME 1
 #define USE_PNG 1
+
+#ifdef _WIN32
+/* none of these on Windows: no pipe input (-pipe), no SIGALRM timer, no
+   <sys/wait.h> or <alloca.h>; timers.c uses its Windows clock instead */
+#undef HAVE_ALLOCA_H
+#undef HAVE_LIBAA
+#undef HAVE_SELECT
+#undef HAVE_SETITIMER
+#undef HAVE_SYS_WAIT_H
+/* long double is double on Windows on Arm, and config.h would bring in
+   xldio.c's x87 code for it */
+#ifdef __aarch64__
+#undef HAVE_LONG_DOUBLE
+#endif
+#endif

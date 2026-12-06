@@ -454,13 +454,41 @@ xio_wopen (const char *name)
 #ifdef _WIN32
 #define DRIVES
 #endif
+#ifdef _WIN32
+#include <windows.h>
+#include <direct.h>
+#endif
 void
 xio_init (const char *name)
 {
+#ifdef _WIN32
+    /* Windows' home is USERPROFILE (HOME, where set, is MSYS2's or Git's),
+       and argv[0] may lack the folder: the data lies beside the .exe, so
+       ask Windows where that is. Started in that folder (av starts titles
+       there), XaoS saves to the user's folder instead, as the start script
+       does on Unix. */
+    char exe[MAX_PATH], cwd[MAX_PATH];
+    const char *home = getenv ("USERPROFILE");
+    DWORD n = GetModuleFileNameA (NULL, exe, sizeof (exe));
+    if (!home || !*home)
+        home = getenv ("HOME");
+    xio_homedir = mystrdup (home && *home ? home : ".\\");
+    if (n > 0 && n < sizeof (exe)) {
+        char *sep = strrchr (exe, '\\');
+        if (sep) {
+            *sep = 0;
+            xio_appdir = mystrdup (exe);
+            if (_getcwd (cwd, sizeof (cwd)) && !stricmp (cwd, exe) && home && *home)
+                _chdir (home);
+            return;
+        }
+    }
+#else
     if (getenv ("HOME"))
         xio_homedir = mystrdup (getenv ("HOME"));
     else
         xio_homedir = mystrdup ("./");
+#endif
     if (
 #ifdef DRIVES
            (((name[0] >= 'a' && name[0] <= 'z') || (name[0] >= 'A' && name[0] <= 'Z')) && name[1] == ':' && (name[2] == '\\' || name[2] == '/')) ||
