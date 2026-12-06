@@ -84,8 +84,7 @@ static uint32_t bgpixel;        /* XaoS's background colour (BGCOLOR) */
 #define STYLE_SELECTED 1
 #define STYLE_SPECIAL 2
 
-/* the -blitter option and View, Renderer (in ui.c, which adds AAlib's
-   text art after these) */
+/* the -blitter option and View, Renderer (in ui.c) */
 static const char *const blitnames[] = {
     "Best available",
     "Pixels (Kitty or Sixel graphics)",
@@ -111,8 +110,7 @@ static const ncblitter_e blitters[] = {
 #define NBLITTERS ((int) (sizeof (blitters) / sizeof (*blitters)))
 static int blitchoice;
 static char *blitparam;
-static int blitparsed;          /* -blitter is read once, so a trip to
-                                   AAlib and back keeps the choice made */
+static int blitparsed;          /* -blitter is read once */
 static char bestname[64] = "Best available";    /* "Best available: octants" */
 
 static int
@@ -277,7 +275,7 @@ nc_textprint (struct image *image, int x, int y, const char *text, int fgcolor, 
     if ((unsigned) fgcolor == image->palette->index[2])
         style = STYLE_SELECTED;
     else if ((unsigned) fgcolor == image->palette->index[0])
-        style = STYLE_SPECIAL;  /* AAlib draws it reversed */
+        style = STYLE_SPECIAL;  /* XaoS asks for it reversed */
     else if (fgcolor == bgcolor)
         bgcolor = bgpixel;      /* the help's plain text: "pressed", grey on grey */
     while (*text && *text != '\n') {
@@ -398,7 +396,7 @@ draw_overlay (void)
                 continue;
             switch (cellstyle[i]) {
                 case STYLE_SPECIAL:
-                    /* AAlib's reversed text (messages, tutorial
+                    /* XaoS's reversed text (messages, tutorial
                        subtitles): bright, on the picture darkened more */
                     ncplane_set_fg_rgb8 (textplane, 246, 246, 246);
                     cell_shade (x, y, &r, &g, &b, 1, 4);
@@ -828,8 +826,7 @@ nc_setblitter (struct uih_context *c, int m)
     ui_call_resize ();
 }
 
-/* View, Renderer: the blitters, for ui.c, which puts AAlib after them and
-   switches drivers */
+/* View, Renderer: the blitters, for ui.c */
 int
 nc_renderers (void)
 {
@@ -965,8 +962,6 @@ nc_uninitialise (void)
     imgplane = textplane = guiplane = NULL;
     if (nc)
         notcurses_stop (nc), nc = NULL;
-    /* back to AAlib's cells, should XaoS switch to the aa driver */
-    aa_cellw = aa_cellh = 2;
 }
 
 static const struct params params[] = {

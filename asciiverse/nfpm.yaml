@@ -17,7 +17,7 @@ priority: optional
 maintainer: Asciiverse <packages@asciiverse.sh>
 vendor: Asciiverse
 homepage: https://github.com/theasciiverse/xaos-terminal
-license: GPL-3.0-or-later AND LGPL-2.0-or-later AND Apache-2.0
+license: GPL-3.0-or-later AND Apache-2.0
 conflicts:
   - xaos
 description: |
@@ -27,7 +27,7 @@ description: |
   autopilot find the way; with colour cycling, filters, animated
   tutorials and a built-in help.
   XaoS 3.7 by Jan Hubicka, Thomas Marsh and the XaoS contributors, with
-  Notcurses and AAlib, maintained by Asciiverse with features and fixes from XaoS 4.
+  Notcurses, maintained by Asciiverse with features and fixes from XaoS 4.
 contents:
   - src: stage/xaos
     dst: /usr/bin/xaos
@@ -49,9 +49,6 @@ contents:
     type: tree
   - src: COPYING
     dst: /usr/share/doc/xaos/copyright
-    file_info: { mode: 0644 }
-  - src: aalib/COPYING
-    dst: /usr/share/doc/xaos/COPYING.AAlib
     file_info: { mode: 0644 }
   - src: stage/COPYING.notcurses
     dst: /usr/share/doc/xaos/COPYING.notcurses

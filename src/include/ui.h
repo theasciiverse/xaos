@@ -155,7 +155,7 @@ extern "C"
 #define RESOLUTION 1024
 #endif
 #define NOFLUSHDISPLAY 2048
-#define AALIB	(4096*2)
+#define AALIB	(4096*2)       /* text through the AAIMAGE overlay (aa_chardata), as the notcurses driver takes it */
 #define RESIZE_COMMAND (4096*4)
 
 #ifdef __cplusplus

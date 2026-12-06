@@ -766,76 +766,11 @@ to the <a support>mailing list</a> or upload them to our website.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %drivers
 
-<head>Terminal drivers</head>
-XaoS draws in the terminal it is started in, in one of two ways.
-<p>
-<emph>notcurses</emph> (the default) paints the fractal in full colour with
+<head>Terminal driver</head>
+XaoS draws in the terminal it is started in, through Notcurses. It paints the fractal in full colour with
 Unicode blocks, Braille dots or real pixels where the terminal can show them
 (Kitty or Sixel graphics). Pick the look you like in View, <a renderer>Renderer</a>,
 or press <tt>n</tt> to step through them.
-<p>
-<emph>aa</emph> draws it as black-and-white ASCII art with AAlib, the way XaoS
-looked on text terminals for decades. It is the last entry in Renderer, which
-is there under AAlib too for the way back; <tt>-driver aa</tt> starts in it.
-<notex>
-<center>
-<p>
-<a aa>AA-lib driver</a>
-</center>
-</notex>
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%aa
-
-<head>AA-lib driver</head>
-
-The AA driver is currently the most advanced and portable driver for XaoS.
-It is based on AAlib--a high quality ASCII-art library developed by the AA-project.
-(see <tt>http://aa-project.sf.net</tt>)
-<p>
-It is a fully featured XaoS driver for text mode displays. It supports 256 colors
-and the mouse where possible.
-<p>
-It also has some extended features available from the UI menu:
-<p>
-<dl>
-<dt>Attributes
-<dd>AA-lib may use character attributes to improve image quality.
-  By default it uses normal, dim and bold characters where possible,
-  but you can also enable different attributes like reversed or bold font 
-  characters. You may also enable usage of non ansii/reversed characters if
-  your device supports it.
-<dt>Font
-<dd>AA-lib uses a bitmap image of the font to prepare the approximation table
-used for ASCII art rendering. This bitmap is expected to be same as the one used
-by your device. AAlib performs detection where possible however some devices
-(like UNIX text terminals or MDA) do not support this. AAlib has few font
-images compiled in, so in this case you should try to use one of them to
-achieve best results.
-<dt>Inversion
-<dd>Some devices use inverse video: use this to get correct results on such devices.
-<dt>Dithering mode
-<dd>Dithering is an way to get more exact color in approximations, by combining 
-  more characters; but this method can produce ugly looking noise on certain images.
-  Use this menu to disable or tune it.
-<dt>Palette options
-<dd>By default AA driver uses the XaoS palette to render images, but it quite often
-looks ugly on text displays. Here you can choose a special text palette instead. Note that with 
-filters enabled, the results may be rather ugly. This function is available from
-the <emph>palette menu</emph>.
-<dt>Save text screen
-<dd>The normal save function will generate a PNG image instead of nice
-  ASCII-art. To save ASCII art use this function instead. It supports many  
-  text file formats like HTML, ANSI, more, etc... It will also ask you for
-font and attributes(see above). It is available from the <emph>file
-menu</emph>.
-</dl>
-<p>
-The AA-lib driver also provides the full set of standard AA-lib's command line
-options. You may use them to tune parameters like gamma correction, and so on.
-See <tt>xaos -help</tt> or the AA-lib documentation for details.
-<p>
-The AA driver was written by Jan Hubicka, 1997.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %tutorial
@@ -1705,8 +1640,7 @@ Redo last undone operation. See <a undo>undo</a>.
 %copy
 <head>Copy</head>
 Copy fractal to clipboard. This is a platform-dependent operation that may
-not have an analogue on your platform (e.g. there is no concept of a clipboard
-under aalib).
+not have an analogue on your platform (there is no clipboard in a terminal).
 <p>
 <emph>Available as</emph>: menu item
 <node paste, copy, , edit>
@@ -1714,8 +1648,7 @@ under aalib).
 %paste
 <head>Paste</head>
 Paste fractal from clipboard. This is a platform-dependent operation that may
-not have an analogue on your platform (e.g. there is no concept of a clipboard
-under aalib).
+not have an analogue on your platform (there is no clipboard in a terminal).
 <p>
 <emph>Available as</emph>: menu item
 
@@ -2802,10 +2735,6 @@ finest to coarsest. Half blocks work almost anywhere.
 gives a speckled, engraved look.
 <dt>ASCII characters
 <dd>One colour block per cell, the coarsest, for the oldest terminals.
-<dt>Text art, black and white (AAlib)
-<dd>XaoS as it always looked in a terminal: the fractal shaded in
-letters and symbols by AAlib. The Renderer menu is there too, so the
-way back to colour is one choice away.
 </dl>
 <p>
 When the terminal cannot draw the one you pick, XaoS says so and uses
@@ -2814,8 +2743,7 @@ octants</emph>.
 <p>
 On the command line, <tt>-blitter</tt> chooses one of the colour
 renderers (<tt>auto</tt>, <tt>pixel</tt>, <tt>octant</tt>, <tt>sextant</tt>,
-<tt>quadrant</tt>, <tt>half</tt>, <tt>braille</tt> or <tt>ascii</tt>) and
-<tt>-driver aa</tt> starts in text art.
+<tt>quadrant</tt>, <tt>half</tt>, <tt>braille</tt> or <tt>ascii</tt>).
 <p>
 <emph>Available as</emph>: menu item
 

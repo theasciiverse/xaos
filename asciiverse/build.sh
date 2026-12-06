@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds XaoS with its terminal drivers as ./xaos: notcurses (the fractal in
-# colour, the default) and AAlib on curses (text, -driver aa).
+# Builds XaoS with its terminal driver as ./xaos: notcurses, the fractal in
+# colour.
 #
 # Upstream's configure looks for a system AAlib and wants gettext; here
 # everything the program needs is built from source into av-build/ and
@@ -11,10 +11,8 @@
 #     screen and others), so it starts even where no terminfo is installed
 #   - libunistring and notcurses-core, compiled from its sources with
 #     asciiverse/include/notcurses/ in place of its CMake (no multimedia)
-#   - AAlib from aalib/ (1.4rc5 with Debian's patches), compiled with only
-#     its curses drivers, from asciiverse/include/aalib/config.h
 # XaoS itself is compiled the same way, from asciiverse/include/xaos/
-# (aconfig.h and version.h in place of configure's), terminal drivers only
+# (aconfig.h and version.h in place of configure's), the notcurses driver
 # and without gettext (its menus are English; the tutorials keep their own
 # translations in catalogs/).
 #
@@ -23,8 +21,7 @@
 #   CC_ARCH=arm64 sh asciiverse/build.sh     (or x86_64)
 #       macOS, on the runner
 #   sh asciiverse/build.sh                   in an MSYS2 UCRT64 or CLANGARM64 shell
-#       Windows, as ./xaos.exe: notcurses alone (AAlib's curses driver has
-#       no Windows terminal), on MSYS2's static zlib, libpng, GSL, ncurses,
+#       Windows, as ./xaos.exe, on MSYS2's static zlib, libpng, GSL, ncurses,
 #       libunistring and libiconv (.github/workflows/release.yml installs
 #       them); notcurses-core is still ours, built below. Notcurses on
 #       Windows reads no terminfo, so ncurses' built-in terminals would add
@@ -149,27 +146,6 @@ if [ ! -f "$prefix/lib/libnotcurses-core.a" ] || [ -n "$(find "$root/asciiverse/
   ranlib "$prefix/lib/libnotcurses-core.a"
 fi
 
-# AAlib: the library's sources minus the drivers for X11, S-Lang, GPM, the
-# Linux console, DOS and OS/2
-if [ -z "$windows" ] && { [ ! -f "$prefix/lib/libaa.a" ] || [ -n "$(find "$root/aalib/src" "$root/asciiverse/include/aalib" -newer "$prefix/lib/libaa.a" -type f)" ]; }; then
-  rm -rf "$deps/aalib-obj" && mkdir -p "$deps/aalib-obj"
-  for f in aafont aafonts aavyhen aamktabl aamem aaprintf aahelp aafastre fontgl font16 \
-           font14 fontx16 fontx13 fontx13b fontcour aarec font9 font8 fontline aacurses \
-           aacurkbd aacurmou aalib aaflush aarender aaout aain aaedit aaregist aakbdreg \
-           aamoureg aasave aastdout aastdin aaparse aaimgwidth aaimgheight aascrwidth \
-           aascrheight aammwidth aammheight aaimage aatext aacurrfnt aaattrs aaputpixel \
-           aarecfunc; do
-    # shellcheck disable=SC2086
-    cc $cflags -w -I"$root/asciiverse/include/aalib" -I"$root/asciiverse/include/compat" \
-      -I"$root/aalib/src" -I"$prefix/include" -c "$root/aalib/src/$f.c" -o "$deps/aalib-obj/$f.o"
-  done
-  rm -f "$prefix/lib/libaa.a"
-  ar rc "$prefix/lib/libaa.a" "$deps"/aalib-obj/*.o
-  ranlib "$prefix/lib/libaa.a"
-  mkdir -p "$prefix/include"
-  cp "$root/aalib/src/aalib.h" "$prefix/include/"
-fi
-
 cd "$root/src"
 srcs="
   engine/formulas.c engine/fractal.c engine/btrace.c engine/palettef.c engine/emboss.c
@@ -193,8 +169,7 @@ if [ -n "$windows" ]; then
   static="-static" defs="-DNCURSES_STATIC"
 else
   exe="$root/xaos"
-  srcs="$srcs ui/ui-drv/aa/ui_aa.c"
-  libs="-laa -lnotcurses-core $curses -lunistring -lgsl -lpng -lz -lm -lpthread"
+  libs="-lnotcurses-core $curses -lunistring -lgsl -lpng -lz -lm -lpthread"
   static="-static" defs=""
   [ "$(uname)" = Darwin ] && static="" libs="$libs -liconv"
 fi

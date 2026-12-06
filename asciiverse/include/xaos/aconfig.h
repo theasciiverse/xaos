@@ -1,12 +1,7 @@
 /* XaoS's aconfig.h for the Asciiverse build (asciiverse/build.sh), written
-   by hand in place of configure's: the terminal drivers only, notcurses
-   (colour, the default) and AAlib (text), for Linux (musl or glibc) and
-   macOS; on Windows (MSYS2, UCRT64 or CLANGARM64) notcurses alone, as
-   AAlib's curses driver has no Windows terminal to draw in. */
+   by hand in place of configure's: the notcurses driver only, for Linux
+   (musl or glibc), macOS and Windows (MSYS2, UCRT64 or CLANGARM64). */
 #define NC_DRIVER 1
-#ifndef _WIN32
-#define AA_DRIVER 1
-#endif
 /* not a real folder: the data is found next to the binary ("\01" paths in
    src/util/xstdio.c), wherever the archive or package puts it */
 #define DATAPATH "/nonexistent/XaoS"

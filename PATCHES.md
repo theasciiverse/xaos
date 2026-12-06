@@ -3,8 +3,8 @@
 This is a terminal-only continuation of [XaoS](https://github.com/xaos-project/XaoS)
 3.7, maintained by Asciiverse. XaoS is the real-time fractal zoomer by Jan
 Hubicka, Thomas Marsh and the XaoS contributors (CREDITS.md), first
-released in 1996. A Notcurses driver of ours draws the fractal in colour,
-and its original text-mode driver on AAlib is still there (`-driver aa`).
+released in 1996. A Notcurses driver of ours draws the fractal in colour;
+it is the only driver.
 Upstream is the `upstream` remote; the `asciiverse` branch starts from the
 tag `release-3.7` (`1709b93`, 2019-05-11), the last release with the AAlib
 driver, and carries features and fixes ported from XaoS 4.x up to 4.3.8
@@ -53,20 +53,17 @@ Windows builds have nothing to port here.
 - An on/off value that is neither no longer reports an unknown parameter
   type (`477345f`).
 
-## AAlib, in aalib/
+## AAlib, dropped
 
-XaoS's text driver draws with AAlib, the ASCII art library by Jan Hubicka,
-Kamil Toman and others, which no system has in a form we can link into one
-binary for Linux and macOS. It is in `aalib/`, built up in the usual order:
-
-1. **AAlib 1.4rc5 as released** (2001-04-26), credited to Jan Hubicka, from
-   Debian's copy of the tarball: `aalib_1.4p5.orig.tar.gz`, sha256
-   `fbddda9230cf6ee2a4f5706b4b11e2190ae45f5eda1f0409dc4f99b35e0a70ee`.
-2. **Debian's patches** from aalib 1.4p5-51.1, one commit each under its
-   own author (Gergely Nagy, Jonathan Carter, Sven Joachim, Andrey
-   Rakhmatullin), tagged `aalib/debian/1.4p5-51.1`. Debian's packaging
-   repository is the `aalib-debian` remote.
-3. **Ours**, below.
+XaoS's original text driver drew with AAlib, kept in `aalib/` (1.4rc5 with
+Debian's patches and fixes of ours) up to v3.7-av.6. Switching to it from
+Notcurses left the terminal in Notcurses' modes (the kitty keyboard
+protocol among them), so keys arrived as escape codes it could not read
+and their digits chose fractals. Rather than keep two terminal libraries
+in step, it is gone: `aalib/`, `src/ui/ui-drv/aa/`, the Text art entry in
+View, Renderer, `-driver aa`, `tools/update` (which needed it) and
+COPYING.AAlib. Its history stays in git (`aalib/debian/1.4p5-51.1` and
+before).
 
 ## Notcurses, built from its release
 
@@ -75,7 +72,7 @@ terminal graphics library by Nick Black and its contributors, draws the
 colour driver. `asciiverse/build.sh` clones the release **v3.0.18**
 (2026-12-05, commit `9a508f418cd4f45327acb8e2a5fdc4708476f24b`, checked)
 and compiles only notcurses-core (`src/lib/`, `src/compat/`) with `cc`,
-as it does AAlib, with `asciiverse/include/notcurses/version.h` and
+with `asciiverse/include/notcurses/version.h` and
 `builddef.h` in place of what its CMake writes. That matches CMake's
 `-DUSE_MULTIMEDIA=none -DUSE_DEFLATE=off -DUSE_CXX=off -DUSE_GPM=off
 -DUSE_QRCODEGEN=off`, static: no image or video decoding (XaoS hands it
@@ -104,7 +101,7 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
 ## Code
 
 - **The fractal in colour: a Notcurses driver**, `src/ui/ui-drv/nc/ui_nc.c`,
-  now the default (`-driver aa` still gives AAlib). XaoS renders a truecolor image as large as the blitter's
+  the one driver. XaoS renders a truecolor image as large as the blitter's
   cells hold (1x2 pixels per cell for half blocks, 2x2 quadrants, 2x3
   sextants, 2x4 octants and braille, 1x1 ASCII, and the cell's real
   pixels, at most 1024x768 in all, for Sixel and Kitty graphics), and
@@ -120,7 +117,7 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   1003, for the menu bar and fast Julia; in pixels where the terminal
   reports them, mode 1016), resize; arrow keys are held
   until released where the terminal reports releases (the kitty keyboard
-  protocol), and pulse as in the aa driver elsewhere. Ctrl+C quits; the
+  protocol), and pulse (a press and release in one) elsewhere. Ctrl+C quits; the
   terminal is restored on any exit, SIGTERM included. Where `$TERM` has
   no terminfo entry it carries on as `xterm-256color`.
 - **Menus, dialogs, a file picker and help of its own**,
@@ -161,24 +158,20 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   (key t, free in XaoS's key list) hides it for the picture on the whole
   terminal; the keys above still bring the menus up, over the picture,
   until they close. The choice holds for the session. Shadows are one
-  cell to the right and one row below. The AAlib driver keeps XaoS's own
-  menus.
+  cell to the right and one row below.
 - **View, Renderer: every way to draw, in one menu.** The choice was
   split over two submenus at the bottom of View, Blitter (Notcurses'
   jargon) and Driver (notcurses or aa). Renderer is now the first item
   in View, with plain names: Best available (which says what it chose,
   "Best available: octants"), Pixels (Kitty or Sixel graphics), Octants,
-  Sextants, Quadrants, Half blocks, Braille dots, ASCII characters, and
-  Text art, black and white (AAlib), which switches to the aa driver.
-  It is in View under AAlib as well (`src/ui/ui.c` owns it, not the
-  driver), so colour is one choice away from text art. A radio mark
+  Sextants, Quadrants, Half blocks, Braille dots and ASCII characters
+  (`src/ui/ui.c` owns the menu, `ui_nc.c` the blitters). A radio mark
   shows the one in use, Next renderer (key n, free: r is Recalculate
   and the capitals choose fractals) steps round them all, and a message says what is drawing
   ("Renderer: half blocks"), or what notcurses used instead where the
   terminal lacks the one asked for ("Pixels not supported here: using
   octants"). Driver and Blitter are hidden from the menu but kept as
-  commands, with `-driver` and `-blitter`; `-blitter` is read once, so a
-  trip to text art and back keeps the renderer chosen since.
+  commands, with `-driver` and `-blitter`.
   `menu_insertfirst` (`src/util/xmenu.c`) puts an item at the top of its
   menu. Help: the Renderer page, in View's help.
 - **The mouse, as in XaoS 4.** The wheel zooms towards the pointer (each
@@ -203,37 +196,12 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   16-bit images, so the filters that render iteration counts into one
   (edge detection and 3D) drew a single flat colour: 3D was blank and
   edge2 all white. The notcurses driver now asks for every format the X11
-  driver does (truecolor, 16 and 24 bit, fixed colour, bitmaps), which
-  gives the AAlib driver the same filters, and takes its pixels in
+  driver does (truecolor, 16 and 24 bit, fixed colour, bitmaps), and
+  takes its pixels in
   XaoS's usual 0xRRGGBB, turned into RGBA for notcurses at each frame.
 - **grlib's text cells can be any size.** Its AAIMAGE path took them as
-  2x2 image pixels; `aa_cellw` and `aa_cellh` (2 and 2 for AAlib) say how
+  2x2 image pixels, as AAlib's were; `aa_cellw` and `aa_cellh` say how
   many, for the notcurses blitters.
-- **AAlib draws the right way round.** Debian's patch for ncurses' opaque
-  `WINDOW` (Debian bug #1057381) calls `getmaxyx(stdscr, *width, *height)`,
-  but `getmaxyx` gives the rows first, so the curses driver swapped width
-  and height: a 100x30 terminal got 30 columns by 100 rows. Fixed in
-  `aalib/src/aacurses.c`. (Debian's own libaa1 has the same bug.)
-- **AAlib starts again after notcurses.** Its curses drivers brought
-  curses up with `initscr`, which makes one screen for the whole run,
-  and took it down with `endwin`. Between two turns of AAlib the
-  notcurses driver sets up and deletes terminals of its own, so the
-  second switch to text art crashed in `keypad` on a freed terminal
-  (colour, text art, colour, text art). `aalib/src/aacurses.c` now makes
-  a screen with `newterm` each time and deletes it with `delscreen` on
-  the way out, for the keyboard driver (`aacurkbd.c`) as well.
-- **The pointer follows the mouse.** ncurses asks xterm-style terminals
-  for presses and releases only, so XaoS saw the pointer only where a
-  button went down: a drag did not steer the zoom, fast Julia mode did not
-  follow the mouse, and moving to the top row did not open the menu bar.
-  AAlib's curses mouse driver also asks for all motion (mode 1003) and
-  turns it off on the way out.
-- **Arrow keys work.** XaoS treats them as held keys (up and down for the
-  zoom speed, left and right for the iterations, or the cycling speed),
-  which the aa driver only reported from keyboards that send key
-  releases; AAlib's curses keyboard sends none, so in a terminal they did
-  nothing. Each press now counts as a press and release, and the
-  terminal's key repeat steps on while the key is held.
 - **q quits again.** 3.7 removed Quit's key when the Qt driver got its own
   shortcut (`a3223b3`), which left the text driver without one. Reverted:
   q gives Exit now / Not yet, as in 3.6.
@@ -346,12 +314,10 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
 system AAlib and wants gettext. Everything is built from source into
 `av-build/` and linked statically: zlib 1.3.2 and libpng 1.6.59 (saving
 images, rendering animations), GSL 2.8 (its complex functions, for user
-formulas), ncurses 6.5 and libunistring 1.3 (for notcurses and AAlib;
+formulas), ncurses 6.5 and libunistring 1.3 (for notcurses;
 GSL, ncurses and libunistring are GNU tarballs checked against their
 sha256, the GNU signatures verified when they were pinned), notcurses-core
-as above, AAlib from `aalib/` with only its curses, stdout and stdin
-drivers (`asciiverse/include/aalib/config.h`), and XaoS with its two
-terminal drivers only, from `asciiverse/include/xaos/aconfig.h` in place
+as above, and XaoS with its notcurses driver only, from `asciiverse/include/xaos/aconfig.h` in place
 of configure's. Linux is static musl (Alpine); macOS links only its
 system libraries.
 
@@ -377,12 +343,10 @@ the window drivers (X11, GTK, Qt, Cocoa, Win32 and the driver template in
 `src/ui/ui-drv/`), the Qt project files (`XaoS.pro`, `*.pri`), upstream's
 autotools build (`configure`, `configure.ac`, `Makefile.in`,
 `aconfig.h.in`, `version.h.in`) and its Windows and indent tools in
-`tools/`. `src/ui/drivers.c` lists only notcurses and AAlib. The help no
+`tools/`. `src/ui/drivers.c` lists only the terminal drivers. The help no
 longer documents the X11, Mac OS X, Win32, DirectX, DOS, GGI, Plan 9,
-SVGAlib, DGA and BeOS drivers; its driver page describes the two terminal
-ones. In `aalib/`, the drivers for X11, S-Lang, GPM, the Linux console,
-DOS and OS/2, AAlib's own autotools build and its demo programs (aafire,
-aainfo, aatest, aasavefont) are removed too. INSTALL.md says how to build
+SVGAlib, DGA and BeOS drivers; its driver page describes the terminal
+one. INSTALL.md says how to build
 with `asciiverse/build.sh`.
 
 ## Windows
@@ -393,12 +357,6 @@ sequences, which Notcurses switches on. The build is
 `asciiverse/build.sh` in an MSYS2 shell, UCRT64 for x86_64 and
 CLANGARM64 for Arm, made and tested only on GitHub's Windows runners.
 
-- **Notcurses alone, no AAlib.** AAlib's drivers here are its curses ones,
-  which have no Windows console to draw in, so the Windows build leaves
-  AAlib out (`AA_DRIVER` is off for `_WIN32` in
-  `asciiverse/include/xaos/aconfig.h`). View, Renderer offers every
-  Notcurses way of drawing, plain ASCII among them, but not AAlib's text
-  art, and `-driver aa` is not there.
 - **Our notcurses, MSYS2's libraries.** notcurses-core is compiled from
   the same pinned release with our patches, as on Linux and macOS. zlib,
   libpng, GSL, ncurses, libunistring and libiconv are MSYS2's own static
@@ -449,15 +407,13 @@ Three fixes found on the way, for every system:
 
 ## Licence
 
-XaoS is GPL-2.0-or-later (COPYING), AAlib LGPL-2.0-or-later
-(`aalib/COPYING`, shipped as COPYING.AAlib), GSL GPL-3.0-or-later,
+XaoS is GPL-2.0-or-later (COPYING), GSL GPL-3.0-or-later,
 Notcurses Apache-2.0 (its COPYRIGHT notice and the licence text, from
 `asciiverse/Apache-2.0.txt`, shipped as COPYING.notcurses) and
 libunistring LGPL-3.0-or-later or GPL-2.0-or-later, so the binary, which
 links them all, is GPL-3.0-or-later. ncurses (shipped as
 COPYING.ncurses), zlib and libpng are under their own permissive
-licences. The Windows build also links libiconv, LGPL-2.1-or-later, and
-has no AAlib.
+licences. The Windows build also links libiconv, LGPL-2.1-or-later.
 
 ## Packaging (new files)
 
@@ -470,10 +426,10 @@ has no AAlib.
   titles there), so saved files outlive an uninstall.
 - `asciiverse/stage.sh`: the archive, with the start script, `lib/xaos`
   and `lib/{help,tutorial,catalogs,examples}` (the examples in one folder,
-  as upstream's `make install` does), COPYING, COPYING.AAlib,
+  as upstream's `make install` does), COPYING,
   COPYING.notcurses, COPYING.ncurses, README.md and this file. On
   Windows: xaos.exe and the four folders at the top, without the start
-  script and COPYING.AAlib.
+  script.
 - `asciiverse/ci/windows-smoke.sh`: the Windows tests above.
 - `asciiverse/nfpm.yaml`: .deb, .rpm and Arch packages, everything in
   `/usr/lib/xaos`, the start script in `/usr/bin`; they conflict with the

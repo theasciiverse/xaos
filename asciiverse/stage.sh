@@ -16,7 +16,6 @@ else
   rm -rf stage && mkdir -p stage/lib
   cp asciiverse/xaos stage/xaos
   cp xaos stage/lib/xaos
-  cp aalib/COPYING stage/COPYING.AAlib
 fi
 mkdir -p "$data/help" "$data/tutorial" "$data/catalogs" "$data/examples"
 cp help/xaos.hlp "$data/help/"

@@ -6,13 +6,12 @@ waiting for each picture to be drawn. This is XaoS 3.7 carried on by
 [Asciiverse](https://github.com/theasciiverse) as a terminal-only XaoS,
 with the new fractals, colouring and fixes of XaoS 4 brought over. It
 draws in full colour through Notcurses, down to the terminal's own pixels
-where it shows Sixel or Kitty graphics, or in ASCII art through AAlib,
-XaoS's original text-mode driver. It runs on Linux, macOS and Windows
-(where it draws through Notcurses alone).
+where it shows Sixel or Kitty graphics, or in coloured blocks, braille
+dots and ASCII characters where it does not. It runs on Linux, macOS
+and Windows.
 
 XaoS is by Jan Hubicka, Thomas Marsh and the XaoS contributors (see
-CREDITS.md), first released in 1996. AAlib is by Jan Hubicka, Kamil Toman
-and others. Notcurses is by Nick Black and its contributors, ncurses by
+CREDITS.md), first released in 1996. Notcurses is by Nick Black and its contributors, ncurses by
 Thomas E. Dickey and the Free Software Foundation. What changed here, and
 why, is in PATCHES.md; upstream's own README is README.upstream.md.
 
@@ -32,21 +31,20 @@ why, is in PATCHES.md; upstream's own README is README.upstream.md.
 - **c** and **f**: outside and inside colouring. **p**: a random palette.
   **y**: colour cycling (left and right set its speed).
 - **e**: filters. **n**: the next renderer, from the
-  terminal's pixels through ever coarser blocks to AAlib's text art and
-  round again. **q**: quit.
+  terminal's pixels through ever coarser blocks down to ASCII and round
+  again. **q**: quit.
 
 ## Drawing
 
 XaoS picks the finest way the terminal can draw: its pixels (Sixel or
 Kitty graphics), else octants, sextants, quadrants or half blocks. Inside
 tmux or GNU screen it keeps to character cells. View, Renderer, the first
-item in View, holds every way it can draw, braille dots, plain ASCII and
-AAlib's black and white text art among them, and n steps through them
+item in View, holds every way it can draw, braille dots and plain ASCII
+among them, and n steps through them
 while you fly. The command line chooses too:
 
 ```sh
 xaos -blitter sextant     # auto, pixel, octant, sextant, quadrant, half, braille, ascii
-xaos -driver aa           # ASCII art, as XaoS always drew in a terminal
 ```
 
 The Help menu has animated tutorials: an introduction to fractals, the
@@ -64,7 +62,7 @@ sh asciiverse/stage.sh                                                     # the
 ## Licence
 
 GPL-3.0-or-later as built (XaoS is GPL-2.0-or-later, see COPYING; it is
-linked with AAlib, LGPL-2.0-or-later, see aalib/COPYING, GSL,
+linked with GSL,
 GPL-3.0-or-later, Notcurses, Apache-2.0, shipped as COPYING.notcurses,
 libunistring, LGPL-3.0-or-later or GPL-2.0-or-later, and ncurses, under
 its own MIT-style licence, shipped as COPYING.ncurses).
