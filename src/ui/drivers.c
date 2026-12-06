@@ -22,41 +22,14 @@
 /*drivers registry */
 #include <config.h>
 #include <ui.h>
-extern const struct ui_driver x11_driver, plan9_driver, cocoa_driver, qt_driver, cocoa_fullscreen_driver, be_driver, be_direct_driver, be_screen_driver, aalib_driver, nc_driver, gtk_driver, win32_driver, dxw_driver, dxf_driver;
+extern const struct ui_driver aalib_driver, nc_driver;
+/* the terminal drivers: notcurses (colour) first, the default; AAlib (text) */
 const struct ui_driver *const drivers[] = {
-#ifdef WIN32_DRIVER
-    &win32_driver,
-#endif
-#ifdef DDRAW_DRIVER
-    &dxw_driver,
-    &dxf_driver,
-#endif
-#ifdef X11_DRIVER
-    &x11_driver,
-#endif
-#ifdef GTK_DRIVER
-    &gtk_driver,
-#endif
-#ifdef PLAN9_DRIVER
-    &plan9_driver,
-#endif
 #ifdef NC_DRIVER
     &nc_driver,
 #endif
 #ifdef AA_DRIVER
     &aalib_driver,
-#endif
-#ifdef COCOA_DRIVER
-    &cocoa_driver,
-    &cocoa_fullscreen_driver,
-#endif
-#ifdef QT_DRIVER
-    &qt_driver,
-#endif
-#ifdef BEOS_DRIVER
-    &be_driver,
-    &be_direct_driver,
-    &be_screen_driver,
 #endif
     NULL
 };
