@@ -1919,7 +1919,7 @@ don't forget to disable it later.
 
 <node initstate, uiview, plane, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%initstate
+%initstate newstart
 <head>Reset to defaults</head>
 <p><emph>Syntax</emph>:(initstate)
 <p>
@@ -1927,6 +1927,13 @@ This function resets most of XaoS's values to their defaults. It is useful when
 you get lost and want to start from the beginning. It should also be used
 as the first command of every animation file, to ensure that the file is always
 played with the same settings in effect.
+<p>
+XaoS itself starts, and File, <emph>New</emph> starts again, with the
+<a namedpalettes>Ember</a> palette and <a outcoloring>smooth</a> outside
+coloring, so the first picture glows; in files that is <tt>(newstart)</tt>. <tt>(initstate)</tt> keeps the classic
+defaults, the default palette and plain iteration bands, so files and
+tutorials look as they were made; the classic look is also
+<a defpalette>Default palette</a> and Outcoloring mode, <emph>iter</emph>.
 <p>
 <emph>Available as</emph>: menu item, command line option, command
 
@@ -2032,11 +2039,19 @@ following integers:
 <dt>10
 <dd>Truecolor. To set exact parameters for truecolor coloring use the
 <a tcolor><tt>tcolor</tt></a> command.
+<dt>11
+<dd><a orbittraps>point trap</a>
+<dt>12
+<dd><a orbittraps>cross trap</a>
+<dt>13
+<dd><a stripeaverage>stripe average</a>
+<dt>14
+<dd><a period>period</a>
 </dl>
 <p>
 <emph>Available as</emph>: command line option, command
 
-<node outcoloring, incoloring, tcolor, fractal>
+<node outcoloring, incoloring, litrelief, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %outcoloring moutcoloring out1 out2 out3 out4 out5 out6 out7 out8 out9 out10 out11 out0
 <head>Outside coloring mode</head>
@@ -2090,11 +2105,105 @@ integers:
 <dd>True-color outcoloring mode. To set exact parameters for truecolor coloring use <a tcolor><tt>outtcoloring</tt></a>.
 <dt>11
 <dd>smooth log
+<dt>12
+<dd><a litrelief>lit relief</a>
+<dt>13
+<dd><a orbittraps>point trap</a>
+<dt>14
+<dd><a orbittraps>cross trap</a>
+<dt>15
+<dd><a stripeaverage>stripe average</a>
 </dl>
 <p>
 <emph>Available as</emph>: command line option, command
 
-<node tcolor, outcoloring, , fractal>
+<node litrelief, outcoloring, orbittraps, fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%litrelief out12
+<head>Lit relief</head>
+<p><emph>Syntax</emph>:(outcoloring 12)
+<p>
+The set rises out of the screen like a coin, with a lamp at its upper left:
+every filament catches the light on one side and throws a shadow on the
+other, and the glow around the set turns into hills and valleys.
+<p>
+Along with each orbit XaoS follows its derivative, which says which way the
+landscape of the escape slopes at that point, and lights that slope; the
+color under the light is the <a outcoloring>smooth</a> coloring's. It is
+drawn for the Mandelbrot set and its Julia sets, the powers 3, 4, 5, 6 and 9
+and the three Barnsley formulas. Other formulas have no derivative to follow,
+and are drawn smooth instead, with a message saying so. On a 256-color
+picture, with the <a palettef>palette emulator</a>, the light picks the
+color from the first stretch of the palette, which in the
+<a namedpalettes>named palettes</a> runs from dark to bright.
+<p>
+<emph>Available as</emph>: menu item (Outcoloring mode, Lit relief), command line option, command
+
+<node orbittraps, litrelief, stripeaverage, fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%orbittraps out13 out14 in11 in12
+<head>Orbit traps</head>
+<p><emph>Syntax</emph>:(outcoloring 13), (outcoloring 14), (incoloring 11), (incoloring 12)
+<p>
+Every orbit wanders before it escapes or settles, and an orbit trap
+remembers how close it came to a snare: with the <emph>point trap</emph> the
+snare is the point 0, with the <emph>cross trap</emph> it is the two axes.
+Points whose orbits brushed past the trap light up, so the point trap scatters
+glowing eyes through the bulbs and along the spirals, and the cross trap
+grows long stalks and feathers out of the set.
+<p>
+The color goes round the palette as the closest distance shrinks tenfold and
+tenfold again, so the bands get finer the nearer an orbit came. The traps work
+for every formula, outside the set (outside coloring 13 and 14) and inside it
+(inside coloring 11 and 12), where the orbits never leave and the bulbs fill
+with rings.
+<p>
+<emph>Available as</emph>: menu item (Outcoloring mode and Incoloring mode,
+Point trap and Cross trap), command line option, command
+
+<node stripeaverage, orbittraps, period, fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%stripeaverage out15 in13
+<head>Stripe average</head>
+<p><emph>Syntax</emph>:(outcoloring 15), (incoloring 13)
+<p>
+Brush strokes. Each point of an orbit adds a stripe that depends on its
+direction from 0, and the color is the average of them all, so the outside of
+the set fills with long flowing hair that combs itself into the spirals, like
+paint dragged across a canvas. Outside the set the last stroke is blended in by
+how far the orbit had gone past the escape radius, so the strokes run smoothly
+without steps. This is Jussi Härkönen's stripe average coloring
+(2007).
+<p>
+It works for every formula, outside the set (outside coloring 15) and inside it
+(inside coloring 13), where the settled orbits paint the bulbs in fans.
+<p>
+<emph>Available as</emph>: menu item (Outcoloring mode and Incoloring mode,
+Stripe average), command line option, command
+
+<node period, stripeaverage, tcolor, fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%period in14
+<head>Inside coloring by period</head>
+<p><emph>Syntax</emph>:(incoloring 14)
+<p>
+The black of the Mandelbrot set is made of bulbs, and every orbit in one bulb
+ends up going round the same number of points for ever: once in the big
+cardioid, twice in the disc to its left, three times in the bulbs above and
+below, and so on into the smallest buds. This mode paints each bulb by that
+number, so the set falls apart into its family of discs, and shades each one
+by how strongly its cycle pulls (brightest at the centre, where an orbit
+settles at once, darkest at the rim), so they look like domes.
+<p>
+XaoS watches each orbit for coming back to an earlier point (Brent's method)
+and then finds the shortest loop. Orbits that have not settled when the
+iterations run out stay black, which outlines every bulb; more
+<a maxiter>iterations</a> fill them in. It works for every formula; in a Julia
+set the whole inside shares one cycle and one color.
+<p>
+<emph>Available as</emph>: menu item (Incoloring mode, Period), command line option, command
+
+<node tcolor, period, , fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %tcolor intcoloring outtcoloring tincoloring toucoloring int0 int1 int2 int3 int4 int5 int6 int7 int8 int9 int10 int11 outt0 outt1 outt2 outt3 outt4 outt5 outt6 outt7 outt8 outt9 outt10 outt11
 <head>Truecolor coloring mode</head>
@@ -2597,16 +2706,28 @@ a real paletted mode).
 
 <node anti, palettef, truecolor, mfilter>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%anti
+%anti smoothedges
 <head>Antialiasing</head>
 <p>
 Antialiasing is a technique to increase image quality by eliminating jagged
-edges. XaoS calculates four values for each pixel (on the subpixel boundaries)
-and uses the average of them for the pixel value.
+edges. XaoS calculates the picture at four times its width and height and
+gives each pixel the average of the sixteen values under it; for pictures
+larger than about 350 by 350 pixels, twice the width and height and four
+values. The single bright pixels that sparkle along the edge of the set melt
+into its glow, and the steps between color bands soften.
 <p>
-This filter slows XaoS down a <emph>lot</emph> and greatly increases memory
-requirements. It is useful mainly when you want to save images and want to make
-them look as nice as possible. Antialiasing also helps a lot when you want to
+It is in View as <emph>Smooth edges</emph>, beside the
+<a renderer>renderer</a>, and in Filters as Antialiasing; both switch the
+same filter. It works with every renderer and is worth most with Pixels,
+where every pixel shows.
+<p>
+This filter slows XaoS down a <emph>lot</emph> (it calculates four or sixteen
+times as many points) and needs more memory. It is useful mainly when you
+want a still picture to look as nice as possible: <emph>Save image</emph>
+saves the picture as it is on the screen, smoothed when this is on, and
+<emph>Render animation</emph> (or <tt>xaos -render file.xpf -antialiasing</tt>)
+draws a position or an animation into PNG files at any size, smoothed the same
+way. Antialiasing also helps a lot when you want to
 encode JPEG or MPEG files; they are much shorter if antialiased (MPEG and JPEG
 hate jagged edges).
 <notex>
@@ -3156,6 +3277,7 @@ This menu contains functions to change the palette the fractal is displayed with
 <menuitems><center>
 <p><a defpalette>Default palette</a>
 <p><a randompalette>Random palette</a>
+<p><a namedpalettes>Named palettes</a>
 <p><a palette>Custom palette</a>
 <p><a cycling>Color cycling</a>
 <p><a shiftpalette>Shift palette</a>
@@ -3175,7 +3297,7 @@ the whole screen. To avoid this, you can enable the
 <p>
 <emph>Available as</emph>: menu item, command line option, command
 
-<node randompalette, defpalette, palette, palettemenu>
+<node randompalette, defpalette, namedpalettes, palettemenu>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %randompalette
 <head>Random palette</head>
@@ -3190,7 +3312,39 @@ the whole screen. To avoid this, you can enable the
 <p>
 <emph>Available as</emph>: menu item, command line option, command
 
-<node palette, randompalette, cycling, palettemenu>
+<node namedpalettes, randompalette, palette, palettemenu>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%namedpalettes namedpalette nextpalette npalette0 npalette1 npalette2 npalette3 npalette4 npalette5 npalette6 npalette7 npalette8
+<head>Named palettes</head>
+<p><emph>Syntax</emph>:(namedpalette keyword integer)
+<p>
+Nine gradients picked by hand, for when the dice of the random palette
+will not roll your way: <emph>Ember</emph> glows from coals to white heat,
+<emph>Ice</emph> runs from polar night to frost, <emph>Nebula</emph> drifts
+through violet dust and rose gas, <emph>Ocean</emph> goes from the deep to
+the foam, <emph>Gold</emph> polishes old bronze, <emph>Forest</emph> grows
+from moss to sunlit grass, <emph>Sunset</emph> burns down from rose to a
+last gold, and <emph>Magma</emph> and <emph>Viridis</emph> are the
+perceptual ramps scientists use, where every step looks as big as the next.
+<p>
+Each one is a closed loop that comes round about every 32 colors, so it
+shows its whole range whether the picture uses thirty iterations or three
+thousand, and <a cycling>color cycling</a> flows through it without a seam.
+With the <a outcoloring>smooth</a> outside coloring they turn into soft
+glowing light. The menu shows each gradient beside its name.
+<p>
+<emph>Next named palette</emph> (key <tt>g</tt>) steps through them in turn.
+<p>
+In the scripting language the keyword is the palette's name in lower case
+(<tt>'ember</tt>, <tt>'ice</tt>, <tt>'nebula</tt>, <tt>'ocean</tt>,
+<tt>'gold</tt>, <tt>'forest</tt>, <tt>'sunset</tt>, <tt>'magma</tt> or
+<tt>'viridis</tt>), and the number shifts the palette, as for the
+<a defpalette>default palette</a>. Saved positions and animations use this
+command for a named palette.
+<p>
+<emph>Available as</emph>: menu item, command
+
+<node palette, namedpalettes, cycling, palettemenu>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %palette
 <head>Custom palette</head>
@@ -3224,9 +3378,9 @@ the whole screen. To avoid this, you can enable the
 <p><emph>Syntax</emph>:(cycling bool)
 <p>
 Color cycling is an old and simple effect to animate fractals. The Mandelbrot
-set looks particularly nice when color-cycled. On truecolor displays, color
-cycling fails to initialize (since those displays don't have a palette).
-You can enable <a palettef>palette emulation filter</a> to make it possible.
+set looks particularly nice when color-cycled. A truecolor
+display has no palette to turn round, so XaoS switches the
+<a palettef>palette emulation filter</a> on first, and the colors start to flow.
 <p>
 <emph>Available as</emph>: menu item, command line option, command
 <p>

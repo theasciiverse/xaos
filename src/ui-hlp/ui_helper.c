@@ -1682,6 +1682,34 @@ uih_mkpalette (uih_context * c)
     uih_cycling_continue (c);
 }
 
+/* Named palette n (namedpalettenames in filter/palette.c), shifted by
+ * shift entries, as the namedpalette command in position files says. */
+void
+uih_namedpalette (uih_context * c, int n, int shift)
+{
+    char str[40];
+    if (c->zengine->fractalc->palette == NULL)
+        return;
+    if (n < 0 || n >= nnamedpalettes)
+        n = 0;
+    uih_cycling_stop (c);
+    if (mknamedpalette (c->zengine->fractalc->palette, n) != 0) {
+        uih_newimage (c);
+    }
+    if (shiftpalette (c->zengine->fractalc->palette, shift)) {
+        uih_newimage (c);
+    }
+    uih_palettechg (c);
+    c->paletteshift = shift;
+    c->manualpaletteshift = 0;
+    c->palettechanged = 1;
+    c->palettetype = UIH_NAMEDPALETTE + n;
+    uih_finishpalette (c);
+    uih_cycling_continue (c);
+    sprintf (str, "npalette%i", n);
+    uih_updatemenus (c, str);
+}
+
 /*Basic inicialization routines */
 
 static void
@@ -1746,8 +1774,8 @@ uih_setincoloringmode (uih_context * c, int mode)
 {
     if (mode < 0)
         mode = rand () % INCOLORING;
-    if (mode > INCOLORING)
-        mode = INCOLORING;
+    if (mode >= INCOLORING)
+        mode = INCOLORING - 1;
     if (c->fcontext->incoloringmode != mode) {
         char str[10];
         c->fcontext->incoloringmode = mode;
@@ -1854,12 +1882,21 @@ uih_setfastmode (uih_context * c, int mode)
     uih_updatemenus (c, names[mode]);
 }
 
+/* Lit relief needs the formula's derivative (engine/looks.c); where there
+ * is none the picture is drawn smooth, and this says so. */
+static void
+uih_reliefcheck (uih_context * c)
+{
+    if (c->fcontext->coloringmode == 12 && !looks_relief_available (c->fcontext->currentformula))
+        uih_message (c, gettext ("Lit relief is not available for this formula: drawn smooth"));
+}
+
 void
 uih_setoutcoloringmode (uih_context * c, int mode)
 {
     if (mode < 0)
         mode = rand () % OUTCOLORING;
-    if (mode > OUTCOLORING)
+    if (mode >= OUTCOLORING)
         mode = OUTCOLORING - 1;
     if (c->fcontext->coloringmode != mode) {
         char str[10];
@@ -1868,6 +1905,7 @@ uih_setoutcoloringmode (uih_context * c, int mode)
         uih_newimage (c);
         sprintf (str, "out%i", mode);
         uih_updatemenus (c, str);
+        uih_reliefcheck (c);
     }
 }
 
@@ -2131,14 +2169,36 @@ uih_clonepalette (uih_context * c)
     return NULL;
 }
 
+static void uih_reliefcheck (uih_context * c);
+
 void
 uih_setformula (uih_context * c, int num)
 {
     set_formula (c->fcontext, num);
     uih_newimage (c);
+    uih_reliefcheck (c);
     uih_updatemenus (c, "uimandelbrot");
     uih_updatemenus (c, "uiperturbation");
     uih_updatemenus (c, c->fcontext->currentformula->shortname);
+}
+
+/* The look XaoS starts with, and File, New: the Ember palette and smooth
+ * outside coloring, so the first picture glows instead of standing in
+ * steps.  (initstate), which files begin with, keeps XaoS's own defaults
+ * (default palette, iteration bands), so tutorials and examples look as
+ * they always did. */
+void
+uih_startlook (struct uih_context *uih)
+{
+    uih_namedpalette (uih, 0, 0);
+    uih_setoutcoloringmode (uih, 9);
+}
+
+void
+uih_newstate (struct uih_context *uih)
+{
+    uih_initstate (uih);
+    uih_startlook (uih);
 }
 
 void
@@ -2184,6 +2244,10 @@ uih_initstate (struct uih_context *uih)
         uih->playc->morphlinetimes[0] = 0;
         uih->playc->morphlinetimes[1] = 0;
     }
+    uih->palettetype = 0;
+    uih->paletteshift = 0;
+    uih->manualpaletteshift = 0;
+    uih->palettechanged = 1;
     if (mkdefaultpalette (uih->zengine->fractalc->palette) != 0 || uih->recalculatemode || uih->fcontext->version != ver) {
         uih_newimage (uih);
     }

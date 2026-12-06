@@ -355,8 +355,18 @@ struct level
     /* layout, worked out by layout_menus */
     int x, y, w, h, vis, n;
     int namew, keyw, hassub;
+    int strip;                  /* columns for palette previews */
 };
 static struct level lv[MAXLEVELS];
+
+/* Named palettes (Palette, Named palettes) show their gradient beside the
+   name, one trip round its loop in STRIPW cells. */
+#define STRIPW 16
+static int
+palette_item (const menuitem * it)
+{
+    return it->shortname && !strncmp (it->shortname, "npalette", 8) && it->shortname[8] >= '0' && it->shortname[8] <= '9' ? atoi (it->shortname + 8) : -1;
+}
 static int nlv;
 static const char *rootname = "root";
 #define BAR_HIDDEN 0            /* no menu open */
@@ -467,11 +477,13 @@ layout_level (int L)
     int i, w, h, x, y, maxh;
     const char *title = m->popup ? menu_fullname (m->name) : NULL;
     m->n = getitems (m->name, items);
-    m->namew = m->keyw = m->hassub = 0;
+    m->namew = m->keyw = m->hassub = m->strip = 0;
     for (i = 0; i < m->n; i++) {
         int nw;
         if (!selectable (items[i]))
             continue;
+        if (palette_item (items[i]) >= 0)
+            m->strip = STRIPW + 2;
         nw = ulen (items[i]->name) + (hasdialog (items[i]) ? ulen (G->ell) : 0);
         if (nw > m->namew)
             m->namew = nw;
@@ -481,7 +493,7 @@ layout_level (int L)
             m->hassub = 1;
     }
     /* border, space, mark and space, name, keys, arrow, space, border */
-    w = 1 + 1 + 2 + m->namew + (m->keyw ? 3 + m->keyw : 0) + (m->hassub ? 2 : 0) + 2 + 1;
+    w = 1 + 1 + 2 + m->namew + m->strip + (m->keyw ? 3 + m->keyw : 0) + (m->hassub ? 2 : 0) + 2 + 1;
     if (title && ulen (title) + 6 > w)
         w = ulen (title) + 6;
     if (w > pcols)
@@ -606,6 +618,15 @@ draw_level (int L)
         if (hasdialog (it)) {
             setc (sel ? C_SELFG : C_DIM, bg, NCSTYLE_NONE);
             put (y, col, G->ell, m->x + m->w - 2 - col);
+        }
+        if (m->strip && palette_item (it) >= 0) {
+            int sx = m->x + 4 + m->namew + 2, k;
+            for (k = 0; k < STRIPW && sx + k < m->x + m->w - 2; k++) {
+                int r, g, b;
+                namedpalettecolor (palette_item (it), (k + 0.5) / STRIPW, &r, &g, &b);
+                setc (C_TEXT, ((uint32_t) r << 16) | ((uint32_t) g << 8) | (uint32_t) b, NCSTYLE_NONE);
+                put (y, sx + k, " ", 1);
+            }
         }
         if (it->key) {
             setc (sel ? C_SELFG : C_DIM, bg, NCSTYLE_NONE);

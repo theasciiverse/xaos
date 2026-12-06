@@ -354,6 +354,13 @@ uih_saveframe (struct uih_context *uih)
                     save_intc (uih, "defaultpalette", uih->paletteshift);
                     break;
                 default:
+                    if (uih->palettetype >= UIH_NAMEDPALETTE) {
+                        start_save (uih, "namedpalette");
+                        save_keystring (uih, namedpalettekeys[uih->palettetype - UIH_NAMEDPALETTE]);
+                        save_int (uih, uih->paletteshift);
+                        stop_save (uih);
+                        break;
+                    }
                     start_save (uih, "palette");
                     save_int (uih, uih->palettetype);
                     save_int (uih, uih->paletteseed);

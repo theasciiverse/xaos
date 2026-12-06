@@ -842,10 +842,45 @@ ui_renderermessage (void)
     uih_message (uih, s);
 }
 
+/* View, Smooth edges: the Antialiasing filter (engine/anti.c), which
+   computes every pixel from 4x4 (2x2 for large pictures) and averages
+   them; the same as Filters, Antialiasing, put beside the renderer */
+static int
+ui_antifilter (void)
+{
+    int i;
+    for (i = 0; i < uih_nfilters; i++)
+        if (!strcmp (uih_filters[i]->shortname, "anti"))
+            return i;
+    return -1;
+}
+
+static int
+ui_smoothedgeson (struct uih_context *c)
+{
+    int i = ui_antifilter ();
+    return c != NULL && i >= 0 && c->filter[i] != NULL;
+}
+
+static void
+ui_smoothedgessw (struct uih_context *c)
+{
+    int i = ui_antifilter ();
+    if (i < 0)
+        return;
+    if (c->filter[i] != NULL)
+        uih_disablefilter (c, i);
+    else
+        uih_enablefilter (c, i);
+    uih_clearmessages (c);
+    uih_message (c, c->filter[i] != NULL ? gettext ("Smooth edges: on (antialiasing, slower)") : gettext ("Smooth edges: off"));
+}
+
 #define RENDERERFLAGS (MENUFLAG_NOPLAY | MENUFLAG_NOOPTION | MENUFLAG_INTERRUPT)
 /* first in View, and in View while a recording plays */
 static const menuitem rendererheads[] = {
     SUBMENU ("ui", NULL, "Renderer", "renderer"),
+    MENUNOPCB ("ui", NULL, "Smooth edges", "smoothedges", RENDERERFLAGS, ui_smoothedgessw, ui_smoothedgeson),
     MENUSEPARATOR ("ui"),
     SUBMENU ("uia", NULL, "Renderer", "renderer"),
     MENUSEPARATOR ("uia"),
@@ -891,8 +926,8 @@ ui_registerrenderers (void)
     item[i].name = "Next renderer";
     item[i].function = (void (*)(void)) ui_nextrenderer;
     menu_add (item, nrendereritems);
-    menu_insertfirst (rendererheads, 2);
-    menu_insertfirst (rendererheads + 2, 2);
+    menu_insertfirst (rendererheads, 3);
+    menu_insertfirst (rendererheads + 3, 2);
 }
 
 static void
@@ -1458,6 +1493,7 @@ ui_init (int argc, char **argv)
     }
 #endif
     /*uih_constantframetime(uih,1000000/20); */
+    uih_startlook (uih);         /* before the configuration and the command line, which may change it */
     driver->print (0, textheight1 * 6, "Reading configuration file");
     {
         xio_file f = xio_ropen (configfile);    /*load the configuration file */

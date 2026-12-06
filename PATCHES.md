@@ -247,6 +247,98 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   `payload` argument, but the GSL versions kept one argument; calling them
   through the two-argument pointer is undefined behaviour, and GCC 14
   refuses it. They take (and ignore) the payload now.
+- **Named palettes.** Fractal, Palette, Named palettes: Ember, Ice,
+  Nebula, Ocean, Gold, Forest, Sunset, Magma and Viridis, nine gradients
+  picked by hand beside the random ones, each drawn beside its name in the
+  menu. Each is a closed loop of colour stops through a Catmull-Rom
+  spline, repeated about every 32 palette entries, so plain iteration
+  colouring shows the whole gradient at any iteration count, and colour
+  cycling has no seam (Magma and Viridis, matplotlib's perceptual maps, go
+  up and back down). Next named palette is key g (free: the capitals are
+  formula keys). Position files and animations save them as
+  `(namedpalette 'ember 0)`, a new command, so `(palette ...)` keeps its
+  meaning and old files load as before. `src/filter/palette.c`
+  (`mknamedpalette`), `uih_namedpalette`; New (`initstate`) now forgets a
+  random or named palette when it saves, where it used to write the old
+  one again. Help: Named palettes, in Palette's help.
+- **Colour cycling works on a true-colour picture.** y and Y gave
+  "Initialization of color cycling failed. Try to enable palette emulation
+  filter", which is every picture here (notcurses draws in true colour);
+  they now switch the palette emulator on and start cycling.
+- **Lit relief, a new outside colouring mode** (Fractal, Outcoloring
+  mode, Lit relief; `(outcoloring 12)`). The set looks embossed, lit from
+  the upper left of the screen (turned with the picture): the loop
+  follows the derivative dz along with z, and z/dz, the direction the
+  potential slopes in, is lit by a light above the plane (normal-map
+  shading); the colour under the light is the smooth colouring's. For
+  the Mandelbrot set and its Julia sets, the powers 3, 4, 5, 6 and 9, and
+  the three Barnsleys; other formulas are drawn smooth, with a message
+  ("Lit relief is not available for this formula: drawn smooth"), and
+  the file keeps mode 12. With 256 colours (the palette emulator) the
+  light picks from the start of the palette. Mode 12, after smooth log,
+  so every older number keeps its meaning; no symmetry and no boundary
+  tracing for it. `src/engine/looks.c` and `lookshlp.c`, included from
+  `formulas.c`; `looks_calculate` gives `set_fractalc` the loop. Mode
+  numbers past the end are clamped to the last one (they went one over).
+  Help: Lit relief, after Outside coloring mode.
+- **Orbit traps and stripe average, new outside and inside colouring
+  modes** (Outcoloring mode and Incoloring mode, after a line: Point trap,
+  Cross trap, Stripe average). The point trap colours by how close the
+  orbit came to 0, the cross trap by how close it came to the axes (both
+  on a log scale, so the bands get finer towards the trap); the stripe
+  average is Jussi Härkönen's (2007): the mean of 0.5 + 0.5 sin(5 arg z)
+  over the orbit, blended between the means with and without the last
+  point by how far it went past the escape radius, the orbit followed on
+  to |z|^2 = 1e10 for that. Outside modes 13, 14 and 15, inside 11, 12
+  and 13, all after the existing numbers, so saved files keep their
+  meaning. They work for every formula: `docalc.c` makes one more loop
+  per formula (`ORBIT`, e.g. `mand_orbit`) from the formula's own
+  iteration, handing each point to `orbit_step`, and colours the modes
+  XaoS had exactly as before when only one side uses ours. Inside, with
+  the old modes, an orbit found periodic stops early, as the periodicity
+  check would. No symmetry for the new modes. Help: Orbit traps and
+  Stripe average, after Lit relief.
+- **Inside colouring by period, a new inside mode** (Incoloring mode,
+  Period; `(incoloring 14)`). Each bulb is coloured by the period of its
+  attracting cycle, stepping through the palette by the golden ratio of a
+  named palette's loop (the main cardioid half way round, where they are
+  brightest), and in true colour shaded by the cycle's multiplier, so the
+  bulbs look domed. XaoS's own periodicity check (`PERI` in `docalc.c`)
+  only says "periodic" and is off whenever an inside mode is chosen, so
+  the orbit loop of the traps does it: Brent's method (the orbit saved at
+  iterations 1, 2, 4, 8, ...), then the shortest return among the last 64
+  points, since a match can come at a multiple of the period while the
+  orbit is still circling in; the ratio of the last two returns is the
+  multiplier. Orbits not settled by the last iteration stay black. Every
+  formula; the plain inside's symmetry. Help: Inside coloring by period.
+- **View, Smooth edges.** XaoS's Antialiasing filter (`src/engine/anti.c`)
+  already does what anti-aliasing for still frames should: it computes
+  the picture at 4x4 its size and averages each pixel's 16 values (2x2
+  and 4 values once the picture passes about 350x350 pixels, a 1997
+  memory limit), for every renderer, Pixels included, and for Save image,
+  which saves the screen's picture; `-render ... -antialiasing` and
+  Render animation use the same filter at any size. It cures the single
+  bright pixels along the set's edge. It was only in Filters, as
+  Antialiasing; View now has Smooth edges beside Renderer, a checkbox for
+  the same filter, with a message when switched. The help said four
+  values for every picture; it now says what the filter does, and where.
+- **XaoS starts glowing.** The first picture used the default palette
+  and plain iteration colouring, flat steps of purple. XaoS now starts,
+  and File, New starts again, with the Ember palette and smooth outside
+  colouring (`uih_startlook`, before the configuration file and the
+  command line, so both can change it). `(initstate)`, which every
+  example and tutorial begins with (the tutorials through `head.xhf`),
+  keeps the classic defaults, so they look as they were made: all 36
+  tutorials render frame for frame as in v3.7-av.6 (sampled at 2 frames
+  a second), and 172 of the 173 example positions to the pixel. The
+  173rd, Hubicka's `spiral.xpf`, says `(cycling #t)`, which used to fail
+  on true colour and stop the render; it now cycles, as written. New is
+  a menu item of its own, `(newstart)` (not `new`, the name of the
+  "What's new?" tutorials); Reset to defaults (`initstate`) stays a
+  command. Help: in Reset to defaults.
+- **`-renderimage truecolor` works.** It stopped with "Unknown image
+  type:truecolor", the error meant for anything else; true colour was the
+  default anyway.
 
 ## Build
 
@@ -339,7 +431,7 @@ CLANGARM64 for Arm, made and tested only on GitHub's Windows runners.
   one, none crashing), and started in its own folder it saves in
   `%USERPROFILE%`.
 
-Three fixes found on the way, for every system:
+Two fixes found on the way, for every system:
 
 - **Load random example during an animation no longer crashes.** Loading
   a position file while an animation plays is refused ("Replay is already
@@ -350,9 +442,6 @@ Three fixes found on the way, for every system:
   now only closes its file (`src/ui-hlp/play.c`).
 - **`-help` exits 0.** It printed the help and then exited with 255, as
   for a mistyped option.
-- **`-renderimage truecolor` renders.** It stopped with "Unknown image
-  type", as the test that should have caught other names caught this one
-  (`src/ui/fparams.c`); truecolor was the default all along.
 
 ## Licence
 
