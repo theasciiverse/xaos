@@ -335,6 +335,9 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   on true colour and stop the render; it now cycles, as written. New is
   a menu item of its own (`new`); Reset to defaults (`initstate`) stays a
   command. Help: in Reset to defaults.
+- **`-renderimage truecolor` works.** It stopped with "Unknown image
+  type:truecolor", the error meant for anything else; true colour was the
+  default anyway.
 
 ## Build
 
