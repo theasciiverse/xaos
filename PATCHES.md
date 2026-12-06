@@ -324,6 +324,30 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   and lower-case keys past Z: Burning Ship is W, Celtic X, the rest have
   no key. Octo left `CUSTOMSAVEZMAG` defined for every later formula; the
   new ones undefine it. Help: Burning Ship, after Magnet.
+- **Lyapunov, a new fractal** (Fractal, More formulae, Lyapunov; `(formula
+  'lyapunov)`): Mario Markus's fractals of the late 1980s. The pixel (a, b)
+  drives the logistic map x = r x (1 - x) from x = 0.5, r taking a or b by
+  the letters of a sequence, and the picture is the map's Lyapunov
+  exponent over as many steps as the iteration count, after a quarter as
+  many to settle. It is not an escape-time fractal, so it has a
+  calculation function of its own in `formulas.c` (`lyapunov_calc`) in
+  place of the `docalc.c` loops; the engine only asks a formula's
+  function for a pixel, so zooming, solid guessing and the filters work as
+  for any formula. Negative exponents (stable) take the palette, dark at
+  the edge of chaos and brighter the more stable (with Gold, the classic
+  look); positive ones (chaos) are dark blue fading to black, or the
+  inside colour on a 256-colour palette. A log is taken every 16 steps,
+  not every step: at 170 iterations a pixel takes about 0.6 µs here, ten
+  times the Mandelbrot set's whole view (which has its inside guessed),
+  under 10 ms for a full screen of half blocks, and zooming computes only
+  the new pixels, so it flies like any other formula. Fractal,
+  Lyapunov sequence picks AB, AABAB, BBBBBBAAAAAA (Zircon Zity), AABB or
+  ABBBB, or takes your own of up to 32 letters, and switches to the
+  fractal; `(lyapseq "AABAB")` in files, which save it, and Reset to
+  defaults sets AB. The sequence lives in the fractal context, so undo
+  and recorded animations keep it. Both registration tables in
+  `src/ui-hlp/menu.c` (menu items, 250, and dialog lines, 150) now stop
+  XaoS with a message if they are ever overfilled. Help: Lyapunov.
 
 ## Build
 

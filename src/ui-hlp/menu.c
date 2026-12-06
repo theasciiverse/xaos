@@ -2,6 +2,7 @@
 #include <errno.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 #else
 #include <u.h>
 #include <libc.h>
@@ -86,7 +87,7 @@ const char *const uih_colornames[] = {
 static menudialog menudialogs_i18n[MAX_MENUDIALOGS_I18N];
 //static int no_menudialogs_i18n;
 
-static menudialog *uih_perturbationdialog, *uih_juliadialog, *uih_smoothmorphdialog, *uih_renderdialog, *uih_viewdialog, *uih_linedialog, *uih_colordialog, *uih_rotationdialog, *uih_lettersdialog, *uih_iterdialog, *dtextparam, *dcommand, *loaddialog, *playdialog, *saveimgdialog, *saveposdialog, *uih_formuladialog, *uih_plviewdialog, *uih_coorddialog, *uih_angledialog, *uih_autorotatedialog, *uih_fastrotatedialog, *uih_filterdialog, *uih_shiftdialog, *uih_speeddialog, *printdialog, *uih_bailoutdialog, *saveanimdialog, *uih_juliamodedialog, *uih_textposdialog, *uih_fastmodedialog, *uih_timedialog, *uih_numdialog, *uih_fpdialog, *palettedialog, *uih_cyclingdialog, *uih_namedpalettedialog
+static menudialog *uih_perturbationdialog, *uih_juliadialog, *uih_smoothmorphdialog, *uih_renderdialog, *uih_viewdialog, *uih_linedialog, *uih_colordialog, *uih_rotationdialog, *uih_lettersdialog, *uih_iterdialog, *dtextparam, *dcommand, *loaddialog, *playdialog, *saveimgdialog, *saveposdialog, *uih_formuladialog, *uih_plviewdialog, *uih_coorddialog, *uih_angledialog, *uih_autorotatedialog, *uih_fastrotatedialog, *uih_filterdialog, *uih_shiftdialog, *uih_speeddialog, *printdialog, *uih_bailoutdialog, *saveanimdialog, *uih_juliamodedialog, *uih_textposdialog, *uih_fastmodedialog, *uih_timedialog, *uih_numdialog, *uih_fpdialog, *palettedialog, *uih_cyclingdialog, *uih_namedpalettedialog, *uih_lyapuidialog, *uih_lyapdialog
 #ifdef SFFE_USING
  , *uih_sffedialog, *uih_sffeinitdialog
 #endif
@@ -95,6 +96,12 @@ static menudialog *uih_perturbationdialog, *uih_juliadialog, *uih_smoothmorphdia
 extern char *xtextposnames[];
 extern char *ytextposnames[];
 
+
+/* well-known Lyapunov sequences, then the user's own */
+static const char *const lyappresets[] = {
+    "AB", "AABAB", "BBBBBBAAAAAA", "AABB", "ABBBB", "Your own (below)", NULL
+};
+#define NLYAPPRESETS 5
 
 void
 uih_registermenudialogs_i18n (void)
@@ -286,6 +293,15 @@ static menudialog uih_perturbationdialog[] = {
     DIALOGINT_I (gettext ("Frames per second:"), 0);
     NULL_I ();
 
+    Register (uih_lyapuidialog);
+    DIALOGCHOICE_I (gettext ("Sequence:"), lyappresets, 0);
+    DIALOGSTR_I (gettext ("Your own (A and B):"), LYAPDEFAULT);
+    NULL_I ();
+
+    Register (uih_lyapdialog);
+    DIALOGSTR_I (gettext ("Sequence:"), LYAPDEFAULT);
+    NULL_I ();
+
 #ifdef SFFE_USING
     Register (uih_sffedialog);
     DIALOGSTR_I (gettext ("Formula:"), USER_FORMULA);
@@ -299,6 +315,10 @@ static menudialog uih_perturbationdialog[] = {
 #ifdef DEBUG
     printf ("Filled %d widgets out of %d.\n", no_menudialogs_i18n, MAX_MENUDIALOGS_I18N);
 #endif
+    if (no_menudialogs_i18n > MAX_MENUDIALOGS_I18N) {
+        fprintf (stderr, "XaoS: %d dialog lines, room for %d: raise MAX_MENUDIALOGS_I18N\n", no_menudialogs_i18n, MAX_MENUDIALOGS_I18N);
+        exit (1);
+    }
 }
 
 #undef Register
@@ -616,6 +636,40 @@ uih_getbailoutdialog (struct uih_context *c)
     if (c != NULL)
         uih_bailoutdialog[0].deffloat = c->fcontext->bailout;
     return (uih_bailoutdialog);
+}
+
+static menudialog *
+uih_getlyapuidialog (struct uih_context *c)
+{
+    if (c != NULL) {
+        int i;
+        for (i = 0; i < NLYAPPRESETS && strcmp (lyappresets[i], c->fcontext->lyapseq); i++);
+        uih_lyapuidialog[0].defint = i;
+        uih_lyapuidialog[1].defstr = c->fcontext->lyapseq;
+    }
+    return (uih_lyapuidialog);
+}
+
+static menudialog *
+uih_getlyapdialog (struct uih_context *c)
+{
+    if (c != NULL)
+        uih_lyapdialog[0].defstr = c->fcontext->lyapseq;
+    return (uih_lyapdialog);
+}
+
+/* Fractal, Lyapunov sequence: a preset or the user's own, and on to the
+ * Lyapunov fractal if another one is showing */
+static void
+uih_lyapui (struct uih_context *c, dialogparam * p)
+{
+    char str[LYAPMAX + 40];
+    const char *seq = p[0].dint >= 0 && p[0].dint < NLYAPPRESETS ? lyappresets[p[0].dint] : p[1].dstring;
+    if (strcmp (c->fcontext->currentformula->shortname, "lyapunov"))
+        uih_play_formula (c, "lyapunov");
+    uih_setlyapseq (c, seq);
+    sprintf (str, gettext ("Lyapunov sequence: %s"), c->fcontext->lyapseq);
+    uih_message (c, str);
 }
 
 static int
@@ -1138,6 +1192,8 @@ uih_registermenus_i18n (void)
     MENUDIALOG_I ("fractal", NULL, gettext ("User initialization"), "usrformInit", 0, uih_sffeinitin, uih_sffeinitdialog);
 #endif
 
+    MENUCDIALOG_I ("fractal", NULL, gettext ("Lyapunov sequence"), "uilyapseq", MENUFLAG_INTERRUPT | UI, uih_lyapui, uih_getlyapuidialog);
+    MENUCDIALOG_I ("fractal", NULL, gettext ("Lyapunov sequence"), "lyapseq", MENUFLAG_NOMENU | MENUFLAG_INTERRUPT, uih_setlyapseq, uih_getlyapdialog);
     MENUSEPARATOR_I ("fractal");
     SUBMENU_I ("fractal", "f", gettext ("Incoloring mode"), "mincoloring");
     SUBMENU_I ("fractal", "c", gettext ("Outcoloring mode"), "moutcoloring");
@@ -1269,6 +1325,10 @@ uih_registermenus_i18n (void)
 #ifdef DEBUG
     printf ("Filled %d menu items out of %d.\n", no_menuitems_i18n, MAX_MENUITEMS_I18N);
 #endif
+    if (no_menuitems_i18n > MAX_MENUITEMS_I18N) {
+        fprintf (stderr, "XaoS: %d menu items, room for %d: raise MAX_MENUITEMS_I18N\n", no_menuitems_i18n, MAX_MENUITEMS_I18N);
+        exit (1);
+    }
     menu_add (menuitems_i18n, no_menuitems_i18n);
     uih_no_menuitems_i18n = no_menuitems_i18n;
 }

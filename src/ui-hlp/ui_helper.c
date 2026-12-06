@@ -1757,6 +1757,40 @@ uih_setmaxiter (uih_context * c, int maxiter)
     }
 }
 
+/* The Lyapunov fractal's sequence: A and B (either case), at most LYAPMAX */
+void
+uih_setlyapseq (uih_context * c, const char *seq)
+{
+    char str[LYAPMAX + 1];
+    int n = 0;
+    for (; *seq; seq++) {
+        char ch = *seq;
+        if (ch == ' ')
+            continue;
+        if (ch == 'a' || ch == 'b')
+            ch += 'A' - 'a';
+        if (ch != 'A' && ch != 'B') {
+            uih_error (c, gettext ("A Lyapunov sequence is made of the letters A and B"));
+            return;
+        }
+        if (n == LYAPMAX) {
+            uih_error (c, gettext ("A Lyapunov sequence has at most 32 letters"));
+            return;
+        }
+        str[n++] = ch;
+    }
+    if (!n) {
+        uih_error (c, gettext ("A Lyapunov sequence needs at least one letter"));
+        return;
+    }
+    str[n] = 0;
+    if (strcmp (c->fcontext->lyapseq, str)) {
+        strcpy (c->fcontext->lyapseq, str);
+        c->fcontext->version++;
+        uih_newimage (c);
+    }
+}
+
 void
 uih_setbailout (uih_context * c, number_t bailout)
 {
@@ -2220,6 +2254,7 @@ uih_initstate (struct uih_context *uih)
     uih_setperiodicity (uih, 1);
     uih_setmaxiter (uih, 170);
     uih_setbailout (uih, 4);
+    uih_setlyapseq (uih, LYAPDEFAULT);
     uih_setincoloringmode (uih, 0);
     uih_setoutcoloringmode (uih, 0);
     uih_setcycling (uih, 30);

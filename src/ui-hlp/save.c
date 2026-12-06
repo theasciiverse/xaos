@@ -389,6 +389,9 @@ uih_saveframe (struct uih_context *uih)
 #endif
             set_formula (s->fcontext, (int) (uih->fcontext->currentformula - formulas));
         }
+        /* the parameters of Asciiverse's formulas, when one of them is shown */
+        if (!strcmp (uih->fcontext->currentformula->shortname, "lyapunov") && strcmp (s->fcontext->lyapseq, uih->fcontext->lyapseq))
+            save_stringc (uih, "lyapseq", uih->fcontext->lyapseq), strcpy (s->fcontext->lyapseq, uih->fcontext->lyapseq);
         if (s->mode >= UIH_SAVEALL)
             save_intc (uih, "letterspersec", uih->letterspersec);
         if (s->mode > UIH_SAVEPOS) {

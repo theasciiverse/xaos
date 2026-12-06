@@ -1704,6 +1704,8 @@ following:
 <dd><a magnet>Magnet</a>.
 <dt>'burningship, 'celtic, 'buffalo, 'perpship
 <dd>The <a burningship>Burning Ship family</a>.
+<dt>'lyapunov
+<dd><a lyapunov>Lyapunov</a>.
 </dl>
 <p>
 <emph>Available as</emph>: command
@@ -3198,7 +3200,7 @@ See the <tutor phoenix.xaf>tutorial chapter</tutor>.
 <p>
 <emph>Available as</emph>: menu item, command line option
 
-<node burningship, magnet, , mformula>
+<node burningship, magnet, lyapunov, mformula>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %burningship celtic buffalo perpship
 <head>Burning Ship, Celtic, Buffalo and Perpendicular Burning Ship</head>
@@ -3226,6 +3228,38 @@ is also on key <tt>W</tt> and the Celtic on <tt>X</tt>; all four are in
 More formulae. They work with every coloring mode, lit relief included.
 <p>
 <emph>Available as</emph>: menu item, command line option
+
+<node lyapunov, burningship, , mformula>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%lyapunov uilyapseq lyapseq
+<head>Lyapunov</head>
+<p><emph>Syntax</emph>:(lyapseq string)
+<p>
+Mario Markus found these in the late 1980s, studying the logistic map, a
+model of a growing population, with its growth rate switching back and
+forth; they went round the world in Scientific American in 1991: smooth golden shapes like polished horns and blades,
+floating over a dark blue sea of chaos.
+<p>
+They are not escape-time fractals. Each point <math>(a,b)</math> drives
+the logistic map <math>x=rx(1-x)</math>, where <math>r</math> takes the
+value <math>a</math> or <math>b</math> by the letters of a sequence such as
+AB or AABAB, repeated over and over. The picture is the map's Lyapunov
+exponent: where it is negative the map settles down, and XaoS draws it with
+the palette, dark at the edge of chaos and brighter the more stable it is
+(the <emph>Gold</emph> <a namedpalettes>named palette</a> gives the classic
+look); where it is positive the map is chaotic, and XaoS draws it dark
+blue fading to black. More <a maxiter>iterations</a> give sharper edges.
+<p>
+<emph>Fractal, Lyapunov sequence</emph> picks a well-known sequence or
+takes your own, up to 32 letters A and B, and switches to the Lyapunov
+fractal. <tt>BBBBBBAAAAAA</tt> is the one known as ``Zircon Zity'': look near
+<math>a=3.7</math>, <math>b=3.0</math>. The interesting part lies between
+2 and 4 on both axes; past 4 the map runs away, and all is dark.
+<p>
+In the scripting language, <tt>lyapseq</tt> sets the sequence, which
+saved files keep.
+<p>
+<emph>Available as</emph>: menu item, command
 
 <node palettemenu, mformula, , menus>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

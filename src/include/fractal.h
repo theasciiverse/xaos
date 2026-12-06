@@ -32,6 +32,8 @@ extern "C"
 #define INCOLORING 15
 #define OUTCOLORING 16
 #define TCOLOR 15
+#define LYAPMAX 32              /* longest Lyapunov sequence */
+#define LYAPDEFAULT "AB"
 
     typedef struct
     {
@@ -89,6 +91,7 @@ extern "C"
         int version;
         int range;
         float windowwidth, windowheight;
+        char lyapseq[LYAPMAX + 1];      /* Lyapunov's sequence of A and B */
         vinfo s;
         vrect rs;
         number_t sin, cos;

@@ -401,6 +401,7 @@ make_fractalc (const int formula, float wi, float he)
     new_ctxt->slowmode = 0;
     new_ctxt->range = 3;
     new_ctxt->angle = 0;
+    strcpy (new_ctxt->lyapseq, LYAPDEFAULT);
     set_formula (new_ctxt, formula);
     return (new_ctxt);
 }

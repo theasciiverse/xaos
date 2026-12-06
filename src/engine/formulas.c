@@ -1477,6 +1477,65 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define RPIP
 #include "docalc.c"
 
+/* Markus-Lyapunov fractals, found by Mario Markus in the late 1980s.  Not
+ * an escape-time fractal: the pixel (a, b) drives the logistic map
+ * x = r x (1 - x), r taking a or b by the letters of the sequence, from
+ * x = 0.5, and the picture is the map's Lyapunov exponent
+ * lambda = (1/N) sum log|r (1 - 2x)|.  Below zero the map settles down
+ * (stable, drawn with the palette, dark at the edge of chaos and brighter
+ * the more stable); above zero it is chaotic, drawn dark blue fading to
+ * black, or the inside colour where colours can not be mixed.  The
+ * iteration count is N; a quarter as many go first to let x settle. */
+#define LYAP_GAIN 1.6           /* how fast the palette brightens with -lambda */
+#define LYAP_SPAN 15            /* palette entries from the edge to the most stable */
+
+/* a true-colour pixel from 0-255 components */
+static unsigned int
+rgb_output (int r, int g, int b)
+{
+    const struct truec *t = &cpalette.info.truec;
+    unsigned int rm = t->rmask >> t->rshift, gm = t->gmask >> t->gshift, bm = t->bmask >> t->bshift;
+    return ((r * rm / 255) << t->rshift) | ((g * gm / 255) << t->gshift) | ((b * bm / 255) << t->bshift);
+}
+
+static unsigned int
+lyapunov_calc (number_t zre, number_t zim, number_t pre, number_t pim)
+     CONSTF REGISTERS (3);
+REGISTERS (3)
+     static unsigned int lyapunov_calc (number_t zre, number_t zim, number_t pre, number_t pim)
+{
+    const char *seq = cfractalc.lyapseq;
+    double a = zre, b = zim, x = 0.5, r, sum = 0, prod = 1, lambda;
+    unsigned int n, nmax = cfractalc.maxiter, i = 0;
+    if (!seq[0])
+        seq = LYAPDEFAULT;
+    for (n = nmax / 4; n; n--) {
+        r = seq[i] == 'B' ? b : a;
+        x = r * x * (1 - x);
+        if (!seq[++i])
+            i = 0;
+    }
+    for (n = 0; n < nmax; n++) {
+        r = seq[i] == 'B' ? b : a;
+        prod *= fabs (r * (1 - 2 * x));
+        x = r * x * (1 - x);
+        if (!seq[++i])
+            i = 0;
+        /* a log only every few steps, or before the product runs out of range */
+        if ((n & 15) == 15 || prod < 1e-250 || prod > 1e250)
+            sum += log (prod), prod = 1;
+    }
+    lambda = (sum + log (prod)) / nmax;
+    if (lambda < 0) {
+        double t = 1 - exp (lambda * LYAP_GAIN);
+        return pos_output (256 + (int) (t * LYAP_SPAN * 256));
+    }
+    if (LOOKS_TRUECOLOR) {
+        double f = lambda == lambda ? exp (-lambda * 3) : 0;
+        return rgb_output ((int) (6 * f), (int) (16 * f), (int) (16 + 74 * f));
+    }
+    return cpalette.pixels[0];
+}
 
 #ifdef SFFE_USING
  /* SFFE - malczak */
@@ -2981,6 +3040,23 @@ const struct formula formulas[] = {
        {NOSYM12},
        {NOSYM11},
        MANDEL_BTRACE,
+       }
+    , {                         /* 36 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       lyapunov_calc,
+       NULL,
+       NULL,
+       NULL,
+#endif
+       NULL,
+       {"Lyapunov", "Lyapunov"},
+       "lyapunov",
+       {2.75, 3.0, 2.5, 2.0},
+       0, 1, 0.0, 0.0,
+       {NOSYM12},
+       {NOSYM11},
+       0,
        }
 
 };
