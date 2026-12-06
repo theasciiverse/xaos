@@ -126,7 +126,9 @@ xio_getdirectory (xio_constpath filename)
 xio_path
 xio_getfilename (const char *basename, const char *extension)
 {
-    static char name[40];
+    static char *name;
+    static size_t namesize;
+    size_t size;
     int nimage = 0;
 #ifdef _plan9_
 #ifdef _plan9v4_
@@ -139,6 +141,17 @@ xio_getfilename (const char *basename, const char *extension)
     struct stat sb;
 #endif
     char *base = xio_fixpath (basename);
+    /* room for the folder, the number (up to 11 characters) and the end */
+    size = strlen (base) + strlen (extension) + 12;
+    if (size > namesize) {
+        char *bigger = (char *) realloc (name, size);
+        if (bigger == NULL) {
+            free (base);
+            return NULL;
+        }
+        name = bigger;
+        namesize = size;
+    }
     do {
         sprintf (name, "%s%i%s", base, nimage++, extension);
     }
