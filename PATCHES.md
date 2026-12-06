@@ -1,14 +1,56 @@
 # Changes from upstream
 
-This is the Asciiverse packaging of [XaoS](https://github.com/xaos-project/XaoS),
-the real-time fractal zoomer by Jan Hubicka, Thomas Marsh and the XaoS
-contributors (CREDITS.md), first released in 1996, built with its text-mode
-driver on AAlib so it runs in a terminal. Upstream is the `upstream` remote;
-the `asciiverse` branch starts from the tag `release-3.7` (`1709b93`,
-2019-05-11), the last release with the AAlib driver: XaoS 4 is Qt only.
+This is a terminal-only continuation of [XaoS](https://github.com/xaos-project/XaoS)
+3.7 with its AAlib text driver, maintained by Asciiverse. XaoS is the
+real-time fractal zoomer by Jan Hubicka, Thomas Marsh and the XaoS
+contributors (CREDITS.md), first released in 1996. Upstream is the
+`upstream` remote; the `asciiverse` branch starts from the tag
+`release-3.7` (`1709b93`, 2019-05-11), the last release with the AAlib
+driver, and carries features and fixes ported from XaoS 4.x up to 4.3.8
+(2026-12-06), listed below. XaoS 4 itself is a Qt program.
 
 `configure.ac` at that tag still says 3.6; the release is 3.7, and this
 build says 3.7 (`asciiverse/include/xaos/version.h`).
+
+## Ported from XaoS 4.x
+
+XaoS 4 moved the engine from C to C++, so each change is ported by hand,
+one commit each under its upstream author, naming the upstream commit.
+`release-4.3.8` is merged with `-s ours` to mark everything up to it as
+reviewed; the Qt interface, its dialogs, threads, OpenGL, mobile, web and
+Windows builds have nothing to port here.
+
+- New fractal Clock, in More formulae (`9ca9865`).
+- New fractal Sierpinski Carpet 4, in More formulae (`a21b3a7`).
+- Formula names spelled out, and Octal renamed Octo; files that say
+  `'octal` still load (`2b29a0d`, examples and tutorials `ad236f1`).
+- New outcoloring mode smooth log (`d80e5eb`, `d30585a`, `9dd4eae`), as
+  mode 11 here so files saved with True-color (mode 10) still load.
+- Smooth log tutorial, with its German and English texts (`278d125`,
+  `4108866`, `7766212`).
+- Buffer overflow in new file names fixed (`39538c4`, `bc6ebf6`,
+  `f9b2a3a`, `0a236df`).
+- Rendered animations: links to repeated frames work in a subfolder
+  (`f3d0b58`).
+- Tutorial: the Mandelbrot formula is z=z^2+c (`ee86272`).
+- User formulas: `n`, the number of iterations done so far (`88f0453`,
+  `b8960a2`).
+- Tutorial: What's new in 4.0?, without its Qt sentence (`78efb6a`).
+- User formulas: the Burning Ship by default, and a formula that does not
+  parse keeps the last one (`8169c21`, `14d60dd`).
+- Lambda and the user formula start centred on their fractal (`339a0bd`).
+- Spidron Hornflake draws again (`f1d5464`).
+- Cat's Eye draws again instead of an empty circle (`2a8db44`).
+- Typos in messages (`6df9acc`).
+- Position files say `-loadpos`, the option that opens them (`2e84065`).
+- Tutorial: XaoS's current web address (`67faf3b`).
+- Examples README: current names and addresses (`bcbc372`, `07b7bf8`).
+- New examples by Rezocrypt (`bb64c0f`, `70911a3`) and Adam Majewski
+  (`f654f04`).
+- A mistyped option prints the error and a pointer to `-help`, not the
+  whole help text (`c2bd042`).
+- An on/off value that is neither no longer reports an unknown parameter
+  type (`477345f`).
 
 ## AAlib, in aalib/
 
