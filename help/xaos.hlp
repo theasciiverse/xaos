@@ -1919,7 +1919,7 @@ don't forget to disable it later.
 
 <node initstate, uiview, plane, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%initstate new
+%initstate newstart
 <head>Reset to defaults</head>
 <p><emph>Syntax</emph>:(initstate)
 <p>
@@ -1930,7 +1930,7 @@ played with the same settings in effect.
 <p>
 XaoS itself starts, and File, <emph>New</emph> starts again, with the
 <a namedpalettes>Ember</a> palette and <a outcoloring>smooth</a> outside
-coloring, so the first picture glows. <tt>(initstate)</tt> keeps the classic
+coloring, so the first picture glows; in files that is <tt>(newstart)</tt>. <tt>(initstate)</tt> keeps the classic
 defaults, the default palette and plain iteration bands, so files and
 tutorials look as they were made; the classic look is also
 <a defpalette>Default palette</a> and Outcoloring mode, <emph>iter</emph>.

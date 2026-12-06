@@ -333,7 +333,8 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   a second), and 172 of the 173 example positions to the pixel. The
   173rd, Hubicka's `spiral.xpf`, says `(cycling #t)`, which used to fail
   on true colour and stop the render; it now cycles, as written. New is
-  a menu item of its own (`new`); Reset to defaults (`initstate`) stays a
+  a menu item of its own, `(newstart)` (not `new`, the name of the
+  "What's new?" tutorials); Reset to defaults (`initstate`) stays a
   command. Help: in Reset to defaults.
 - **`-renderimage truecolor` works.** It stopped with "Unknown image
   type:truecolor", the error meant for anything else; true colour was the

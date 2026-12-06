@@ -1109,7 +1109,7 @@ uih_registermenus_i18n (void)
     MENUINTRB_I ("xtextpos", NULL, "Left", "xtextleft", UI, uih_setxtextpos, UIH_TEXTLEFT, uih_xtextselected);
     MENUINTRB_I ("xtextpos", NULL, "Center", "xtextcenter", UI, uih_setxtextpos, UIH_TEXTCENTER, uih_xtextselected);
     MENUINTRB_I ("xtextpos", NULL, "Right", "xtexteight", UI, uih_setxtextpos, UIH_TEXTRIGHT, uih_xtextselected);
-    MENUNOP_I ("file", NULL, gettext ("New"), "new", MENUFLAG_NOOPTION, uih_newstate);
+    MENUNOP_I ("file", NULL, gettext ("New"), "newstart", MENUFLAG_NOOPTION, uih_newstate);
     MENUNOP_I ("file", NULL, gettext ("Reset to defaults"), "initstate", MENUFLAG_NOMENU, uih_initstate);
     MENUDIALOG_I ("file", NULL, gettext ("Open"), "loadpos", MENUFLAG_INTERRUPT | MENUFLAG_NOPLAY, uih_loadfile, loaddialog);
     MENUDIALOG_I ("file", NULL, gettext ("Save"), "savepos", 0, uih_saveposfile, saveposdialog);
