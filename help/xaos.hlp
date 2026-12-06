@@ -292,7 +292,7 @@ the sequence starting point <emph>z0</emph>. By default <emph>z0</emph>
 is set to 0. User formulas should be interpreted as functions in the form<br>
 <emph>Z(n+1) = formula (Z(n), Z(n-1), C)</emph>.
 <p>
-In user formulas, as shown above, three variables are available:<br>
+In user formulas, as shown above, four variables are available:<br>
 <dl>
 <dt>z
 <dd>current sequance point Z(n)
@@ -300,6 +300,9 @@ In user formulas, as shown above, three variables are available:<br>
 <dd>current plane 'point'
 <dt>p
 <dd>previous sequence point Z(n-1)
+<dt>n
+<dd>the number of iterations done so far, so that for example
+z+(1/z)*(-1)^n adds and subtracts 1/z in turn
 </dl>
 <p>
 Format for complex numbers is <emph>{re;im}</emph><br>

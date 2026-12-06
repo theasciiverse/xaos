@@ -1009,7 +1009,7 @@ int number_six = 6;
 
 #ifdef SFFE_USING
         /* parser variables vars */
-cmplx Z, C, pZ;
+cmplx Z, C, pZ, N;
 #endif
 
 #define MAX_WELCOME 80
@@ -1429,6 +1429,7 @@ ui_init (int argc, char **argv)
         uih->pinit = sffe_alloc ();
         sffe_regvar (&uih->pinit, &pZ, "p");
         sffe_regvar (&uih->pinit, &C, "c");
+        sffe_regvar (&uih->pinit, &N, "n");
         if (sffe_parse (&uih->pinit, (char *) sffeinit) > 0)
             sffe_free (&uih->pinit);
     };

@@ -1361,7 +1361,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #ifdef SFFE_USING
  /* SFFE - malczak */
  //#define VARIABLES sffe *p = globaluih->parser; 
-#define INIT cmplxset(pZ,0,0); cmplxset(C,pre,pim); \
+#define INIT cmplxset(pZ,0,0); cmplxset(C,pre,pim); cmplxset(N,1,0); \
 		if (globaluih->pinit) Z=sffe_eval(globaluih->pinit); else cmplxset(Z,zre,zim);
  //#define SAVE cmplxset(pZ,real(Z),imag(Z));
  //#define PRETEST 0
@@ -1369,7 +1369,8 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	 Z = sffe_eval(globaluih->parser);\
 	 cmplxset(pZ,zre,zim); \
 	 zre = real( Z ); \
-	 zim = imag( Z );
+	 zim = imag( Z ); \
+	 cmplxset(N,(unsigned int)cfractalc.maxiter-iter+1,0);
 #define BTEST less_than_4(zre*zre+zim*zim)
  //less_than_4(rp+ip)
 #define CALC sffe_calc
