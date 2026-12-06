@@ -253,6 +253,21 @@ No gettext: the menus and help are English. The animated tutorials keep
 all their languages (`catalogs/`). `<malloc.h>`, which macOS lacks, comes
 from a one-line shim in `asciiverse/include/compat/`.
 
+## Terminal only
+
+Everything that is not a terminal driver is gone from the tree:
+the window drivers (X11, GTK, Qt, Cocoa, Win32 and the driver template in
+`src/ui/ui-drv/`), the Qt project files (`XaoS.pro`, `*.pri`), upstream's
+autotools build (`configure`, `configure.ac`, `Makefile.in`,
+`aconfig.h.in`, `version.h.in`) and its Windows and indent tools in
+`tools/`. `src/ui/drivers.c` lists only notcurses and AAlib. The help no
+longer documents the X11, Mac OS X, Win32, DirectX, DOS, GGI, Plan 9,
+SVGAlib, DGA and BeOS drivers; its driver page describes the two terminal
+ones. In `aalib/`, the drivers for X11, S-Lang, GPM, the Linux console,
+DOS and OS/2, AAlib's own autotools build and its demo programs (aafire,
+aainfo, aatest, aasavefont) are removed too. INSTALL.md says how to build
+with `asciiverse/build.sh`.
+
 ## Licence
 
 XaoS is GPL-2.0-or-later (COPYING), AAlib LGPL-2.0-or-later
