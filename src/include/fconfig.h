@@ -46,6 +46,9 @@
 #endif
 /*#define SLOWFUNCPTR*/
 
+/* Default user formula: the Burning Ship */
+#define USER_FORMULA "(ABS(RE(Z))+I*ABS(IM(Z)))^2+C"
+
 #ifdef _plan9_
 #undef number_t
 #define number_t double

@@ -14,6 +14,7 @@
 #include <ui_helper.h>
 #include <plane.h>
 #include <xmenu.h>
+#include <misc-f.h>
 #include "play.h"
 #include "i18n.h"
 
@@ -280,7 +281,7 @@ static menudialog uih_perturbationdialog[] = {
 
 #ifdef SFFE_USING
     Register (uih_sffedialog);
-    DIALOGSTR_I (gettext ("Formula:"), "z^2+c");
+    DIALOGSTR_I (gettext ("Formula:"), USER_FORMULA);
     NULL_I ();
 
     Register (uih_sffeinitdialog);
@@ -1404,11 +1405,13 @@ uih_sffein (uih_context * c, const char *text)
 {
     char str[200];
     int err;
+    // make a copy of the previous (working) content
+    char *prev_expr = mystrdup (uih_sffedialog->defstr);
     if (strlen (text)) {
         c->parser->errormsg = (char *) str;
         if ((err = sffe_parse (&c->parser, (char *) text)) > 0) {
             uih_message (c, str);
-            sffe_parse (&c->parser, "z^2+c");
+            sffe_parse (&c->parser, prev_expr);
             uih_sffedialog->defstr = c->parser->expression;
         } else {
             uih_sffedialog->defstr = c->parser->expression;
@@ -1421,6 +1424,7 @@ uih_sffein (uih_context * c, const char *text)
 
         c->parser->errormsg = NULL;
     };
+    free (prev_expr);
 };
 
 void

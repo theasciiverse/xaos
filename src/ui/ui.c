@@ -1422,7 +1422,7 @@ ui_init (int argc, char **argv)
         if (sffeform)
             err = sffe_parse (&uih->parser, (char *) sffeform);
         else
-            sffe_parse (&uih->parser, "z^2+c");
+            sffe_parse (&uih->parser, USER_FORMULA);
     }
 
     if (sffeinit) {
@@ -1435,7 +1435,7 @@ ui_init (int argc, char **argv)
     };
 
     if (err > 0)
-        sffe_parse (&uih->parser, "z^2+c");
+        sffe_parse (&uih->parser, USER_FORMULA);
      /*SFFE*/
 #endif
         driver->print (0, textheight1 * 8, "Entering main loop");
