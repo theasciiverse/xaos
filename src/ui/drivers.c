@@ -22,7 +22,7 @@
 /*drivers registry */
 #include <config.h>
 #include <ui.h>
-extern const struct ui_driver x11_driver, plan9_driver, cocoa_driver, qt_driver, cocoa_fullscreen_driver, be_driver, be_direct_driver, be_screen_driver, aalib_driver, gtk_driver, win32_driver, dxw_driver, dxf_driver;
+extern const struct ui_driver x11_driver, plan9_driver, cocoa_driver, qt_driver, cocoa_fullscreen_driver, be_driver, be_direct_driver, be_screen_driver, aalib_driver, nc_driver, gtk_driver, win32_driver, dxw_driver, dxf_driver;
 const struct ui_driver *const drivers[] = {
 #ifdef WIN32_DRIVER
     &win32_driver,
@@ -39,6 +39,9 @@ const struct ui_driver *const drivers[] = {
 #endif
 #ifdef PLAN9_DRIVER
     &plan9_driver,
+#endif
+#ifdef NC_DRIVER
+    &nc_driver,
 #endif
 #ifdef AA_DRIVER
     &aalib_driver,
