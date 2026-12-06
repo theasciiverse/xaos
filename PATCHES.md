@@ -410,6 +410,20 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   the two Places titles (223 of 250). `asciiverse/stage.sh`,
   `asciiverse/nfpm.yaml` and the Windows zip ship `places/`, and the
   Windows smoke test renders a place from it. Help: Places and Tour.
+- **View, Coordinates: where you are.** The Ministatus (key l) was a line
+  across the top of the picture reading "zoomed 384.62 times (2.6E)
+  34.50 frames/sec  10 1 1 1000", coloring and plane numbers counted from
+  1, written after each frame and so always a frame late. It is now
+  Coordinates, one line at the top left over the picture, drawn as XaoS's
+  messages are: the fractal's name, the centre of the view as re + im i,
+  the magnification from the fractal's first view ("x 384.6", "x 3.2e+07")
+  and the iteration count, plus the seed in Julia mode, worked out from
+  the view each time it is drawn. The centre has four digits more than
+  the zoom has decades, up to 17, so a spot read off it can be typed into
+  Fractal, View to come back. The frame rate went to the Status (key /),
+  beside the screen size, so nothing is lost; the coloring numbers are in
+  the Status by name already. `(ministatus #t)` keeps its name.
+  `src/ui/ui.c`. Help: Coordinates.
 
 ## Build
 

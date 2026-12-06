@@ -343,6 +343,8 @@ ui_passfunc (struct uih_context *c, int display, const char *text, float percent
     return (0);
 }
 
+static double framerate;        /* the last measured, for Status */
+
 static void
 ui_updatestatus (void)
 {
@@ -353,6 +355,7 @@ ui_updatestatus (void)
     driver->display ();
     uih_cycling_continue (uih);
     speed = uih_displayed (uih);
+    framerate = speed;
     sprintf (statustext, gettext ("%s %.2f times (%.1fE) %2.2f frames/sec %c %i %i %i %u            "), times < 1 ? gettext ("unzoomed") : gettext ("zoomed"), times < 1 ? 1.0 / times : times, timesnop, speed, uih->autopilot ? 'A' : ' ', uih->fcontext->coloringmode + 1, uih->fcontext->incoloringmode + 1, uih->fcontext->plane + 1, uih->fcontext->maxiter);
 
     if (!(driver->flags & NOFLUSHDISPLAY))
@@ -446,7 +449,7 @@ ui_drawstatus (uih_context * uih, void *data)
     xprint (uih->image, uih->font, 0, statusstart + 2 * h, str, FGCOLOR (uih), BGCOLOR (uih), 0);
     sprintf (str, gettext ("size:[%1.12f,%1.12f]"), (double) uih->fcontext->s.rr, (double) uih->fcontext->s.ri);
     xprint (uih->image, uih->font, 0, statusstart + 3 * h, str, FGCOLOR (uih), BGCOLOR (uih), 0);
-    sprintf (str, gettext ("Rotation:%4.2f   Screen size:%i:%i"), (double) uih->fcontext->angle, uih->image->width, uih->image->height);
+    sprintf (str, gettext ("Rotation:%4.2f   Screen size:%i:%i   %.1f frames/sec"), (double) uih->fcontext->angle, uih->image->width, uih->image->height, framerate);
     xprint (uih->image, uih->font, 0, statusstart + 4 * h, str, FGCOLOR (uih), BGCOLOR (uih), 0);
     sprintf (str, gettext ("Iterations:%-4u Palette size:%i"), uih->fcontext->maxiter, uih->image->palette->size);
     xprint (uih->image, uih->font, 0, statusstart + 5 * h, str, FGCOLOR (uih), BGCOLOR (uih), 0);
@@ -504,10 +507,28 @@ ui_ministatuspos (uih_context * uih, int *x, int *y, int *w, int *h, void *data)
     *h = xtextheight (uih->image, uih->font);
 }
 
+/* View, Coordinates (key l, once the Ministatus): where you are, in one
+   line at the top left over the picture. The centre is given to as many
+   digits as the zoom needs to tell neighbouring views apart. */
 static void
 ui_drawministatus (uih_context * uih, void *data)
 {
-    xprint (uih->image, uih->font, 0, ministatusstart, statustext, FGCOLOR (uih), BGCOLOR (uih), 0);
+    char str[256], zoom[32], seed[80] = "";
+    struct fractal_context *f = uih->fcontext;
+    double times = (double) f->currentformula->v.rr / (double) f->s.rr;
+    int digits = 4;
+    if (times > 1)
+        digits += (int) ceil (log10 (times));
+    if (digits > 17)
+        digits = 17;
+    if (times < 99999.5)
+        sprintf (zoom, "x %.4g", times);
+    else
+        sprintf (zoom, "x %.1e", times);
+    if (!f->mandelbrot)
+        sprintf (seed, "  seed %+.6f %+.6fi", (double) f->pre, (double) f->pim);
+    snprintf (str, sizeof (str), " %s  %+.*f %+.*fi  %s  %u iterations%s ", f->currentformula->name[!f->mandelbrot], digits, (double) f->s.cr, digits, (double) f->s.ci, zoom, f->maxiter, seed);
+    xprint (uih->image, uih->font, 0, ministatusstart, str, FGCOLOR (uih), BGCOLOR (uih), 0);
 }
 
 /* a key while the tour plays ends it, and goes no further: the picture
@@ -1136,12 +1157,12 @@ ui_registermenus_i18n (void)
     MENUSEPARATOR_I ("ui");
     MENUNOPCB_I ("ui", "/", gettext ("Status"), "status", MENUFLAG_INCALC, ui_status, ui_statusenabled);        /*FIXME: add also ? as key */
 
-    MENUNOPCB_I ("ui", "l", gettext ("Ministatus"), "ministatus", MENUFLAG_INCALC, ui_ministatus, ui_ministatusenabled);
+    MENUNOPCB_I ("ui", "l", gettext ("Coordinates"), "ministatus", MENUFLAG_INCALC, ui_ministatus, ui_ministatusenabled);
     MENUSEPARATOR_I ("ui");
     MENUSEPARATOR_I ("uia");
     MENUNOPCB_I ("uia", "/", gettext ("Status"), "animstatus", UI | MENUFLAG_INCALC, ui_status, ui_statusenabled);      /*FIXME: add also ? as key */
 
-    MENUNOPCB_I ("uia", "l", gettext ("Ministatus"), "animministatus", UI | MENUFLAG_INCALC, ui_ministatus, ui_ministatusenabled);
+    MENUNOPCB_I ("uia", "l", gettext ("Coordinates"), "animministatus", UI | MENUFLAG_INCALC, ui_ministatus, ui_ministatusenabled);
     MENUSEPARATOR_I ("uia");
     SUBMENU_I ("ui", NULL, gettext ("Driver"), "drivers");
 #ifdef NC_DRIVER

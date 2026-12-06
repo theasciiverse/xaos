@@ -2790,7 +2790,7 @@ zooming speed, the autopilot, realtime status information, and so on.
 <p><a interrupt>Interrupt</a>
 <p><a nogui>Disable XaoS's builtin GUI</a>
 <p><a status>Status</a>
-<p><a ministatus>Ministatus</a>
+<p><a ministatus>Coordinates</a>
 </center></menuitems>
 <node renderer, , speed, ui>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -2943,11 +2943,21 @@ also almost completely obscures the current fractal...)
 <node ministatus, status, , ui>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %ministatus animministatus
-<head>Ministatus</head>
+<head>Coordinates</head>
 <p><emph>Syntax</emph>:(ministatus bool)
 <p>
-Enable/disable status line. This contains basic information such as how
-much you are zoomed and the framerate.
+Where am I? One line at the top left of the picture, drawn over it the way
+XaoS's messages are, tells you while you fly: the fractal's name, the
+centre of the view as a complex number, how far you have zoomed (the
+magnification from the fractal's first view, <tt>x 384.6</tt> or
+<tt>x 3.2e+07</tt>), and the number of iterations; in Julia mode the seed
+too. The centre gets more digits the deeper you go, enough to tell this
+view from its neighbours, so you can write a spot down and come back with
+<a uiview>View</a>.
+<p>
+Key <tt>l</tt>, in View. It used to be the Ministatus, a line of zoom
+factor, frame rate and coloring numbers; the frame rate is now in the
+<a status>Status</a>. The command keeps its old name.
 <p>
 <emph>Available as</emph>: menu item, command line option, command
 

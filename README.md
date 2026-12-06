@@ -33,6 +33,7 @@ why, is in PATCHES.md; upstream's own README is README.upstream.md.
   **y**: colour cycling (left and right set its speed).
 - **w**: the tour, a flight through famous places one after another
   until you press a key; the Places menu flies to any one of them.
+  **l**: where you are (centre, zoom, iterations, fractal).
 - **e**: filters. **n**: the next renderer, from the
   terminal's pixels through ever coarser blocks down to ASCII and round
   again. **q**: quit.
