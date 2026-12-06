@@ -116,6 +116,14 @@ One patch of ours, `asciiverse/patches/notcurses-tmux-replies.patch`:
   protocol), and pulse as in the aa driver elsewhere. Ctrl+C quits; the
   terminal is restored on any exit, SIGTERM included. Where `$TERM` has
   no terminfo entry it carries on as `xterm-256color`.
+- **Every filter works in the binary.** `src/include/config.h` turns on
+  the image formats per driver, and with only AAlib built in XaoS had no
+  16-bit images, so the filters that render iteration counts into one
+  (edge detection and 3D) drew a single flat colour: 3D was blank and
+  edge2 all white. The notcurses driver now asks for every format the X11
+  driver does (truecolor, 16 and 24 bit, fixed colour, bitmaps), which
+  gives the AAlib driver the same filters, and takes its pixels in
+  XaoS's usual 0xRRGGBB, turned into RGBA for notcurses at each frame.
 - **grlib's text cells can be any size.** Its AAIMAGE path took them as
   2x2 image pixels; `aa_cellw` and `aa_cellh` (2 and 2 for AAlib) say how
   many, for the notcurses blitters.

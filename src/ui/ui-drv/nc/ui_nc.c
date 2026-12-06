@@ -55,6 +55,7 @@ static int cellw = 2, cellh = 2;        /* image pixels per cell */
 static ncblitter_e blitter;     /* the one in use */
 static int multiplexer;         /* inside tmux or GNU screen */
 static unsigned char *buffers[2];
+static unsigned char *rgba;     /* the picture as notcurses reads it */
 static int current;
 static uint32_t *cellch;        /* text overlay: the character, */
 static uint32_t *cellfg, *cellbg;       /* its colours (pixels of the image) */
@@ -361,7 +362,22 @@ nc_display (void)
     struct ncvisual_options vo;
     if (!buffers[current])
         return;
-    v = ncvisual_from_rgb_loose (buffers[current], rows * cellh, cols * cellw * 4, cols * cellw, 255);
+    {
+        /* XaoS's pixels (0xRRGGBB, as every XaoS driver has them, which its
+           filters and colouring modes expect) to the bytes R, G, B, A
+           notcurses reads */
+        const uint32_t *in = (const uint32_t *) buffers[current];
+        unsigned char *out = rgba;
+        size_t i, n = (size_t) cols * cellw * rows * cellh;
+        for (i = 0; i < n; i++, out += 4) {
+            uint32_t p = in[i];
+            out[0] = p >> 16;
+            out[1] = p >> 8;
+            out[2] = p;
+            out[3] = 255;
+        }
+    }
+    v = ncvisual_from_rgba (rgba, rows * cellh, cols * cellw * 4, cols * cellw);
     if (v) {
         memset (&vo, 0, sizeof (vo));
         vo.n = imgplane;
@@ -398,6 +414,8 @@ nc_free_buffers (char *b1, char *b2)
     free (buffers[0]);
     free (buffers[1]);
     buffers[0] = buffers[1] = NULL;
+    free (rgba);
+    rgba = NULL;
     free (aa_chardata);
     free (aa_colordata);
     aa_chardata = aa_colordata = NULL;
@@ -416,13 +434,14 @@ nc_alloc_buffers (char **b1, char **b2, void **data)
     size_t ncells = (size_t) cols * rows;
     buffers[0] = calloc (1, size);
     buffers[1] = calloc (1, size);
+    rgba = malloc (size);
     aa_chardata = calloc (1, ncells);
     aa_colordata = malloc (ncells);
     cellch = calloc (ncells, sizeof (*cellch));
     cellfg = calloc (ncells, sizeof (*cellfg));
     cellbg = calloc (ncells, sizeof (*cellbg));
     cellstyle = calloc (ncells, 1);
-    if (!buffers[0] || !buffers[1] || !aa_chardata || !aa_colordata || !cellch || !cellfg || !cellbg || !cellstyle) {
+    if (!buffers[0] || !buffers[1] || !rgba || !aa_chardata || !aa_colordata || !cellch || !cellfg || !cellbg || !cellstyle) {
         nc_free_buffers (NULL, NULL);
         return 0;
     }
@@ -626,7 +645,6 @@ nc_initialize (void)
     static int atexit_done;
     struct notcurses_options opts;
     int err, i;
-    unsigned int one = 1;
     memset (&opts, 0, sizeof (opts));
     opts.flags = NCOPTION_SUPPRESS_BANNERS;
     opts.loglevel = NCLOGLEVEL_SILENT;
@@ -661,17 +679,6 @@ nc_initialize (void)
     imgplane = textplane = NULL;
     releases = 0;
     keys = mouseb = 0;
-    /* pixels as bytes R, G, B and an unused one, as ncvisual_from_rgb_loose
-       reads them */
-    if (*(unsigned char *) &one) {
-        nc_driver.rmask = 0xff;
-        nc_driver.gmask = 0xff00;
-        nc_driver.bmask = 0xff0000;
-    } else {
-        nc_driver.rmask = 0xff000000;
-        nc_driver.gmask = 0xff0000;
-        nc_driver.bmask = 0xff00;
-    }
     menu_add (menuitems, NITEMS (menuitems));
     menu_genernumbered (NBLITTERS, "nc_blitter", blitnames, NULL, MENU_INT, MENUFLAG_RADIO, nc_setblitter, nc_getblitter, "blitter");
     return 1;
@@ -720,7 +727,7 @@ struct ui_driver nc_driver = {
     0, 0,
     UI_TRUECOLOR,
     0, 0, 0,
-    0, 0, 0,                    /* rgb masks, set in init */
+    0xff0000, 0xff00, 0xff,     /* rgb masks */
     NULL,
     &nc_image_driver
 };

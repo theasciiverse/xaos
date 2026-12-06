@@ -96,6 +96,16 @@ before #include <ddraw.h>*/
 #define SMBITMAPS
 #define SLBITMAPS
 #endif
+#ifdef NC_DRIVER
+/* the notcurses driver is truecolor, and the filters need the 16-bit
+   iteration images (edge detection, 3D) and the palette emulators */
+#define SFIXEDCOLOR
+#define STRUECOLOR
+#define STRUECOLOR16
+#define STRUECOLOR24
+#define SMBITMAPS
+#define SLBITMAPS
+#endif
 #ifdef X11_DRIVER
 #define SFIXEDCOLOR
 #define STRUECOLOR
