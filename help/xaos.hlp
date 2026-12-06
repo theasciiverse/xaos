@@ -3156,6 +3156,7 @@ This menu contains functions to change the palette the fractal is displayed with
 <menuitems><center>
 <p><a defpalette>Default palette</a>
 <p><a randompalette>Random palette</a>
+<p><a namedpalettes>Named palettes</a>
 <p><a palette>Custom palette</a>
 <p><a cycling>Color cycling</a>
 <p><a shiftpalette>Shift palette</a>
@@ -3175,7 +3176,7 @@ the whole screen. To avoid this, you can enable the
 <p>
 <emph>Available as</emph>: menu item, command line option, command
 
-<node randompalette, defpalette, palette, palettemenu>
+<node randompalette, defpalette, namedpalettes, palettemenu>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %randompalette
 <head>Random palette</head>
@@ -3190,7 +3191,39 @@ the whole screen. To avoid this, you can enable the
 <p>
 <emph>Available as</emph>: menu item, command line option, command
 
-<node palette, randompalette, cycling, palettemenu>
+<node namedpalettes, randompalette, palette, palettemenu>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%namedpalettes namedpalette nextpalette npalette0 npalette1 npalette2 npalette3 npalette4 npalette5 npalette6 npalette7 npalette8
+<head>Named palettes</head>
+<p><emph>Syntax</emph>:(namedpalette keyword integer)
+<p>
+Nine gradients picked by hand, for when the dice of the random palette
+will not roll your way: <emph>Ember</emph> glows from coals to white heat,
+<emph>Ice</emph> runs from polar night to frost, <emph>Nebula</emph> drifts
+through violet dust and rose gas, <emph>Ocean</emph> goes from the deep to
+the foam, <emph>Gold</emph> polishes old bronze, <emph>Forest</emph> grows
+from moss to sunlit grass, <emph>Sunset</emph> burns down from rose to a
+last gold, and <emph>Magma</emph> and <emph>Viridis</emph> are the
+perceptual ramps scientists use, where every step looks as big as the next.
+<p>
+Each one is a closed loop that comes round about every 32 colors, so it
+shows its whole range whether the picture uses thirty iterations or three
+thousand, and <a cycling>color cycling</a> flows through it without a seam.
+With the <a outcoloring>smooth</a> outside coloring they turn into soft
+glowing light. The menu shows each gradient beside its name.
+<p>
+<emph>Next named palette</emph> (key <tt>g</tt>) steps through them in turn.
+<p>
+In the scripting language the keyword is the palette's name in lower case
+(<tt>'ember</tt>, <tt>'ice</tt>, <tt>'nebula</tt>, <tt>'ocean</tt>,
+<tt>'gold</tt>, <tt>'forest</tt>, <tt>'sunset</tt>, <tt>'magma</tt> or
+<tt>'viridis</tt>), and the number shifts the palette, as for the
+<a defpalette>default palette</a>. Saved positions and animations use this
+command for a named palette.
+<p>
+<emph>Available as</emph>: menu item, command
+
+<node palette, namedpalettes, cycling, palettemenu>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %palette
 <head>Custom palette</head>
@@ -3224,9 +3257,9 @@ the whole screen. To avoid this, you can enable the
 <p><emph>Syntax</emph>:(cycling bool)
 <p>
 Color cycling is an old and simple effect to animate fractals. The Mandelbrot
-set looks particularly nice when color-cycled. On truecolor displays, color
-cycling fails to initialize (since those displays don't have a palette).
-You can enable <a palettef>palette emulation filter</a> to make it possible.
+set looks particularly nice when color-cycled. A truecolor
+display has no palette to turn round, so XaoS switches the
+<a palettef>palette emulation filter</a> on first, and the colors start to flow.
 <p>
 <emph>Available as</emph>: menu item, command line option, command
 <p>

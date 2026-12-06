@@ -1045,3 +1045,126 @@ mkrgb (struct palette *c)
 
     return red * 256 * 256 + green * 256 + blue;
 }
+
+/* Named palettes: hand-picked gradients beside the random ones.  Each is a
+ * closed loop of colour stops, so the palette has no seam where it wraps and
+ * colour cycling flows on for ever.  The loop is repeated along the palette
+ * about every NAMEDPERIOD entries: with plain iteration colouring a band is
+ * one entry, so the whole gradient passes in that many iterations, whether
+ * the picture uses 30 iterations or 3000.  Viridis and Magma are perceptual
+ * ramps (matplotlib's, by Stefan van der Walt, Nathaniel Smith and Eric
+ * Firing, CC0); they go up and come back down to close the loop. */
+#define NAMEDPERIOD 32
+#define MAXSTOPS 20
+struct namedpalette
+{
+    int nstops;
+    int mirror;                 /* go back down the stops instead of wrapping */
+    unsigned char stops[MAXSTOPS][3];
+};
+
+const char *const namedpalettenames[] = {
+    "Ember", "Ice", "Nebula", "Ocean", "Gold", "Forest", "Sunset", "Magma", "Viridis", NULL
+};
+
+/* the names used by the namedpalette command in position files */
+const char *const namedpalettekeys[] = {
+    "ember", "ice", "nebula", "ocean", "gold", "forest", "sunset", "magma", "viridis", NULL
+};
+
+static const struct namedpalette namedpalettes[] = {
+    /* Ember: coals to white heat and back */
+    {8, 0, {{4, 0, 0}, {70, 6, 0}, {170, 34, 2}, {235, 105, 12}, {255, 190, 60}, {255, 245, 200}, {240, 140, 30}, {130, 24, 2}}},
+    /* Ice: polar night to frost */
+    {8, 0, {{2, 6, 22}, {12, 42, 96}, {40, 110, 180}, {130, 200, 238}, {236, 250, 255}, {120, 186, 228}, {32, 82, 150}, {8, 22, 56}}},
+    /* Nebula: violet dust, rose gas and a blue glow */
+    {8, 0, {{6, 0, 18}, {64, 10, 92}, {170, 40, 150}, {250, 118, 140}, {255, 220, 196}, {120, 196, 232}, {42, 62, 160}, {16, 6, 54}}},
+    /* Ocean: the deep, the shallows and the foam */
+    {8, 0, {{0, 10, 26}, {0, 50, 92}, {0, 118, 142}, {38, 188, 170}, {206, 246, 224}, {60, 168, 190}, {10, 80, 130}, {0, 26, 62}}},
+    /* Gold: old bronze to bright gold */
+    {8, 0, {{22, 10, 0}, {92, 50, 6}, {190, 130, 30}, {250, 214, 110}, {255, 250, 222}, {222, 170, 60}, {132, 80, 16}, {52, 26, 0}}},
+    /* Forest: moss, leaves and sunlit grass */
+    {8, 0, {{4, 16, 6}, {20, 60, 22}, {60, 120, 32}, {150, 182, 62}, {232, 232, 150}, {110, 160, 62}, {40, 92, 42}, {10, 40, 22}}},
+    /* Sunset: dusk violet, rose, orange and a last gold */
+    {8, 0, {{22, 6, 44}, {92, 20, 92}, {200, 50, 90}, {250, 120, 60}, {255, 212, 104}, {250, 150, 90}, {170, 60, 110}, {62, 16, 72}}},
+    /* Magma */
+    {9, 1, {{0, 0, 4}, {28, 16, 68}, {79, 18, 123}, {129, 37, 129}, {181, 54, 122}, {229, 80, 100}, {251, 135, 97}, {254, 194, 135}, {252, 253, 191}}},
+    /* Viridis */
+    {10, 1, {{68, 1, 84}, {72, 40, 120}, {62, 74, 137}, {49, 104, 142}, {38, 130, 142}, {31, 158, 137}, {53, 183, 121}, {109, 205, 89}, {180, 222, 44}, {253, 231, 37}}},
+};
+
+const int nnamedpalettes = sizeof (namedpalettes) / sizeof (namedpalettes[0]);
+
+/* The colour at t (0 to 1, one trip round the loop) of named palette n,
+ * a Catmull-Rom spline through the stops, so the gradient has no corners. */
+void
+namedpalettecolor (int n, double t, int *r, int *g, int *b)
+{
+    const struct namedpalette *p;
+    int len, i, k, c[3];
+    int idx[4];
+    double f;
+    if (n < 0 || n >= nnamedpalettes)
+        n = 0;
+    p = namedpalettes + n;
+    len = p->mirror ? 2 * (p->nstops - 1) : p->nstops;
+    t -= floor (t);
+    f = t * len;
+    i = (int) f;
+    f -= i;
+    for (k = 0; k < 4; k++) {
+        int j = ((i - 1 + k) % len + len) % len;
+        if (p->mirror && j >= p->nstops)
+            j = len - j;
+        idx[k] = j;
+    }
+    for (k = 0; k < 3; k++) {
+        double p0 = p->stops[idx[0]][k], p1 = p->stops[idx[1]][k];
+        double p2 = p->stops[idx[2]][k], p3 = p->stops[idx[3]][k];
+        double v = 0.5 * ((2 * p1) + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (-p0 + 3 * p1 - 3 * p2 + p3) * f * f * f);
+        c[k] = v < 0 ? 0 : v > 255 ? 255 : (int) (v + 0.5);
+    }
+    *r = c[0];
+    *g = c[1];
+    *b = c[2];
+}
+
+int
+mknamedpalette (struct palette *c, int n)
+{
+    int i, ncolors = c->size, entries, repeats;
+    context = c;
+    needupdate = 0;
+
+    if (c->flags & DONOTCHANGE)
+        return 0;
+    maxentries = context->maxentries - nprecells;
+    if (c->flags & UNKNOWNENTRIES)
+        entries = 128;
+    else
+        entries = maxentries;
+    if (entries < 3)
+        entries = 3;
+    repeats = (entries - 1 + NAMEDPERIOD / 2) / NAMEDPERIOD;
+    if (repeats < 1)
+        repeats = 1;
+    /* entry 0 is the inside of the set */
+    if (!allocate (0, 0, 0, 1))
+        return 0;
+    for (i = 0; i < entries - 1; i++) {
+        int r, g, b;
+        namedpalettecolor (n, (double) i * repeats / (entries - 1), &r, &g, &b);
+        if (!allocate (r, g, b, 0))
+            break;
+    }
+    if (!(c->flags & FINISHLATER)) {
+        if (c->allocfinished != NULL)
+            c->allocfinished (c);
+    } else
+        c->flags |= UNFINISHED;
+    if (context->size != ncolors || needupdate) {
+        context->version++;
+        return 1;
+    }
+    return 0;
+}

@@ -84,7 +84,7 @@ const char *const uih_colornames[] = {
 static menudialog menudialogs_i18n[MAX_MENUDIALOGS_I18N];
 //static int no_menudialogs_i18n;
 
-static menudialog *uih_perturbationdialog, *uih_juliadialog, *uih_smoothmorphdialog, *uih_renderdialog, *uih_viewdialog, *uih_linedialog, *uih_colordialog, *uih_rotationdialog, *uih_lettersdialog, *uih_iterdialog, *dtextparam, *dcommand, *loaddialog, *playdialog, *saveimgdialog, *saveposdialog, *uih_formuladialog, *uih_plviewdialog, *uih_coorddialog, *uih_angledialog, *uih_autorotatedialog, *uih_fastrotatedialog, *uih_filterdialog, *uih_shiftdialog, *uih_speeddialog, *printdialog, *uih_bailoutdialog, *saveanimdialog, *uih_juliamodedialog, *uih_textposdialog, *uih_fastmodedialog, *uih_timedialog, *uih_numdialog, *uih_fpdialog, *palettedialog, *uih_cyclingdialog
+static menudialog *uih_perturbationdialog, *uih_juliadialog, *uih_smoothmorphdialog, *uih_renderdialog, *uih_viewdialog, *uih_linedialog, *uih_colordialog, *uih_rotationdialog, *uih_lettersdialog, *uih_iterdialog, *dtextparam, *dcommand, *loaddialog, *playdialog, *saveimgdialog, *saveposdialog, *uih_formuladialog, *uih_plviewdialog, *uih_coorddialog, *uih_angledialog, *uih_autorotatedialog, *uih_fastrotatedialog, *uih_filterdialog, *uih_shiftdialog, *uih_speeddialog, *printdialog, *uih_bailoutdialog, *saveanimdialog, *uih_juliamodedialog, *uih_textposdialog, *uih_fastmodedialog, *uih_timedialog, *uih_numdialog, *uih_fpdialog, *palettedialog, *uih_cyclingdialog, *uih_namedpalettedialog
 #ifdef SFFE_USING
  , *uih_sffedialog, *uih_sffeinitdialog
 #endif
@@ -272,6 +272,11 @@ static menudialog uih_perturbationdialog[] = {
     Register (palettedialog);
     DIALOGINT_I (gettext ("Algorithm number:"), 0);
     DIALOGINT_I (gettext ("Seed:"), 0);
+    DIALOGINT_I (gettext ("Shift:"), 0);
+    NULL_I ();
+
+    Register (uih_namedpalettedialog);
+    DIALOGCHOICE_I (gettext ("Palette:"), namedpalettekeys, 0);
     DIALOGINT_I (gettext ("Shift:"), 0);
     NULL_I ();
 
@@ -629,11 +634,54 @@ uih_getrotationdialog (struct uih_context *c)
     return (uih_rotationdialog);
 }
 
+static void
+uih_namedpalettecmd (struct uih_context *uih, dialogparam * p)
+{
+    uih_namedpalette (uih, p[0].dint, p[1].dint);
+}
+
+static void
+uih_namedpalettemenu (struct uih_context *uih, int n)
+{
+    char s[64];
+    uih_namedpalette (uih, n, 0);
+    sprintf (s, gettext ("Palette: %s"), namedpalettenames[n]);
+    uih_message (uih, s);
+}
+
+static int
+uih_selectednamedpalette (struct uih_context *uih, int n)
+{
+    if (uih == NULL)
+        return 0;
+    return (uih->palettetype == UIH_NAMEDPALETTE + n);
+}
+
+/* g steps through the named palettes, from the one in use or the first */
+static void
+uih_nextnamedpalette (struct uih_context *uih)
+{
+    int n = 0;
+    if (uih->palettetype >= UIH_NAMEDPALETTE)
+        n = (uih->palettetype - UIH_NAMEDPALETTE + 1) % nnamedpalettes;
+    uih_namedpalettemenu (uih, n);
+}
+
+static menudialog *
+uih_getnamedpalettedialog (struct uih_context *uih)
+{
+    if (uih != NULL) {
+        uih_namedpalettedialog[0].defint = uih->palettetype >= UIH_NAMEDPALETTE ? uih->palettetype - UIH_NAMEDPALETTE : 0;
+        uih_namedpalettedialog[1].defint = uih->paletteshift + uih->manualpaletteshift;
+    }
+    return (uih_namedpalettedialog);
+}
+
 static menudialog *
 uih_getpalettedialog (struct uih_context *uih)
 {
     if (uih != NULL) {
-        palettedialog[0].defint = uih->palettetype;
+        palettedialog[0].defint = uih->palettetype < UIH_NAMEDPALETTE ? uih->palettetype : 0;
         palettedialog[1].defint = uih->paletteseed;
         palettedialog[2].defint = uih->paletteshift + uih->manualpaletteshift;
     }
@@ -752,6 +800,27 @@ uih_rcyclingselected (struct uih_context *c)
     return (c->cycling && c->cyclingdirection == -1);
 }
 
+/* Colour cycling turns the palette round, which a true-colour image can not
+ * do: there the palette emulator goes on first, as XaoS asked people to do
+ * by hand. */
+static void
+uih_cycling_start (struct uih_context *c)
+{
+    int i;
+    if (uih_cycling_on (c))
+        return;
+    for (i = 0; i < uih_nfilters; i++)
+        if (!strcmp (uih_filters[i]->shortname, "palette") && c->filter[i] == NULL) {
+            uih_enablefilter (c, i);
+            if (uih_cycling_on (c)) {
+                uih_message (c, gettext ("Palette emulator on, for color cycling"));
+                return;
+            }
+        }
+    uih_error (c, gettext ("Initialization of color cycling failed."));
+    uih_message (c, gettext ("Try to enable palette emulation filter"));
+}
+
 static void
 uih_cyclingsw (struct uih_context *c)
 {
@@ -761,8 +830,8 @@ uih_cyclingsw (struct uih_context *c)
     c->cyclingdirection = 1;
     if (c->cycling)
         uih_cycling_off (c);
-    else if (!uih_cycling_on (c))
-        uih_error (c, gettext ("Initialization of color cycling failed.")), uih_message (c, gettext ("Try to enable palette emulation filter"));
+    else
+        uih_cycling_start (c);
 }
 
 static void
@@ -774,8 +843,8 @@ uih_rcyclingsw (struct uih_context *c)
     c->cyclingdirection = -1;
     if (c->cycling)
         uih_cycling_off (c);
-    else if (!uih_cycling_on (c))
-        uih_error (c, gettext ("Initialization of color cycling failed.")), uih_message (c, gettext ("Try to enable palette emulation filter"));
+    else
+        uih_cycling_start (c);
 }
 
 static void
@@ -1088,7 +1157,10 @@ uih_registermenus_i18n (void)
     MENUDIALOG_I ("fractal", NULL, gettext ("Julia seed"), "juliaseed", MENUFLAG_NOMENU | MENUFLAG_INTERRUPT, uih_setjuliaseed, uih_coorddialog);
     MENUNOP_I ("palettemenu", "d", gettext ("Default palette"), "defpalette", 0, uih_mkdefaultpalette);
     MENUNOP_I ("palettemenu", "p", gettext ("Random palette"), "randompalette", 0, uih_menumkpalette);
+    SUBMENU_I ("palettemenu", NULL, gettext ("Named palettes"), "namedpalettes");
+    MENUNOP_I ("palettemenu", "g", gettext ("Next named palette"), "nextpalette", MENUFLAG_NOOPTION | MENUFLAG_NOPLAY, uih_nextnamedpalette);
     MENUCDIALOG_I ("palettemenu", NULL, gettext ("Custom palette"), "palette", 0, uih_palette, uih_getpalettedialog);
+    MENUCDIALOG_I ("palettemenu", NULL, gettext ("Named palette"), "namedpalette", MENUFLAG_NOMENU, uih_namedpalettecmd, uih_getnamedpalettedialog);
     MENUSEPARATOR_I ("palettemenu");
     MENUNOPCB_I ("palettemenu", "y", gettext ("Color cycling"), "cycling", 0, uih_cyclingsw, uih_cyclingselected);
     MENUNOPCB_I ("palettemenu", "Y", gettext ("Reversed color cycling"), "rcycling", MENUFLAG_NOOPTION | MENUFLAG_NOPLAY, uih_rcyclingsw, uih_rcyclingselected);
@@ -1339,6 +1411,8 @@ uih_registermenus (void)
     menu_genernumbered (OUTCOLORING - 2, "moutcoloring", outcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setoutcoloringmode, uih_selectedoutcoloring, "out");
     menu_add (smoothlogitem, NITEMS (smoothlogitem));
 
+    menu_genernumbered (nnamedpalettes, "namedpalettes", namedpalettenames, NULL, MENU_INT, UI | MENUFLAG_RADIO, uih_namedpalettemenu, uih_selectednamedpalette, "npalette");
+
     menu_genernumbered (TCOLOR - 1, "toutcoloring", tcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setouttruecolor, uih_selectedouttcoloring, "outt");
 
     {
@@ -1385,6 +1459,8 @@ uih_unregistermenus (void)
 
     menu_delnumbered (OUTCOLORING - 2, "out");
     menu_delete (smoothlogitem, NITEMS (smoothlogitem));
+
+    menu_delnumbered (nnamedpalettes, "npalette");
 
     menu_delnumbered (TCOLOR - 1, "outt");
     {

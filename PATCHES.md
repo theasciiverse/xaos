@@ -247,6 +247,24 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   `payload` argument, but the GSL versions kept one argument; calling them
   through the two-argument pointer is undefined behaviour, and GCC 14
   refuses it. They take (and ignore) the payload now.
+- **Named palettes.** Fractal, Palette, Named palettes: Ember, Ice,
+  Nebula, Ocean, Gold, Forest, Sunset, Magma and Viridis, nine gradients
+  picked by hand beside the random ones, each drawn beside its name in the
+  menu. Each is a closed loop of colour stops through a Catmull-Rom
+  spline, repeated about every 32 palette entries, so plain iteration
+  colouring shows the whole gradient at any iteration count, and colour
+  cycling has no seam (Magma and Viridis, matplotlib's perceptual maps, go
+  up and back down). Next named palette is key g (free: the capitals are
+  formula keys). Position files and animations save them as
+  `(namedpalette 'ember 0)`, a new command, so `(palette ...)` keeps its
+  meaning and old files load as before. `src/filter/palette.c`
+  (`mknamedpalette`), `uih_namedpalette`; New (`initstate`) now forgets a
+  random or named palette when it saves, where it used to write the old
+  one again. Help: Named palettes, in Palette's help.
+- **Colour cycling works on a true-colour picture.** y and Y gave
+  "Initialization of color cycling failed. Try to enable palette emulation
+  filter", which is every picture here (notcurses draws in true colour);
+  they now switch the palette emulator on and start cycling.
 
 ## Build
 

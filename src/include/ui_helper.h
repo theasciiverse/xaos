@@ -173,7 +173,8 @@ extern "C"
         int dirty;              /*1 if image is inexact */
         int inanimation;        /*1 if uih_update wants to be called soon */
         int fastanimation;      /*1 if animation needs to be fast */
-        int palettetype, paletteseed;   /*0 for default palette,1,2 for random */
+        int palettetype, paletteseed;   /*0 for default palette,1,2 for random,
+                                           UIH_NAMEDPALETTE+n for named palette n */
         int clearscreen;        /*1 when ui want to clear screen */
         int indofractal;        /*1 when caluclation is in the process */
         int xtextpos, ytextpos; /*positioning of text */
@@ -366,6 +367,8 @@ extern "C"
 /*palette functions */
     void uih_mkdefaultpalette (uih_context * c);
     void uih_mkpalette (uih_context * c);
+#define UIH_NAMEDPALETTE 100
+    void uih_namedpalette (uih_context * c, int n, int shift);
     void uih_savepalette (uih_context * c);
     void uih_restorepalette (uih_context * c);
     void uih_loadpalette (uih_context * c, struct palette *palette);

@@ -1682,6 +1682,34 @@ uih_mkpalette (uih_context * c)
     uih_cycling_continue (c);
 }
 
+/* Named palette n (namedpalettenames in filter/palette.c), shifted by
+ * shift entries, as the namedpalette command in position files says. */
+void
+uih_namedpalette (uih_context * c, int n, int shift)
+{
+    char str[40];
+    if (c->zengine->fractalc->palette == NULL)
+        return;
+    if (n < 0 || n >= nnamedpalettes)
+        n = 0;
+    uih_cycling_stop (c);
+    if (mknamedpalette (c->zengine->fractalc->palette, n) != 0) {
+        uih_newimage (c);
+    }
+    if (shiftpalette (c->zengine->fractalc->palette, shift)) {
+        uih_newimage (c);
+    }
+    uih_palettechg (c);
+    c->paletteshift = shift;
+    c->manualpaletteshift = 0;
+    c->palettechanged = 1;
+    c->palettetype = UIH_NAMEDPALETTE + n;
+    uih_finishpalette (c);
+    uih_cycling_continue (c);
+    sprintf (str, "npalette%i", n);
+    uih_updatemenus (c, str);
+}
+
 /*Basic inicialization routines */
 
 static void
@@ -2184,6 +2212,10 @@ uih_initstate (struct uih_context *uih)
         uih->playc->morphlinetimes[0] = 0;
         uih->playc->morphlinetimes[1] = 0;
     }
+    uih->palettetype = 0;
+    uih->paletteshift = 0;
+    uih->manualpaletteshift = 0;
+    uih->palettechanged = 1;
     if (mkdefaultpalette (uih->zengine->fractalc->palette) != 0 || uih->recalculatemode || uih->fcontext->version != ver) {
         uih_newimage (uih);
     }
