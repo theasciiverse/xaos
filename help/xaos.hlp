@@ -2032,6 +2032,12 @@ following integers:
 <dt>10
 <dd>Truecolor. To set exact parameters for truecolor coloring use the
 <a tcolor><tt>tcolor</tt></a> command.
+<dt>11
+<dd><a orbittraps>point trap</a>
+<dt>12
+<dd><a orbittraps>cross trap</a>
+<dt>13
+<dd><a stripeaverage>stripe average</a>
 </dl>
 <p>
 <emph>Available as</emph>: command line option, command
@@ -2092,11 +2098,17 @@ integers:
 <dd>smooth log
 <dt>12
 <dd><a litrelief>lit relief</a>
+<dt>13
+<dd><a orbittraps>point trap</a>
+<dt>14
+<dd><a orbittraps>cross trap</a>
+<dt>15
+<dd><a stripeaverage>stripe average</a>
 </dl>
 <p>
 <emph>Available as</emph>: command line option, command
 
-<node litrelief, outcoloring, tcolor, fractal>
+<node litrelief, outcoloring, orbittraps, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %litrelief out12
 <head>Lit relief</head>
@@ -2118,7 +2130,49 @@ color from the first stretch of the palette, which in the
 <p>
 <emph>Available as</emph>: menu item (Outcoloring mode, Lit relief), command line option, command
 
-<node tcolor, litrelief, , fractal>
+<node orbittraps, litrelief, stripeaverage, fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%orbittraps out13 out14 in11 in12
+<head>Orbit traps</head>
+<p><emph>Syntax</emph>:(outcoloring 13), (outcoloring 14), (incoloring 11), (incoloring 12)
+<p>
+Every orbit wanders before it escapes or settles, and an orbit trap
+remembers how close it came to a snare: with the <emph>point trap</emph> the
+snare is the point 0, with the <emph>cross trap</emph> it is the two axes.
+Points whose orbits brushed past the trap light up, so the point trap scatters
+glowing eyes through the bulbs and along the spirals, and the cross trap
+grows long stalks and feathers out of the set.
+<p>
+The color goes round the palette as the closest distance shrinks tenfold and
+tenfold again, so the bands get finer the nearer an orbit came. The traps work
+for every formula, outside the set (outside coloring 13 and 14) and inside it
+(inside coloring 11 and 12), where the orbits never leave and the bulbs fill
+with rings.
+<p>
+<emph>Available as</emph>: menu item (Outcoloring mode and Incoloring mode,
+Point trap and Cross trap), command line option, command
+
+<node stripeaverage, orbittraps, tcolor, fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%stripeaverage out15 in13
+<head>Stripe average</head>
+<p><emph>Syntax</emph>:(outcoloring 15), (incoloring 13)
+<p>
+Brush strokes. Each point of an orbit adds a stripe that depends on its
+direction from 0, and the color is the average of them all, so the outside of
+the set fills with long flowing hair that combs itself into the spirals, like
+paint dragged across a canvas. Outside the set the last stroke is blended in by
+how far the orbit had gone past the escape radius, so the strokes run smoothly
+without steps. This is Jussi Härkönen's stripe average coloring
+(2007).
+<p>
+It works for every formula, outside the set (outside coloring 15) and inside it
+(inside coloring 13), where the settled orbits paint the bulbs in fans.
+<p>
+<emph>Available as</emph>: menu item (Outcoloring mode and Incoloring mode,
+Stripe average), command line option, command
+
+<node tcolor, stripeaverage, , fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %tcolor intcoloring outtcoloring tincoloring toucoloring int0 int1 int2 int3 int4 int5 int6 int7 int8 int9 int10 int11 outt0 outt1 outt2 outt3 outt4 outt5 outt6 outt7 outt8 outt9 outt10 outt11
 <head>Truecolor coloring mode</head>

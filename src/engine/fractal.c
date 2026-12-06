@@ -121,11 +121,13 @@ combine_methods (void)
 #endif
     int angle = (int) cfractalc.angle;
     /* the modes from 12 out and 11 in (lookshlp.c) have no entries in the
-       formulas' tables: lit relief's light breaks every mirror */
+       formulas' tables: lit relief's light and the stripes' angles break the mirrors */
     static const struct symmetryinfo nosymmetry = { INT_MAX, INT_MAX, 0, NULL };
     const struct symmetryinfo *s1 = cfractalc.currentformula->out + cfractalc.coloringmode, *s2 = cfractalc.currentformula->in + cfractalc.incoloringmode;
     if (cfractalc.coloringmode >= 12)
         s1 = &nosymmetry;
+    if (cfractalc.incoloringmode >= 11)
+        s2 = &nosymmetry;
     if (angle < 0) {
         angle = 360 - ((-angle) % 360);
     } else

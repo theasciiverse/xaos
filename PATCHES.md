@@ -281,6 +281,23 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   `formulas.c`; `looks_calculate` gives `set_fractalc` the loop. Mode
   numbers past the end are clamped to the last one (they went one over).
   Help: Lit relief, after Outside coloring mode.
+- **Orbit traps and stripe average, new outside and inside colouring
+  modes** (Outcoloring mode and Incoloring mode, after a line: Point trap,
+  Cross trap, Stripe average). The point trap colours by how close the
+  orbit came to 0, the cross trap by how close it came to the axes (both
+  on a log scale, so the bands get finer towards the trap); the stripe
+  average is Jussi Härkönen's (2007): the mean of 0.5 + 0.5 sin(5 arg z)
+  over the orbit, blended between the means with and without the last
+  point by how far it went past the escape radius, the orbit followed on
+  to |z|^2 = 1e10 for that. Outside modes 13, 14 and 15, inside 11, 12
+  and 13, all after the existing numbers, so saved files keep their
+  meaning. They work for every formula: `docalc.c` makes one more loop
+  per formula (`ORBIT`, e.g. `mand_orbit`) from the formula's own
+  iteration, handing each point to `orbit_step`, and colours the modes
+  XaoS had exactly as before when only one side uses ours. Inside, with
+  the old modes, an orbit found periodic stops early, as the periodicity
+  check would. No symmetry for the new modes. Help: Orbit traps and
+  Stripe average, after Lit relief.
 
 ## Build
 

@@ -29,8 +29,8 @@ extern "C"
 
 #include "config.h"
 #include "fconfig.h"
-#define INCOLORING 11
-#define OUTCOLORING 13
+#define INCOLORING 14
+#define OUTCOLORING 16
 #define TCOLOR 15
 
     typedef struct

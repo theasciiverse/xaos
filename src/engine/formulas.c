@@ -89,6 +89,9 @@ const char *const incolorname[] = {
     "atan(real*imag*creal*cimag)",
     "squares",
     "True-color",
+    "point trap",               /* 11 on: Asciiverse's, in lookshlp.c and looks.c */
+    "cross trap",
+    "stripe average",
     NULL
 };
 
@@ -106,6 +109,9 @@ const char *const outcolorname[] = {
     "True-color",
     "smooth log",               /* after True-color, so files keep their numbers */
     "lit relief",               /* 12 on: Asciiverse's, in lookshlp.c and looks.c */
+    "point trap",
+    "cross trap",
+    "stripe average",
     NULL
 };
 
@@ -690,6 +696,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC smand_calc
 #define SPERI smand_peri
 #define CALC mand_calc
+#define ORBIT mand_orbit
 #define PERI mand_peri
 #define JULIA mand_julia
 #define RANGE 2
@@ -712,6 +719,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC smand3_calc
 #define SPERI smand3_peri
 #define CALC mand3_calc
+#define ORBIT mand3_orbit
 #define PERI mand3_peri
 #define JULIA mand3_julia
 #define RANGE 2
@@ -744,6 +752,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 			iter = cfractalc.maxiter - iter + 1; \
 	}
 #define CALC magnet_calc
+#define ORBIT magnet_orbit
 #define PERI magnet_peri
 #define SCALC smagnet_calc
 #define SPERI smagnet_peri
@@ -789,6 +798,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 			iter = cfractalc.maxiter - iter + 1; \
 	}
 #define CALC magnet2_calc
+#define ORBIT magnet2_orbit
 #define PERI magnet2_peri
 #define SCALC smagnet2_calc
 #define SPERI smagnet2_peri
@@ -813,6 +823,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC smand4_calc
 #define SPERI smand4_peri
 #define CALC mand4_calc
+#define ORBIT mand4_orbit
 #define PERI mand4_peri
 #define JULIA mand4_julia
 #define RANGE 2
@@ -832,6 +843,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC smand5_calc
 #define SPERI smand5_peri
 #define CALC mand5_calc
+#define ORBIT mand5_orbit
 #define PERI mand5_peri
 #define JULIA mand5_julia
 #define RANGE 2
@@ -852,6 +864,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC smand6_calc
 #define SPERI smand6_peri
 #define CALC mand6_calc
+#define ORBIT mand6_orbit
 #define PERI mand6_peri
 #define JULIA mand6_julia
 #define RANGE 2
@@ -872,6 +885,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC smand9_calc
 #define SPERI smand9_peri
 #define CALC mand9_calc
+#define ORBIT mand9_orbit
 #define PERI mand9_peri
 #define JULIA mand9_julia
 #define RANGE 2
@@ -891,6 +905,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC strice_calc
 #define SPERI strice_peri
 #define CALC trice_calc
+#define ORBIT trice_orbit
 #define PERI trice_peri
 #define RANGE 2
 #define RPIP
@@ -916,6 +931,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC scatseye_calc
 #define SPERI scatseye_peri
 #define CALC catseye_calc
+#define ORBIT catseye_orbit
 #define PERI catseye_peri
 #define RANGE 2
 #define RPIP
@@ -932,6 +948,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC smbar_calc
 #define SPERI smbar_peri
 #define CALC mbar_calc
+#define ORBIT mbar_orbit
 #define PERI mbar_peri
 #define JULIA mbar_julia
 #define RANGE 2
@@ -953,6 +970,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC smlambda_calc
 #define SPERI smlambda_peri
 #define CALC mlambda_calc
+#define ORBIT mlambda_orbit
 #define PERI mlambda_peri
 #define RANGE 2
 #define RPIP
@@ -972,6 +990,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SMOOTH
 #define SCALC smanowar_calc
 #define CALC manowar_calc
+#define ORBIT manowar_orbit
 #define RANGE 2
 #define RPIP
 #include "docalc.c"
@@ -989,6 +1008,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SMOOTH
 #define SCALC sspider_calc
 #define CALC spider_calc
+#define ORBIT spider_orbit
 #define RANGE 2
 #define RPIP
 #include "docalc.c"
@@ -1004,6 +1024,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	if((pim*zre-pre*zim)>pim)zre=zre-1; \
 	if(zim>pim){zim=zim-pim;zre=zre-pre;}
 #define CALC sier_calc
+#define ORBIT sier_orbit
 #define RANGE 2
 #define RPIP
 #include "docalc.c"
@@ -1019,6 +1040,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	if((pim*zre-pre*zim)>pim*0.6180339)zre=zre-0.6180339; \
 	if(zim>pim*0.6180339){zim=zim-pim*0.6180339;zre=zre-pre*0.6180339;}
 #define CALC goldsier_calc
+#define ORBIT goldsier_orbit
 #define RANGE 2
 #define RPIP
 #include "docalc.c"
@@ -1035,6 +1057,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	if((zim-1)*(zim-1)+(zre+1.7320508)*(zre+1.7320508)<1){zim=zim-1;zre=zre+1.7320508;} \
 	if((zim+1)*(zim+1)+(zre+1.7320508)*(zre+1.7320508)<1){zim=zim+1;zre=zre+1.7320508;}
 #define CALC circle7_calc
+#define ORBIT circle7_orbit
 #define RANGE 2
 #define RPIP
 #include "docalc.c"
@@ -1057,6 +1080,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	rp = zre * zre; \
 	ip = zim * zim;
 #define CALC symbarn_calc
+#define ORBIT symbarn_orbit
 #define JULIA symbarn_julia
 #define RANGE 2
 #define RPIP
@@ -1076,6 +1100,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	if(zre>2*pre)zre=zre-2*pre;else if(zre>pre)zre=zre-pre; \
 	if(zim>2*pim)zim=zim-2*pim;else if(zim>pim)zim=zim-pim;
 #define CALC carpet_calc
+#define ORBIT carpet_orbit
 #define RANGE 2
 #define RPIP
 #include "docalc.c"
@@ -1094,6 +1119,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	if(zre>3*pre)zre=zre-3*pre;else if(zre>2*pre)zre=zre-2*pre;else if(zre>pre)zre=zre-pre; \
 	if(zim>3*pim)zim=zim-3*pim;else if(zim>2*pim)zim=zim-2*pim;else if(zim>pim)zim=zim-pim;
 #define CALC carpet4_calc
+#define ORBIT carpet4_orbit
 #define RANGE 2
 #define RPIP
 #include "docalc.c"
@@ -1125,6 +1151,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 		} \
 	}
 #define CALC koch_calc
+#define ORBIT koch_orbit
 #define RANGE 2
 #define RPIP
 #include "docalc.c"
@@ -1138,6 +1165,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	zim1=-1.5+1.5*zim-0.866*zre; \
 	zre=zre1; zim=zim1;
 #define CALC hornflake_calc
+#define ORBIT hornflake_orbit
 #define RANGE 2
 #define RPIP
 #include "docalc.c"
@@ -1158,6 +1186,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SMOOTH
 #define SCALC sbarnsley1_calc
 #define CALC barnsley1_calc
+#define ORBIT barnsley1_orbit
 #define JULIA barnsley1_julia
 #define RANGE 2
 #define RPIP
@@ -1178,6 +1207,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SMOOTH
 #define SCALC sbarnsley2_calc
 #define CALC barnsley2_calc
+#define ORBIT barnsley2_orbit
 #define JULIA barnsley2_julia
 #define RANGE 2
 #define RPIP
@@ -1198,6 +1228,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SMOOTH
 #define SCALC sbarnsley3_calc
 #define CALC barnsley3_calc
+#define ORBIT barnsley3_orbit
 #define JULIA barnsley3_julia
 #define RANGE 2
 #define RPIP
@@ -1221,6 +1252,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	zim1 -= zim; \
 	n = zre1 * zre1 + zim1 * zim1;
 #define CALC newton_calc
+#define ORBIT newton_orbit
 #include "docalc.c"
 
 
@@ -1240,6 +1272,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
     zim1 -= zim; \
     n = zre1 * zre1 + zim1 * zim1;
 #define CALC newton4_calc
+#define ORBIT newton4_orbit
 #include "docalc.c"
 
 
@@ -1260,6 +1293,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define SCALC sphoenix_calc
 #define SPERI sphoenix_peri
 #define CALC phoenix_calc
+#define ORBIT phoenix_orbit
 #define PERI phoenix_peri
 #define RPIP
 #include "docalc.c"
@@ -1276,6 +1310,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	zpr = rp1 + pre; \
 	zpm = ip1 + pim;
 #define CALC octo_calc
+#define ORBIT octo_orbit
 #define SCALC socto_calc
 #define SMOOTH
 #define CUSTOMSAVEZMAG szmag=zpr*zpr+zpm*zpm
@@ -1297,6 +1332,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	rp=zre*zre; \
 	ip=zim*zim;
 #define CALC beryl_calc
+#define ORBIT beryl_orbit
 #define PERI beryl_peri
 #define RANGE 2
 #define RPIP
@@ -1356,6 +1392,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 	    zre = zre - 1; \
 	}
 #define CALC clock_calc
+#define ORBIT clock_orbit
 #define RANGE 2
 #include "docalc.c"
 
@@ -1375,6 +1412,7 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define BTEST less_than_4(zre*zre+zim*zim)
  //less_than_4(rp+ip)
 #define CALC sffe_calc
+#define ORBIT sffe_orbit
 #define JULIA sffe_julia
 //#define SCALC ssffe_calc
 //#define SMOOTH

@@ -1336,7 +1336,23 @@ static const menuitem smoothlogitem[] = {
 static const menuitem looksoutitems[] = {
     {"moutcoloring", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
     {"moutcoloring", NULL, "Lit relief", "out12", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
-     (void (*)(void)) uih_setoutcoloringmode, 12, NULL, (int (*)(void)) uih_selectedoutcoloring, NULL},
+     (void (*)(void)) uih_setoutcoloringmode, 12, NULL, (int (*)(void)) uih_selectedoutcoloring, NULL},    {"moutcoloring", NULL, "Point trap", "out13", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_setoutcoloringmode, 13, NULL, (int (*)(void)) uih_selectedoutcoloring, NULL},
+    {"moutcoloring", NULL, "Cross trap", "out14", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_setoutcoloringmode, 14, NULL, (int (*)(void)) uih_selectedoutcoloring, NULL},
+    {"moutcoloring", NULL, "Stripe average", "out15", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_setoutcoloringmode, 15, NULL, (int (*)(void)) uih_selectedoutcoloring, NULL},
+};
+
+/* and the inside ones, 11 on */
+static const menuitem looksinitems[] = {
+    {"mincoloring", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
+    {"mincoloring", NULL, "Point trap", "in11", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_setincoloringmode, 11, NULL, (int (*)(void)) uih_selectedincoloring, NULL},
+    {"mincoloring", NULL, "Cross trap", "in12", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_setincoloringmode, 12, NULL, (int (*)(void)) uih_selectedincoloring, NULL},
+    {"mincoloring", NULL, "Stripe average", "in13", MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT,
+     (void (*)(void)) uih_setincoloringmode, 13, NULL, (int (*)(void)) uih_selectedincoloring, NULL},
 };
 
 static void
@@ -1411,7 +1427,7 @@ uih_registermenus (void)
     }
     menu_add (item, nformulas);
 
-    menu_genernumbered (INCOLORING - 1, "mincoloring", incolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setincoloringmode, uih_selectedincoloring, "in");
+    menu_genernumbered (10, "mincoloring", incolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setincoloringmode, uih_selectedincoloring, "in");
 
     menu_genernumbered (TCOLOR - 1, "tincoloring", tcolorname, NULL, MENU_INT, UI | MENUFLAG_RADIO | MENUFLAG_INTERRUPT, uih_setintruecolor, uih_selectedintcoloring, "int");
 
@@ -1450,6 +1466,7 @@ uih_registermenus (void)
 
     menu_add (menuitems2, NITEMS (menuitems2));
     menu_add (looksoutitems, NITEMS (looksoutitems));
+    menu_add (looksinitems, NITEMS (looksinitems));
 }
 
 void
@@ -1462,7 +1479,8 @@ uih_unregistermenus (void)
     menu_delete (formulaitems, nformulas);
     free (formulaitems);
 
-    menu_delnumbered (INCOLORING - 1, "in");
+    menu_delnumbered (10, "in");
+    menu_delete (looksinitems, NITEMS (looksinitems));
 
     menu_delnumbered (TCOLOR - 1, "int");
 

@@ -171,6 +171,62 @@ relief_setup (void)
     return relief_kind != RELIEF_NONE;
 }
 
+/* ---- orbit traps, stripe average and period ----------------------------
+ *
+ * These need only the orbit, so every formula has a loop for them, made by
+ * docalc.c from the formula's own iteration (ORBIT), found here by the
+ * formula's usual loop. */
+
+static const struct
+{
+    iterationfunc calc, orbit;
+} orbitloops[] = {
+    {mand_calc, mand_orbit},
+    {mand3_calc, mand3_orbit},
+    {magnet_calc, magnet_orbit},
+    {magnet2_calc, magnet2_orbit},
+    {mand4_calc, mand4_orbit},
+    {mand5_calc, mand5_orbit},
+    {mand6_calc, mand6_orbit},
+    {mand9_calc, mand9_orbit},
+    {trice_calc, trice_orbit},
+    {catseye_calc, catseye_orbit},
+    {mbar_calc, mbar_orbit},
+    {mlambda_calc, mlambda_orbit},
+    {manowar_calc, manowar_orbit},
+    {spider_calc, spider_orbit},
+    {sier_calc, sier_orbit},
+    {goldsier_calc, goldsier_orbit},
+    {circle7_calc, circle7_orbit},
+    {symbarn_calc, symbarn_orbit},
+    {carpet_calc, carpet_orbit},
+    {carpet4_calc, carpet4_orbit},
+    {koch_calc, koch_orbit},
+    {hornflake_calc, hornflake_orbit},
+    {barnsley1_calc, barnsley1_orbit},
+    {barnsley2_calc, barnsley2_orbit},
+    {barnsley3_calc, barnsley3_orbit},
+    {newton_calc, newton_orbit},
+    {newton4_calc, newton4_orbit},
+    {phoenix_calc, phoenix_orbit},
+    {octo_calc, octo_orbit},
+    {beryl_calc, beryl_orbit},
+    {clock_calc, clock_orbit},
+#ifdef SFFE_USING
+    {sffe_calc, sffe_orbit},
+#endif
+};
+
+static iterationfunc
+orbit_loop (void)
+{
+    unsigned int i;
+    for (i = 0; i < sizeof (orbitloops) / sizeof (orbitloops[0]); i++)
+        if (orbitloops[i].calc == cformula.calculate)
+            return orbitloops[i].orbit;
+    return NULL;
+}
+
 /* 1 when lit relief can be drawn for formula f */
 int
 looks_relief_available (const struct formula *f)
@@ -190,19 +246,38 @@ looks_relief_available (const struct formula *f)
 iterationfunc
 looks_calculate (void)
 {
+    int in = cfractalc.incoloringmode, out;
     looks_track = 0;
     if (cfractalc.coloringmode == OUT_RELIEF && !relief_setup ())
         cfractalc.coloringmode = 9;
-    if (cfractalc.coloringmode != OUT_RELIEF)
+    out = cfractalc.coloringmode;
+    if (out < OUT_RELIEF && in < IN_POINTTRAP)
         return NULL;
-    if (cfractalc.incoloringmode == 0 && cfractalc.periodicity)
-        looks_track |= TRACK_PERIOD;
-    {
+    if (in == 0 && cfractalc.periodicity)
+        looks_track |= TRACK_PERIOD;        /* inside is black: stop early */
+    if (out == OUT_POINTTRAP || in == IN_POINTTRAP)
+        looks_track |= TRACK_POINT;
+    if (out == OUT_CROSSTRAP || in == IN_CROSSTRAP)
+        looks_track |= TRACK_CROSS;
+    if (out == OUT_STRIPE || in == IN_STRIPE)
+        looks_track |= TRACK_STRIPE;
+    if (out == OUT_RELIEF) {
         /* the light from the upper left of the screen, in the fractal's
            coordinates (turned back with the picture's rotation) */
         number_t x = -0.70710678118654752, y = -0.70710678118654752;
         rotateback (cfractalc, x, y);
         light_re = x, light_im = y;
+        return relief_calc;
     }
-    return relief_calc;
+    {
+        iterationfunc f = orbit_loop ();
+        if (f == NULL) {
+            /* no loop of ours for this formula: the plainest modes */
+            if (out >= OUT_RELIEF)
+                cfractalc.coloringmode = 0;
+            if (in >= IN_POINTTRAP)
+                cfractalc.incoloringmode = 0;
+        }
+        return f;
+    }
 }
