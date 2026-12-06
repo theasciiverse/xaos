@@ -2182,6 +2182,25 @@ uih_setformula (uih_context * c, int num)
     uih_updatemenus (c, c->fcontext->currentformula->shortname);
 }
 
+/* The look XaoS starts with, and File, New: the Ember palette and smooth
+ * outside coloring, so the first picture glows instead of standing in
+ * steps.  (initstate), which files begin with, keeps XaoS's own defaults
+ * (default palette, iteration bands), so tutorials and examples look as
+ * they always did. */
+void
+uih_startlook (struct uih_context *uih)
+{
+    uih_namedpalette (uih, 0, 0);
+    uih_setoutcoloringmode (uih, 9);
+}
+
+void
+uih_newstate (struct uih_context *uih)
+{
+    uih_initstate (uih);
+    uih_startlook (uih);
+}
+
 void
 uih_initstate (struct uih_context *uih)
 {

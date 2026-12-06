@@ -1486,6 +1486,7 @@ ui_init (int argc, char **argv)
     }
 #endif
     /*uih_constantframetime(uih,1000000/20); */
+    uih_startlook (uih);         /* before the configuration and the command line, which may change it */
     driver->print (0, textheight1 * 6, "Reading configuration file");
     {
         xio_file f = xio_ropen (configfile);    /*load the configuration file */

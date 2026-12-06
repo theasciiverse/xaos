@@ -322,6 +322,19 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   Antialiasing; View now has Smooth edges beside Renderer, a checkbox for
   the same filter, with a message when switched. The help said four
   values for every picture; it now says what the filter does, and where.
+- **XaoS starts glowing.** The first picture used the default palette
+  and plain iteration colouring, flat steps of purple. XaoS now starts,
+  and File, New starts again, with the Ember palette and smooth outside
+  colouring (`uih_startlook`, before the configuration file and the
+  command line, so both can change it). `(initstate)`, which every
+  example and tutorial begins with (the tutorials through `head.xhf`),
+  keeps the classic defaults, so they look as they were made: all 36
+  tutorials render frame for frame as in v3.7-av.6 (sampled at 2 frames
+  a second), and 172 of the 173 example positions to the pixel. The
+  173rd, Hubicka's `spiral.xpf`, says `(cycling #t)`, which used to fail
+  on true colour and stop the render; it now cycles, as written. New is
+  a menu item of its own (`new`); Reset to defaults (`initstate`) stays a
+  command. Help: in Reset to defaults.
 
 ## Build
 

@@ -369,6 +369,8 @@ extern "C"
     void uih_mkpalette (uih_context * c);
 #define UIH_NAMEDPALETTE 100
     void uih_namedpalette (uih_context * c, int n, int shift);
+    void uih_startlook (struct uih_context *uih);
+    void uih_newstate (struct uih_context *uih);
     void uih_savepalette (uih_context * c);
     void uih_restorepalette (uih_context * c);
     void uih_loadpalette (uih_context * c, struct palette *palette);

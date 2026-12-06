@@ -1919,7 +1919,7 @@ don't forget to disable it later.
 
 <node initstate, uiview, plane, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%initstate
+%initstate new
 <head>Reset to defaults</head>
 <p><emph>Syntax</emph>:(initstate)
 <p>
@@ -1927,6 +1927,13 @@ This function resets most of XaoS's values to their defaults. It is useful when
 you get lost and want to start from the beginning. It should also be used
 as the first command of every animation file, to ensure that the file is always
 played with the same settings in effect.
+<p>
+XaoS itself starts, and File, <emph>New</emph> starts again, with the
+<a namedpalettes>Ember</a> palette and <a outcoloring>smooth</a> outside
+coloring, so the first picture glows. <tt>(initstate)</tt> keeps the classic
+defaults, the default palette and plain iteration bands, so files and
+tutorials look as they were made; the classic look is also
+<a defpalette>Default palette</a> and Outcoloring mode, <emph>iter</emph>.
 <p>
 <emph>Available as</emph>: menu item, command line option, command
 
