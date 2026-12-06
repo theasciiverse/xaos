@@ -1757,6 +1757,25 @@ uih_setmaxiter (uih_context * c, int maxiter)
     }
 }
 
+/* Morphing power's exponent, in tenths from MPOWERMIN to MPOWERMAX; the
+ * picture is recalculated only when Morphing power is showing */
+void
+uih_setmpower (uih_context * c, number_t d)
+{
+    if (!(d >= MPOWERMIN))      /* NaN too */
+        d = MPOWERMIN;
+    if (d > MPOWERMAX)
+        d = MPOWERMAX;
+    d = floor (d * 10 + 0.5) / 10;
+    if (c->fcontext->mpower != d) {
+        c->fcontext->mpower = d;
+        if (!strcmp (c->fcontext->currentformula->shortname, "morph")) {
+            c->fcontext->version++;
+            uih_newimage (c);
+        }
+    }
+}
+
 /* The Lyapunov fractal's sequence: A and B (either case), at most LYAPMAX */
 void
 uih_setlyapseq (uih_context * c, const char *seq)
@@ -2255,6 +2274,7 @@ uih_initstate (struct uih_context *uih)
     uih_setmaxiter (uih, 170);
     uih_setbailout (uih, 4);
     uih_setlyapseq (uih, LYAPDEFAULT);
+    uih_setmpower (uih, MPOWERDEFAULT);
     uih_setincoloringmode (uih, 0);
     uih_setoutcoloringmode (uih, 0);
     uih_setcycling (uih, 30);

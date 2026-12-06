@@ -392,6 +392,8 @@ uih_saveframe (struct uih_context *uih)
         /* the parameters of Asciiverse's formulas, when one of them is shown */
         if (!strcmp (uih->fcontext->currentformula->shortname, "lyapunov") && strcmp (s->fcontext->lyapseq, uih->fcontext->lyapseq))
             save_stringc (uih, "lyapseq", uih->fcontext->lyapseq), strcpy (s->fcontext->lyapseq, uih->fcontext->lyapseq);
+        if (!strcmp (uih->fcontext->currentformula->shortname, "morph") && s->fcontext->mpower != uih->fcontext->mpower)
+            save_floatc (uih, "morphpower", uih->fcontext->mpower), s->fcontext->mpower = uih->fcontext->mpower;
         if (s->mode >= UIH_SAVEALL)
             save_intc (uih, "letterspersec", uih->letterspersec);
         if (s->mode > UIH_SAVEPOS) {

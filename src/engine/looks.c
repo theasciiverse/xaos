@@ -22,6 +22,7 @@
 #define RELIEF_CELTIC 6
 #define RELIEF_BUFFALO 7
 #define RELIEF_PERPSHIP 8
+#define RELIEF_MORPH 9           /* z^d + c, d real (cfractalc.mpower) */
 static int relief_kind, relief_power;
 
 #define RELIEF_FAR 1e10         /* |z|^2 to go on to after escaping, for clean normals */
@@ -60,6 +61,21 @@ static int relief_kind, relief_power;
                 dre = t; \
                 zre = wr * pre - zim * pim; \
                 zim = wr * pim + zim * pre; \
+            } \
+            break; \
+        case RELIEF_MORPH: \
+            { \
+                /* z^(d-1) in polar form, then as for z^n */ \
+                number_t d = cfractalc.mpower, rr, an, pr, pi, t; \
+                rr = pow (zre * zre + zim * zim, (d - 1) * 0.5); \
+                an = atan2 (zim, zre) * (d - 1); \
+                pr = rr * cos (an), pi = rr * sin (an); \
+                t = d * (pr * dre - pi * dim) + m; \
+                dim = d * (pr * dim + pi * dre); \
+                dre = t; \
+                t = pr * zre - pi * zim + pre; \
+                zim = pr * zim + pi * zre + pim; \
+                zre = t; \
             } \
             break; \
         default:                /* RELIEF_BARNSLEY3 */ \
@@ -151,7 +167,7 @@ REGISTERS (3)
         pos = (int) (((cfractalc.maxiter - iter) + frac) * 256);
         /* on, away from the bailout, for a clean direction; not for the
            first two Barnsleys, whose two halves would scatter it */
-        for (k = 0; (relief_kind == RELIEF_POWER || relief_kind == RELIEF_BARNSLEY3) && k < RELIEF_EXTRA && mag < RELIEF_FAR; k++) {
+        for (k = 0; (relief_kind == RELIEF_POWER || relief_kind == RELIEF_BARNSLEY3 || relief_kind == RELIEF_MORPH) && k < RELIEF_EXTRA && mag < RELIEF_FAR; k++) {
             RELIEF_STEP (zre, zim, dre, dim, pre, pim, m);
             mag = zre * zre + zim * zim;
         }
@@ -276,6 +292,8 @@ relief_setup (void)
         relief_kind = RELIEF_BARNSLEY2;
     else if (cformula.calculate == barnsley3_calc)
         relief_kind = RELIEF_BARNSLEY3;
+    else if (cformula.calculate == morph_calc)
+        relief_kind = RELIEF_MORPH;
     else if (cformula.calculate == ship_calc)
         relief_kind = RELIEF_SHIP;
     else if (cformula.calculate == celtic_calc)
@@ -333,6 +351,7 @@ static const struct
     {buffalo_calc, buffalo_orbit},
     {perpship_calc, perpship_orbit},
     {nova_calc, nova_orbit},
+    {morph_calc, morph_orbit},
 #ifdef SFFE_USING
     {sffe_calc, sffe_orbit},
 #endif
@@ -390,7 +409,7 @@ looks_calculate (void)
         number_t x = -0.70710678118654752, y = -0.70710678118654752;
         rotateback (cfractalc, x, y);
         light_re = x, light_im = y;
-        return relief_kind >= RELIEF_SHIP ? relief_jac_calc : relief_calc;
+        return relief_kind >= RELIEF_SHIP && relief_kind <= RELIEF_PERPSHIP ? relief_jac_calc : relief_calc;
     }
     {
         iterationfunc f = orbit_loop ();

@@ -87,7 +87,7 @@ const char *const uih_colornames[] = {
 static menudialog menudialogs_i18n[MAX_MENUDIALOGS_I18N];
 //static int no_menudialogs_i18n;
 
-static menudialog *uih_perturbationdialog, *uih_juliadialog, *uih_smoothmorphdialog, *uih_renderdialog, *uih_viewdialog, *uih_linedialog, *uih_colordialog, *uih_rotationdialog, *uih_lettersdialog, *uih_iterdialog, *dtextparam, *dcommand, *loaddialog, *playdialog, *saveimgdialog, *saveposdialog, *uih_formuladialog, *uih_plviewdialog, *uih_coorddialog, *uih_angledialog, *uih_autorotatedialog, *uih_fastrotatedialog, *uih_filterdialog, *uih_shiftdialog, *uih_speeddialog, *printdialog, *uih_bailoutdialog, *saveanimdialog, *uih_juliamodedialog, *uih_textposdialog, *uih_fastmodedialog, *uih_timedialog, *uih_numdialog, *uih_fpdialog, *palettedialog, *uih_cyclingdialog, *uih_namedpalettedialog, *uih_lyapuidialog, *uih_lyapdialog
+static menudialog *uih_perturbationdialog, *uih_juliadialog, *uih_smoothmorphdialog, *uih_renderdialog, *uih_viewdialog, *uih_linedialog, *uih_colordialog, *uih_rotationdialog, *uih_lettersdialog, *uih_iterdialog, *dtextparam, *dcommand, *loaddialog, *playdialog, *saveimgdialog, *saveposdialog, *uih_formuladialog, *uih_plviewdialog, *uih_coorddialog, *uih_angledialog, *uih_autorotatedialog, *uih_fastrotatedialog, *uih_filterdialog, *uih_shiftdialog, *uih_speeddialog, *printdialog, *uih_bailoutdialog, *saveanimdialog, *uih_juliamodedialog, *uih_textposdialog, *uih_fastmodedialog, *uih_timedialog, *uih_numdialog, *uih_fpdialog, *palettedialog, *uih_cyclingdialog, *uih_namedpalettedialog, *uih_lyapuidialog, *uih_lyapdialog, *uih_mpowerdialog
 #ifdef SFFE_USING
  , *uih_sffedialog, *uih_sffeinitdialog
 #endif
@@ -300,6 +300,10 @@ static menudialog uih_perturbationdialog[] = {
 
     Register (uih_lyapdialog);
     DIALOGSTR_I (gettext ("Sequence:"), LYAPDEFAULT);
+    NULL_I ();
+
+    Register (uih_mpowerdialog);
+    DIALOGFLOAT_I (gettext ("Power (1.5 to 8):"), MPOWERDEFAULT);
     NULL_I ();
 
 #ifdef SFFE_USING
@@ -656,6 +660,63 @@ uih_getlyapdialog (struct uih_context *c)
     if (c != NULL)
         uih_lyapdialog[0].defstr = c->fcontext->lyapseq;
     return (uih_lyapdialog);
+}
+
+static menudialog *
+uih_getmpowerdialog (struct uih_context *c)
+{
+    if (c != NULL)
+        uih_mpowerdialog[0].deffloat = c->fcontext->mpower;
+    return (uih_mpowerdialog);
+}
+
+static int
+uih_ismorph (struct uih_context *c)
+{
+    return !strcmp (c->fcontext->currentformula->shortname, "morph");
+}
+
+static void
+uih_mpowermessage (struct uih_context *c)
+{
+    char str[40];
+    sprintf (str, gettext ("Power: %.1f"), (double) c->fcontext->mpower);
+    uih_message (c, str);
+}
+
+/* Fractal, Morphing power: the exponent, and on to Morphing power if
+ * another fractal is showing */
+static void
+uih_mpowerui (struct uih_context *c, number_t d)
+{
+    uih_setmpower (c, d);
+    if (!uih_ismorph (c))
+        uih_play_formula (c, "morph");
+    uih_mpowermessage (c);
+}
+
+/* the keys [ and ], a tenth down or up while Morphing power shows */
+static void
+uih_mpowerstep (struct uih_context *c, int dir)
+{
+    if (!uih_ismorph (c)) {
+        uih_message (c, gettext ("[ and ] change the power of Morphing power"));
+        return;
+    }
+    uih_setmpower (c, c->fcontext->mpower + dir * 0.1);
+    uih_mpowermessage (c);
+}
+
+static void
+uih_mpowerdown (struct uih_context *c)
+{
+    uih_mpowerstep (c, -1);
+}
+
+static void
+uih_mpowerup (struct uih_context *c)
+{
+    uih_mpowerstep (c, 1);
 }
 
 /* Fractal, Lyapunov sequence: a preset or the user's own, and on to the
@@ -1194,6 +1255,10 @@ uih_registermenus_i18n (void)
 
     MENUCDIALOG_I ("fractal", NULL, gettext ("Lyapunov sequence"), "uilyapseq", MENUFLAG_INTERRUPT | UI, uih_lyapui, uih_getlyapuidialog);
     MENUCDIALOG_I ("fractal", NULL, gettext ("Lyapunov sequence"), "lyapseq", MENUFLAG_NOMENU | MENUFLAG_INTERRUPT, uih_setlyapseq, uih_getlyapdialog);
+    MENUCDIALOG_I ("fractal", NULL, gettext ("Morphing power"), "uimorphpower", MENUFLAG_INTERRUPT | UI, uih_mpowerui, uih_getmpowerdialog);
+    MENUCDIALOG_I ("fractal", NULL, gettext ("Morphing power"), "morphpower", MENUFLAG_NOMENU | MENUFLAG_INTERRUPT, uih_setmpower, uih_getmpowerdialog);
+    MENUNOP_I ("fractal", "]", gettext ("Raise the power"), "morphpowerup", MENUFLAG_INTERRUPT | UI, uih_mpowerup);
+    MENUNOP_I ("fractal", "[", gettext ("Lower the power"), "morphpowerdown", MENUFLAG_INTERRUPT | UI, uih_mpowerdown);
     MENUSEPARATOR_I ("fractal");
     SUBMENU_I ("fractal", "f", gettext ("Incoloring mode"), "mincoloring");
     SUBMENU_I ("fractal", "c", gettext ("Outcoloring mode"), "moutcoloring");

@@ -34,6 +34,9 @@ extern "C"
 #define TCOLOR 15
 #define LYAPMAX 32              /* longest Lyapunov sequence */
 #define LYAPDEFAULT "AB"
+#define MPOWERMIN 1.5            /* Morphing power's range and start */
+#define MPOWERMAX 8.0
+#define MPOWERDEFAULT 2.5
 
     typedef struct
     {
@@ -92,6 +95,7 @@ extern "C"
         int range;
         float windowwidth, windowheight;
         char lyapseq[LYAPMAX + 1];      /* Lyapunov's sequence of A and B */
+        number_t mpower;        /* Morphing power's exponent d */
         vinfo s;
         vrect rs;
         number_t sin, cos;

@@ -1502,6 +1502,41 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define ORBIT nova_orbit
 #include "docalc.c"
 
+/* Morphing power: z = z^d + c for a real d between 1.5 and 8 that can be
+ * changed while watching.  A whole d is multiplied out; any other is
+ * raised in polar form, |z|^d (cos d arg z + i sin d arg z), with arg z
+ * from -pi to pi, so the picture tears along the negative real axis of
+ * z, as every real-power Mandelbrot set does. */
+#define VARIABLES register number_t t, r, ang; int ipow;
+#define INIT ipow = (int) cfractalc.mpower; if (ipow != cfractalc.mpower) ipow = 0;
+#define BTEST less_than_4(rp+ip)
+#define FORMULA \
+	if (ipow) { \
+	    number_t pr = zre, pi = zim; \
+	    int k; \
+	    for (k = 1; k < ipow; k++) \
+	        t = pr * zre - pi * zim, pi = pr * zim + pi * zre, pr = t; \
+	    zre = pr + pre; \
+	    zim = pi + pim; \
+	} else { \
+	    r = pow (rp + ip, cfractalc.mpower * 0.5); \
+	    ang = atan2 (zim, zre) * cfractalc.mpower; \
+	    zre = r * cos (ang) + pre; \
+	    zim = r * sin (ang) + pim; \
+	} \
+	rp = zre * zre; \
+	ip = zim * zim;
+#define SMOOTH
+#define SCALC smorph_calc
+#define SPERI smorph_peri
+#define CALC morph_calc
+#define ORBIT morph_orbit
+#define PERI morph_peri
+#define JULIA morph_julia
+#define RANGE 2
+#define RPIP
+#include "docalc.c"
+
 /* Markus-Lyapunov fractals, found by Mario Markus in the late 1980s.  Not
  * an escape-time fractal: the pixel (a, b) drives the logistic map
  * x = r x (1 - x), r taking a or b by the letters of the sequence, from
@@ -3099,6 +3134,23 @@ const struct formula formulas[] = {
        {MANDELSYM_OUT},
        {MANDELSYM_IN},
        STARTZERO,
+       }
+    , {                         /* 38 */
+       FORMULAMAGIC,
+#ifndef SLOWFUNCPTR
+       morph_calc,
+       morph_peri,
+       smorph_calc,
+       smorph_peri,
+#endif
+       morph_julia,
+       {"Morphing power", "Morphing power Julia"},
+       "morph",
+       {-0.2, 0.0, 3.4, 2.8},
+       1, 1, 0.0, 0.0,
+       {MANDELSYM_OUT},
+       {MANDELSYM_IN},
+       MANDEL_BTRACE,
        }
 
 };

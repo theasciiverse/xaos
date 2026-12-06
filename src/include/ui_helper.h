@@ -411,6 +411,7 @@ extern "C"
     void uih_setmaxiter (uih_context * c, int maxiter);
     void uih_setbailout (uih_context * c, number_t bailout);
     void uih_setlyapseq (uih_context * c, const char *seq);
+    void uih_setmpower (uih_context * c, number_t d);
     void uih_setincoloringmode (uih_context * c, int mode);
     void uih_setoutcoloringmode (uih_context * c, int mode);
     void uih_setintcolor (uih_context * c, int mode);

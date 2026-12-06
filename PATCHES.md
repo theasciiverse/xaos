@@ -361,6 +361,18 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   sets. The orbit
   modes work; no smooth colouring or lit relief, which assume escape.
   Help: Nova.
+- **Morphing power, a new fractal** (Fractal, More formulae, Morphing
+  power; `(formula 'morph)`): z = z^d + c with a real power d from 1.5 to
+  8 in tenths (2.5 to start), changed while you watch: ] and [ raise and
+  lower it by a tenth while it is shown (both keys were free), and
+  Fractal, Morphing power sets any value and switches to it. A whole d is
+  multiplied out; any other is raised in polar form, |z|^d at d arg z,
+  which tears the set along the negative real axis as every real-power
+  Mandelbrot set does. `(morphpower 3.7)` in files, which save it, Reset
+  to defaults sets 2.5, and it lives in the fractal context like the
+  Lyapunov sequence. Julia sets, smooth colouring, periodicity checking,
+  boundary tracing, the orbit modes, and lit relief, with dz carried as
+  d z^(d-1) dz in the same polar form. Help: Morphing power.
 
 ## Build
 

@@ -1708,6 +1708,8 @@ following:
 <dd><a lyapunov>Lyapunov</a>.
 <dt>'nova
 <dd><a nova>Nova</a>.
+<dt>'morph
+<dd><a morph>Morphing power</a>.
 </dl>
 <p>
 <emph>Available as</emph>: command
@@ -3263,7 +3265,7 @@ saved files keep.
 <p>
 <emph>Available as</emph>: menu item, command
 
-<node nova, lyapunov, , mformula>
+<node nova, lyapunov, morph, mformula>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %nova
 <head>Nova</head>
@@ -3281,6 +3283,30 @@ Press <tt>m</tt> over a point for its Julia set, where <math>c</math>
 stays put and the starting point moves with the picture.
 <p>
 <emph>Available as</emph>: menu item, command line option
+
+<node morph, nova, , mformula>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%morph uimorphpower morphpower morphpowerup morphpowerdown
+<head>Morphing power</head>
+<p><emph>Syntax</emph>:(morphpower number)
+<p>
+The <a mandel3>Mandelbrot^3 to Mandelbrot^9</a> sets step from one power
+to the next; here the power <math>d</math> in <math>z=z^d+c</math> slides
+smoothly from 1.5 to 8, and you can watch the set grow its bulbs one by
+one: at 2 the familiar Mandelbrot set, at 3 two heads, at 8 a flower of
+seven petals. Between whole numbers the set tears open along a seam to
+the left, where the angle of <math>z</math> jumps from one side to the
+other, and a new bulb pushes its way out of the tear.
+<p>
+<tt>]</tt> raises the power by a tenth and <tt>[</tt> lowers it, while
+Morphing power is shown. <emph>Fractal, Morphing power</emph> sets it to
+any value from 1.5 to 8 (in tenths) and switches to the fractal. Press
+<tt>m</tt> over a point for its Julia set. Lit relief works here too.
+<p>
+In the scripting language, <tt>morphpower</tt> sets the power, which
+saved files keep.
+<p>
+<emph>Available as</emph>: menu item, command line option, command
 
 <node palettemenu, mformula, , menus>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
