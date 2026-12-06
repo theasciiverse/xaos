@@ -143,7 +143,7 @@ inherimage (struct filter *f, struct initdata *data, int flags, int width, int h
         palette = data->image->palette;
     if (!(palette->type & f->req.supportedmask)) {
 #ifdef DEBUG
-        printf ("Initalization of filter %s failed due to unsupported type by child %s-%i,%i\n", f->name, f->previous->name, f->req.supportedmask, palette->type);
+        printf ("Initialization of filter %s failed due to unsupported type by child %s-%i,%i\n", f->name, f->previous->name, f->req.supportedmask, palette->type);
 #endif
         f->image = data->image;
         return 0;

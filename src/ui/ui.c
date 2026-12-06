@@ -1338,7 +1338,7 @@ ui_init (int argc, char **argv)
         for (c = 0; c < 5; c++)
             driver->display (), ui_flush ();
         driver->processevents (0, &x, &y, &b, &k);
-        driver->print (0, textheight1 * 9, "Measuring dislay speed");
+        driver->print (0, textheight1 * 9, "Measuring display speed");
         ui_flush ();
         tl_sleep (1000000);
         tl_update_time ();

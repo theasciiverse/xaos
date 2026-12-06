@@ -1351,7 +1351,7 @@ calculatenewinterruptible (void)
 
     cfilter.pos = 0;
     cfilter.max = 0;
-    cfilter.pass = "Procesing symmetries";
+    cfilter.pass = "Processing symmetries";
     cfilter.incalculation = 0;
     callwait ();
 
@@ -1568,7 +1568,7 @@ do_fractal (struct filter *f, int flags, int /*@unused@ */ time)
         }
         cfilter.pos = 0;
         cfilter.max = 0;
-        cfilter.pass = "Procesing symmetries";
+        cfilter.pass = "Processing symmetries";
         callwait ();
         xth_sync ();
         if (nsymmetrized) {
