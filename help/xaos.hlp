@@ -1666,6 +1666,7 @@ else.
 <menuitems><center>
 <p><a formula>Formula</a>
 <p><submenu><a mformula>formulae</a>
+<p><submenu><a attractors>Attractors</a>
 <p><a incoloring>Incoloring mode</a>
 <p><a outcoloring>Outcoloring mode</a>
 <p><a plane>Plane</a>
@@ -3394,6 +3395,181 @@ In the scripting language, <tt>morphpower</tt> sets the power, which
 saved files keep.
 <p>
 <emph>Available as</emph>: menu item, command line option, command
+
+<node attractors, , , fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%attractors
+<menuhead><head>Attractors</head></menuhead>
+A strange attractor is what chaos looks like when you let it run. Take a
+point, feed it through two short formulas to get the next point, and do it
+again, millions of times. The point never repeats itself and never settles
+down, yet it never wanders off either: it keeps landing on the same
+ghostly shape, a cloud of veils and filaments drawn by one restless dot.
+<p>
+XaoS counts how often the dot lands in every pixel and draws the counts on
+a log scale, so the faint threads glow as well as the dense core, through
+the colors of the current <a namedpalettes>named palette</a> out of black.
+The cloud builds up while you watch, and comes to rest when every pixel has
+been visited about twice the <a maxiter>iteration count</a> times on
+average. Zoom and drag as anywhere else in XaoS: each new view is counted
+afresh, so the filaments stay sharp however deep you go. Every
+<a blitter>renderer</a> draws them, down to ASCII.
+<p>
+Each attractor has its own numbers <math>a</math>, <math>b</math>,
+<math>c</math>, <math>d</math>, and a small change in them gives a
+different creature. Choosing an attractor here keeps the fractal you
+were exploring, to come back to with <a leaveattractor>Back to the
+zoomer</a>.
+<menuitems><center>
+<p><a clifford>Clifford</a>
+<p><a dejong>Peter de Jong</a>
+<p><a svensson>Svensson</a>
+<p><a bedhead>Bedhead</a>
+<p><a hopalong>Hopalong</a>
+<p><a uiattractor>Parameters</a>
+<p><a randomattractor>Random beautiful attractor</a>
+<p><a attrdrift>Drift</a>
+<p><a leaveattractor>Back to the zoomer</a>
+</center></menuitems>
+<node clifford, , dejong, attractors>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%clifford
+<head>Clifford</head>
+<p>
+Named after Clifford A. Pickover, the IBM researcher who wrote a shelf of
+books full of mathematical wonders, among them <emph>Chaos in
+Wonderland</emph> (1994), and made the world want to print attractors on
+posters:
+<p><center><math>x=sin(ay)+c cos(ax)</math></center>
+<p><center><math>y=sin(bx)+d cos(by)</math></center>
+<p>
+Sines and cosines bend the dot back and forth, so these clouds look woven:
+silk scarves caught in the wind, smoke folding over itself, a moth with
+lace wings. The one XaoS starts with, <math>a=-1.4</math>,
+<math>b=1.6</math>, <math>c=1</math>, <math>d=0.7</math>, is Paul Bourke's
+first example.
+<p>
+<emph>Available as</emph>: menu item, command line option
+<node dejong, clifford, svensson, attractors>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%dejong
+<head>Peter de Jong</head>
+<p>
+Peter de Jong's map appeared in A. K. Dewdney's Computer Recreations
+column in Scientific American in July 1987, and readers have been
+typing it into their computers ever since:
+<p><center><math>x=sin(ay)-cos(bx)</math></center>
+<p><center><math>y=sin(cx)-cos(dy)</math></center>
+<p>
+It stays inside a square two units on each side whatever the numbers,
+and fills it with whorls and ribbons like marbled paper, or a swirl of
+gas round a newborn star.
+<p>
+<emph>Available as</emph>: menu item, command line option
+<node svensson, dejong, bedhead, attractors>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%svensson
+<head>Svensson</head>
+<p>
+Johnny Svensson's twist on <a dejong>de Jong's</a> map, from Paul Bourke's
+attractor pages:
+<p><center><math>x=d sin(ax)-sin(by)</math></center>
+<p><center><math>y=c cos(ax)+cos(by)</math></center>
+<p>
+XaoS starts with his own favourite, ``The one ring'' (<math>a=1.4</math>,
+<math>b=1.56</math>, <math>c=1.4</math>, <math>d=-6.56</math>): a wide
+band of folded light, like a ring of beaten gold seen edge on.
+<p>
+<emph>Available as</emph>: menu item, command line option
+<node bedhead, svensson, hopalong, attractors>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%bedhead
+<head>Bedhead</head>
+<p>
+A map of the generative art age, with only two numbers, credited to Ivan
+Emrich and Jason Rampe in the attractor gallery of the HoloViz project:
+<p><center><math>x=y sin(xy/b)+cos(ax-y)</math></center>
+<p><center><math>y=x+sin(y)/b</math></center>
+<p>
+It lives up to its name: tousled loops and tangles, like hair in the
+morning, combed one way and then the other as <math>a</math> and
+<math>b</math> change. Only <math>a</math> and <math>b</math> count; keep
+<math>b</math> away from 0.
+<p>
+<emph>Available as</emph>: menu item, command line option
+<node hopalong, bedhead, , attractors>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%hopalong
+<head>Hopalong</head>
+<p>
+Barry Martin of Aston University in Birmingham hit on this map while
+studying the Hénon attractor, and A. K. Dewdney gave it its name
+in his Computer Recreations column, ``Wallpaper for the mind'', in
+Scientific American in September 1986:
+<p><center><math>x=y-sign(x) sqrt(|bx-c|)</math></center>
+<p><center><math>y=a-x</math></center>
+<p>
+The dot hops from one side to the other and lays down a quilt: squares
+inside squares, stars and crosses, spreading outward like a tiled floor
+seen in a kaleidoscope. Only <math>a</math>, <math>b</math> and
+<math>c</math> count.
+<p>
+<emph>Available as</emph>: menu item, command line option
+<node uiattractor, , randomattractor, attractors>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%uiattractor attractor
+<head>Parameters</head>
+<p><emph>Syntax</emph>:(attractor number number number number)
+<p>
+Type in <math>a</math>, <math>b</math>, <math>c</math> and <math>d</math>
+for the attractor shown (for <a clifford>Clifford</a> if none is), and XaoS
+draws it, the view fitted round the whole cloud. Numbers between -3 and 3
+are a good place to start for Clifford, de Jong and Svensson, -1 to 1 for
+Bedhead, 0 to 10 for Hopalong. Some numbers give no attractor at all,
+only a few dots where the point settles or cycles, or nothing where it
+runs off: try a little to one side.
+<p>
+Each attractor keeps its own numbers, and saved files keep them as
+<tt>attractor</tt> after the formula.
+<p>
+<emph>Available as</emph>: menu item, command
+<node randomattractor, uiattractor, attrdrift, attractors>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%randomattractor
+<head>Random beautiful attractor</head>
+<p>
+Most random numbers make dull pictures: a single dot, a few points in a
+cycle, a thin curve, or a point that flies off for ever. This tries random
+numbers for the attractor shown until it finds a good one, and keeps only
+a dot that is truly chaotic (its Lyapunov exponent is positive: two
+neighbouring points drift apart) and spreads over a good part of the
+plane. Press it again and again; every one is a creature nobody has seen
+before.
+<p>
+<emph>Available as</emph>: menu item
+<node attrdrift, randomattractor, leaveattractor, attractors>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%attrdrift
+<head>Drift</head>
+<p><emph>Syntax</emph>:(attrdrift bool)
+<p>
+Lets the numbers wander. Each one sways slowly round its value, each at its
+own pace, so the cloud never quite repeats: veils fold and unfold, loops
+open into ribbons and close again, a moth turns into a scarf. The old dots
+fade as new ones fall, leaving a short glow behind. Switch it off and the
+cloud settles back on the numbers you chose.
+<p>
+<emph>Available as</emph>: menu item, command
+<node leaveattractor, attrdrift, , attractors>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%leaveattractor
+<head>Back to the zoomer</head>
+<p>
+Back to the fractal you were exploring before you went to the attractors,
+just as you left it: the same formula, place, colors and all. If you came
+to the attractors from a file or a place, it is the Mandelbrot set.
+<p>
+<emph>Available as</emph>: menu item
 
 <node palettemenu, mformula, , menus>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

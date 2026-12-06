@@ -3,7 +3,8 @@
 [XaoS](https://github.com/xaos-project/XaoS) is a real-time fractal zoomer:
 hold a mouse button and fly into the Mandelbrot set, smoothly and without
 waiting for each picture to be drawn. Thirty-eight fractals are built in, from
-the Mandelbrot set to the Burning Ship, and you can type in your own. This is XaoS 3.7 carried on by
+the Mandelbrot set to the Burning Ship, and you can type in your own;
+five strange attractors glow beside them. This is XaoS 3.7 carried on by
 [Asciiverse](https://github.com/theasciiverse) as a terminal-only XaoS,
 with the new fractals, colouring and fixes of XaoS 4 brought over. It
 draws in full colour through Notcurses, down to the terminal's own pixels
@@ -53,10 +54,17 @@ xaos -blitter sextant     # auto, pixel, octant, sextant, quadrant, half, braill
 
 Places, on the menu bar, flies to the sights everyone zooms to:
 Seahorse and Elephant Valleys, a minibrot four hundred thousand times
-down, Douady's rabbit, the Burning Ship's masts, Zircon Zity and more,
+down, Douady's rabbit, the Burning Ship's masts, Zircon Zity, the One Ring and more,
 each in colours picked for it. Tour flies through them all, a name
 under each, and loops until a key brings you back to explore from
 wherever it was.
+
+Fractal, Attractors trades the zoomer for strange attractors: Clifford,
+Peter de Jong, Svensson, Bedhead and Hopalong, an orbit of millions of
+points piling up into veils of light in the colours of the palette.
+Zoom into the cloud as into any fractal, set a, b, c and d by hand, ask
+for a random beautiful one, or let Drift bend it slowly while you
+watch; Back to the zoomer returns you to where you were.
 
 The Help menu has animated tutorials: an introduction to fractals, the
 fractal types, XaoS's features, and more, several in other languages too.

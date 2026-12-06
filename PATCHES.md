@@ -425,6 +425,47 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   the Status by name already. `(ministatus #t)` keeps its name.
   `src/ui/ui.c`. Help: Coordinates.
 
+- **Strange attractors: Clifford, Peter de Jong, Svensson, Bedhead and
+  Hopalong.** Five maps of the plane, x and y fed back through a few sines
+  or square roots with parameters a, b, c and d, drawn as glowing clouds
+  of where the orbit goes: millions of points counted per pixel, the
+  counts tone-mapped on a log scale (the densest few pixels brightest,
+  with a gamma), and coloured through the named palette (Ember, Ice,
+  Nebula, ...; other palettes through their colours in turn). They are
+  formulas in the table like any fractal, marked by a new flag
+  (`ATTRACTOR`, `src/include/attractor.h`), and the zooming engine's
+  filter hands the whole picture to `attractor_doit`
+  (`src/engine/attractor.c`) instead of calculating pixel by pixel
+  (`do_fractal`, `src/engine/zoom.c`). So the view, mouse zoom and pan
+  (which count afresh the window in sight), Fractal, View, undo, position
+  files, `morphview` flights, rotation, the filters, Coordinates and every
+  renderer work on them unchanged. A filter of its own was the other way:
+  it would have had the fractal still calculated beneath it, and shared
+  the zoomer's view, so leaving would not have found the zoomer as it
+  was. Live, points are counted for 22 ms a frame and the cloud builds up
+  until about twice the iteration count of points has landed per pixel in
+  sight (or eight times that made in all, for views that see little of
+  the attractor), then it rests at no CPU; renders count it all at once.
+  Fractal, Attractors holds the five, then Parameters (a dialog with a,
+  b, c, d), Random beautiful attractor (random parameters until one is
+  chaotic, a positive Lyapunov exponent, and spread well over its square,
+  rounded to two decimals), Drift (the parameters wander slowly round
+  where they were, the cloud fading and building as it goes) and Back to
+  the zoomer, which loads the position saved on the way in, as undo does.
+  Entering an attractor fits the view to it (the orbit's extent, trimmed
+  of stragglers). The Julia switch says an attractor has none.
+  Coordinates shows a, b, c, d in place of iterations. Position files
+  gain `(attractor a b c d)` and `(attrdrift #t)`, written only for an
+  attractor, so other files save as before; a render of a drifting
+  attractor ends with its animation. Places gains six: Clifford's Veils,
+  De Jong's Bell, The One Ring, Bedhead, Hopalong Quilt and Drifting
+  Silk, and the tour flies to them between the others. Help: one page for
+  the menu, one for each attractor, one for each command. The Windows
+  smoke test renders The One Ring and Drifting Silk. The menu table holds
+  224 of 250 (the Attractors submenu title; its items are a table of
+  their own, `attritems`, `src/ui-hlp/menu.c`). Tutorials, examples and
+  the other places render the same as before, frame for frame.
+
 ## Build
 
 `asciiverse/build.sh` replaces upstream's configure, which looks for a
