@@ -53,8 +53,10 @@ struct ui_driver nc_driver;
 static struct notcurses *nc;
 static struct ncplane *stdp, *imgplane, *textplane, *guiplane;
 static unsigned cols, rows;     /* terminal size in cells */
-static unsigned imgrows;        /* rows the picture covers: all, but where
-                                   pixel graphics must leave the bottom one */
+static unsigned top;            /* rows above the picture: the menu bar */
+static unsigned imgrows;        /* rows the picture covers: all below the
+                                   bar, but where pixel graphics must leave
+                                   the bottom one */
 static unsigned cpixw, cpixh;   /* pixels of one cell, as the terminal reports them */
 static int cellw = 2, cellh = 2;        /* image pixels per cell */
 static ncblitter_e blitter;     /* the one in use */
@@ -145,15 +147,17 @@ choose_geometry (void)
     } else
         b = NCBLIT_2x1;
     blitter = b;
-    imgrows = rows;
+    imgrows = rows - top;
     if (b == NCBLIT_PIXEL) {
         int f = 1;
         /* Sixel, and Kitty graphics without its don't-move-the-cursor
            key, scroll the screen when an image reaches the bottom row, so
            notcurses keeps them out of it: the picture is a row shorter
            then, rather than squeezed into one row less */
-        if (geom.maxpixely && scaley && geom.maxpixely < rows * scaley && geom.maxpixely >= scaley)
-            imgrows = geom.maxpixely / scaley;
+        if (geom.maxpixely && scaley && geom.maxpixely < rows * scaley && geom.maxpixely / scaley > top)
+            imgrows = geom.maxpixely / scaley - top;
+        if (imgrows > rows - top)
+            imgrows = rows - top;
         while ((int) (cols * scalex) / f > MAXPIXELW || (int) (imgrows * scaley) / f > MAXPIXELH)
             f++;
         scalex = scalex / f > 0 ? scalex / f : 1;
@@ -167,8 +171,8 @@ choose_geometry (void)
     nc_driver.textheight = cellh;
 }
 
-/* the planes, sized to the terminal: the picture below, XaoS's text above
-   it, the menus and dialogs on top. They are made anew when the blitter
+/* the planes: the picture below the menu bar, XaoS's text above it, the
+   menus and dialogs on top, over the whole terminal. They are made anew when the blitter
    changes, as a plane that held a Sixel or Kitty image does not go back
    to cells cleanly. */
 static void
@@ -183,10 +187,13 @@ make_planes (void)
     if (imgplane)
         ncplane_destroy (imgplane);
     memset (&po, 0, sizeof (po));
-    po.rows = rows;
+    po.y = top;
+    po.rows = rows - top;
     po.cols = cols;
     imgplane = ncplane_create (stdp, &po);
     textplane = ncplane_create (stdp, &po);
+    po.y = 0;
+    po.rows = rows;
     guiplane = ncplane_create (stdp, &po);
     ncchannels_set_fg_alpha (&channels, NCALPHA_TRANSPARENT);
     ncchannels_set_bg_alpha (&channels, NCALPHA_TRANSPARENT);
@@ -305,7 +312,7 @@ static void
 nc_print (int x, int y, const char *text)
 {
     int col = x / cellw, row = y / cellh;
-    if (!textplane || row < 0 || row >= (int) rows || !*text)
+    if (!textplane || row < 0 || row >= (int) (rows - top) || !*text)
         return;
     ncplane_set_fg_rgb8 (textplane, 240, 240, 240);
     ncplane_set_bg_rgb8 (textplane, 16, 18, 26);
@@ -341,7 +348,7 @@ cell_shade (int x, int y, unsigned *r, unsigned *g, unsigned *b, unsigned num, u
 void
 nc_picture_rgb (int col, int row, unsigned *r, unsigned *g, unsigned *b)
 {
-    cell_shade (col, row, r, g, b, 1, 1);
+    cell_shade (col, row - (int) top, r, g, b, 1, 1);
 }
 
 int
@@ -438,7 +445,7 @@ static void
 nc_flush (void)
 {
     if (aa_cursorx >= 0 && aa_cursorx < (int) cols && aa_cursory >= 0 && aa_cursory < (int) imgrows) {
-        notcurses_cursor_enable (nc, aa_cursory, aa_cursorx);
+        notcurses_cursor_enable (nc, aa_cursory + top, aa_cursorx);
         cursorshown = 1;
     } else if (cursorshown) {
         notcurses_cursor_disable (nc);
@@ -507,6 +514,7 @@ nc_getsize (int *w, int *h)
         cols = 1;
     if (!rows)
         rows = 1;
+    top = ncgui_barrows () && rows > 3 ? 1 : 0;
     make_planes ();
     choose_geometry ();
     *w = cols * cellw;
@@ -526,16 +534,19 @@ nc_getsize (int *w, int *h)
 static void
 mouse_at (const ncinput * ni)
 {
+    int y = ni->y - (int) top;  /* the picture starts below the bar */
     if (ni->x < 0 || ni->y < 0)
         return;
     mousex = ni->x * cellw + cellw / 2;
-    mousey = ni->y * cellh + cellh / 2;
+    mousey = y * cellh + cellh / 2;
     if (cpixw && cpixh) {
         if (ni->xpx >= 0 && ni->xpx < (int) cpixw)
             mousex = ni->x * cellw + ni->xpx * cellw / (int) cpixw;
         if (ni->ypx >= 0 && ni->ypx < (int) cpixh)
-            mousey = ni->y * cellh + ni->ypx * cellh / (int) cpixh;
+            mousey = y * cellh + ni->ypx * cellh / (int) cpixh;
     }
+    if (mousey < 0)
+        mousey = 0;
     if (mousey >= (int) (imgrows * cellh))
         mousey = imgrows * cellh - 1;
 }
@@ -798,8 +809,26 @@ nc_getblitter (struct uih_context *c, int m)
     return m == blitchoice;
 }
 
+/* View, Menu bar: on the top row all the time, or only while a menu is
+   open, for the picture on the whole terminal */
+static void
+nc_menubarsw (struct uih_context *c)
+{
+    ncgui_setbar (!ncgui_barrows ());
+    ui_call_resize ();
+}
+
+static int
+nc_menubaron (struct uih_context *c)
+{
+    return ncgui_barrows ();
+}
+
+#define NC_UI (MENUFLAG_NOPLAY | MENUFLAG_NOOPTION)
 static const menuitem menuitems[] = {
     SUBMENU ("ui", NULL, "Blitter", "nc_blitter"),
+    MENUNOPCB ("ui", "t", "Menu bar", "nc_menubar", NC_UI | MENUFLAG_INCALC, nc_menubarsw, nc_menubaron),
+    MENUNOPCB ("uia", "t", "Menu bar", "nc_animmenubar", NC_UI | MENUFLAG_INCALC, nc_menubarsw, nc_menubaron),
 };
 
 static void

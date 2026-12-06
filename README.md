@@ -22,8 +22,9 @@ why, is in PATCHES.md; upstream's own README is README.upstream.md.
   move. **Wheel**: zoom in or out at the pointer.
 - **Arrow keys**: up and down change the zoom speed, left and right the
   number of iterations.
-- **Esc**, **F10** or **Enter**, or rest the pointer on the top row: the
-  menu bar, by keyboard or mouse. **h**: help. **a**: autopilot. **u**: undo.
+- **The menu bar** on the top row: click a title, or press **Esc**,
+  **F10**, **Enter** or **Alt** and its letter. **t**: hide or show the bar.
+  **h**: help. **a**: autopilot. **u**: undo.
 - **m**: from the Mandelbrot set to the Julia set under the pointer, and
   back. **1** to **0**: the first ten fractal types (the rest are in the
   Fractal menu).

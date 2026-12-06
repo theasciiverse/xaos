@@ -154,12 +154,16 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
     play the tutorial;
   - a row of key hints at the bottom while a menu or dialog is open.
 
-  The menu bar comes up when the pointer rests on the top row for 350 ms
-  with no button held, or with Esc, F10, Enter or Alt and a title's
-  letter. Shown by the pointer it is not in the way: it goes when the
-  pointer leaves, and a click on the picture still zooms. Passing over
-  the top row, or zooming near it, no longer opens it. The AAlib driver
-  keeps XaoS's own menus.
+  The menu bar stays on the top row and the picture takes the rows below
+  it, so the bar never covers the fractal and the picture's top row can
+  be zoomed into like any other. A click on a title opens it, and moving
+  along the bar while a menu is open switches menus; Esc, F10, Enter or
+  Alt and a title's letter open it from the keyboard. View, Menu bar
+  (key t, free in XaoS's key list) hides it for the picture on the whole
+  terminal; the keys above still bring the menus up, over the picture,
+  until they close. The choice holds for the session. Shadows are one
+  cell to the right and one row below. The AAlib driver keeps XaoS's own
+  menus.
 - **The mouse, as in XaoS 4.** The wheel zooms towards the pointer (each
   notch holds the zoom button for 260 ms, up to 900 ms when rolled
   quickly, about 1.2 times a notch). The point under the pointer is the

@@ -64,7 +64,6 @@
 #define C_RED 0xff7a64
 #define C_HINT 0x10121a
 
-#define DWELL_MS 350            /* pointer rests on the top row: menu bar */
 #define SUBMENU_MS 180          /* pointer rests on a submenu item: it opens */
 #define DOUBLECLICK_MS 400
 
@@ -263,8 +262,8 @@ shadow (int y, int x, int h, int w)
 {
     int i;
     for (i = y + 1; i <= y + h; i++)
-        shade (i, x + w), shade (i, x + w + 1);
-    for (i = x + 2; i < x + w; i++)
+        shade (i, x + w);
+    for (i = x + 1; i < x + w; i++)
         shade (y + h, i);
 }
 
@@ -336,15 +335,16 @@ struct level
 static struct level lv[MAXLEVELS];
 static int nlv;
 static const char *rootname = "root";
-#define BAR_HIDDEN 0
-#define BAR_HOVER 1             /* shown because the pointer rests there */
+#define BAR_HIDDEN 0            /* no menu open */
 #define BAR_ACTIVE 2            /* a dropdown is or was open */
 static int barmode;
+static int baron = 1;           /* the bar stays on the top row; kept for
+                                   the session, across driver changes */
+#define BARSHOWN (baron || barmode != BAR_HIDDEN)
 static int barsel = -1;
 static int ntitles;
 static int tx[MAXTITLES], tw[MAXTITLES];
 static const menuitem *titles[MAXTITLES];
-static long dwell_at;           /* when the bar opens on hover, 0 if not */
 static long sub_at;             /* when a hovered submenu opens */
 static int sub_level, sub_item;
 static int pressed_on_bar;      /* the press that opened a dropdown */
@@ -536,11 +536,6 @@ draw_bar (void)
             put (0, tx[i] + 1 + ucols (name, 0, j), c, 1);
         }
     }
-    if (pcols > 40) {
-        const char *s = barmode == BAR_HOVER ? "click a menu, or Esc" : "";
-        setc (C_DIM, C_BAR, NCSTYLE_NONE);
-        put (0, pcols - ulen (s) - 1, s, ulen (s));
-    }
 }
 
 static void
@@ -613,7 +608,6 @@ close_menus (void)
     barmode = BAR_HIDDEN;
     barsel = -1;
     sub_at = 0;
-    dwell_at = 0;
 }
 
 static int
@@ -876,7 +870,7 @@ title_at (int col)
 static int
 menu_mouse (int kind, int col, int row)
 {
-    int onbar = barmode != BAR_HIDDEN && row == 0;
+    int onbar = BARSHOWN && row == 0;
     int t = onbar ? title_at (col) : -1;
     int L = -1, i = -1, in;
     const menuitem *items[MAXITEMS];
@@ -886,12 +880,10 @@ menu_mouse (int kind, int col, int row)
         case NCG_MOVE:
         case NCG_DRAG:
             if (onbar) {
-                if (t >= 0 && t != barsel) {
-                    if (nlv && !lv[0].popup)
-                        open_bar_menu (t, 0);
-                    else if (!nlv)
-                        barsel = t, dirty = 1;
-                }
+                if (!nlv)
+                    return 0;   /* idle: nothing happens until a click */
+                if (t >= 0 && t != barsel && !lv[0].popup)
+                    open_bar_menu (t, 0);
                 return 1;
             }
             if (in) {
@@ -910,14 +902,7 @@ menu_mouse (int kind, int col, int row)
                 }
                 return 1;
             }
-            if (!nlv) {         /* the bar shown on hover: gone when left */
-                if (barmode == BAR_HOVER) {
-                    close_menus ();
-                    return 0;
-                }
-                return 0;
-            }
-            return 1;
+            return nlv ? 1 : 0;
         case NCG_PRESS:
             if (onbar) {
                 if (t >= 0) {
@@ -942,13 +927,13 @@ menu_mouse (int kind, int col, int row)
                 }
                 return 1;
             }
-            if (barmode == BAR_HOVER && !nlv) {
-                close_menus ();
-                return 0;       /* a click on the picture zooms as ever */
-            }
+            if (!nlv && barmode == BAR_HIDDEN)
+                return 0;       /* the bar idle: a click on the picture zooms */
             close_menus ();
             return 1;
         case NCG_RELEASE:
+            if (!nlv && barmode == BAR_HIDDEN)
+                return onbar;
             if (in && i >= 0) {
                 getitems (lv[L].name, items);
                 if (items[i]->type != MENU_SUBMENU)
@@ -2677,10 +2662,9 @@ nc_setrootmenu (struct uih_context *c, const char *name)
     rootname = name;
     /* XaoS also calls this to say that menus changed somewhere (after a
        zoom, a replay frame, ...): open menus stay unless the root moved */
-    if (!same && barmode != BAR_HIDDEN)
+    if (!same && (barmode != BAR_HIDDEN || nlv))
         close_menus ();
-    else if (barmode != BAR_HIDDEN || nlv)
-        dirty = 1;
+    dirty = 1;                  /* the titles may have changed */
 }
 
 static void
@@ -2730,7 +2714,7 @@ ncgui_start (struct notcurses *n)
     nlv = 0;
     barmode = BAR_HIDDEN;
     barsel = -1;
-    dwell_at = sub_at = 0;
+    sub_at = 0;
     memset (&dg, 0, sizeof (dg));
     memset (&hp, 0, sizeof (hp));
     memset (&pk, 0, sizeof (pk));
@@ -2765,6 +2749,19 @@ ncgui_setplane (struct ncplane *plane, int rows, int cols)
 }
 
 int
+ncgui_barrows (void)
+{
+    return baron ? 1 : 0;
+}
+
+void
+ncgui_setbar (int on)
+{
+    baron = on != 0;
+    dirty = 1;
+}
+
+int
 ncgui_modal (void)
 {
     return nlv || dg.open || hp.open || pk.open;
@@ -2789,17 +2786,6 @@ ncgui_key (uint32_t id, const ncinput * ni)
         return dialog_key (id, ni);
     if (nlv)
         return menu_key (id, ni);
-    if (barmode == BAR_HOVER) {
-        if (id == NCKEY_ESC) {
-            close_menus ();
-            return 1;
-        }
-        if (id == NCKEY_DOWN || id == NCKEY_ENTER) {
-            open_bar_menu (barsel >= 0 ? barsel : 0, 1);
-            return 1;
-        }
-        close_menus ();
-    }
     if (id == NCKEY_ESC || id == NCKEY_F10) {
         open_bar_menu (0, 1);
         return 1;
@@ -2830,14 +2816,8 @@ ncgui_mouse (int kind, int button, int col, int row)
         return picker_mouse (kind, col, row);
     if (dg.open)
         return dialog_mouse (kind, col, row);
-    if (nlv || barmode != BAR_HIDDEN)
+    if (BARSHOWN)
         return menu_mouse (kind, col, row);
-    /* nothing shown: resting on the top row brings up the menu bar */
-    if (kind == NCG_MOVE && row == 0) {
-        if (!dwell_at)
-            dwell_at = now_ms () + DWELL_MS;
-    } else
-        dwell_at = 0;
     return 0;
 }
 
@@ -2845,9 +2825,7 @@ int
 ncgui_timeout (void)
 {
     long t = 0, n = now_ms ();
-    if (dwell_at)
-        t = dwell_at;
-    if (sub_at && (!t || sub_at < t))
+    if (sub_at)
         t = sub_at;
     if (!t)
         return -1;
@@ -2858,15 +2836,6 @@ void
 ncgui_tick (void)
 {
     long n = now_ms ();
-    if (dwell_at && n >= dwell_at) {
-        dwell_at = 0;
-        if (!ncgui_modal () && barmode == BAR_HIDDEN && lastrow == 0) {
-            barmode = BAR_HOVER;
-            layout_bar ();
-            barsel = title_at (lastcol);
-            dirty = 1;
-        }
-    }
     if (sub_at && n >= sub_at) {
         sub_at = 0;
         if (sub_level < nlv && lv[sub_level].sel == sub_item)
@@ -2882,14 +2851,14 @@ ncgui_draw (int force)
         return 0;
     dirty = 0;
     ncplane_erase (pl);
-    if (barmode != BAR_HIDDEN || nlv) {
+    if (BARSHOWN || nlv) {
         layout_menus ();
         if (nlv) {
             char h[128];
             snprintf (h, sizeof (h), "%s move   Enter choose   Esc close   F1 help", lv[0].popup ? G->updown : G->arrows);
             hint (h);
         }
-        if (barmode != BAR_HIDDEN)
+        if (BARSHOWN)
             draw_bar ();
         for (L = 0; L < nlv; L++)
             draw_level (L);

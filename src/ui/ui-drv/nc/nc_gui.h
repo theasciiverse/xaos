@@ -28,6 +28,10 @@ void ncgui_start (struct notcurses *nc);
 void ncgui_stop (void);
 /* a new plane above the picture, after a resize or a blitter change */
 void ncgui_setplane (struct ncplane *plane, int rows, int cols);
+/* rows the menu bar keeps at the top: 1 while it is on, else 0; the
+   picture gets the rest */
+int ncgui_barrows (void);
+void ncgui_setbar (int on);
 /* something that takes all input is shown: menus, a dialog, help */
 int ncgui_modal (void);
 /* the menu bar or anything else is on screen */
@@ -41,7 +45,7 @@ void ncgui_tick (void);
 /* redraws the plane if anything changed; 1 if it did */
 int ncgui_draw (int force);
 
-/* from ui_nc.c: the picture's colour under a cell */
+/* from ui_nc.c: the picture's colour under a cell (screen rows) */
 void nc_picture_rgb (int col, int row, unsigned *r, unsigned *g, unsigned *b);
 /* the picture is drawn with Sixel or Kitty graphics */
 int nc_picture_pixels (void);
