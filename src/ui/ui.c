@@ -1280,11 +1280,12 @@ ui_init (int argc, char **argv)
 #endif
     prog_argc = argc;
     prog_argv = argv;
-    if (!params_parser (argc, argv)) {
+    i = params_parser (argc, argv);
+    if (i <= 0) {               /* -1: the help was asked for and printed */
         ui_unregistermenus ();
         uih_unregistermenus ();
         xio_uninit ();
-        exit_xaos (-1);
+        exit_xaos (i < 0 ? 0 : -1);
     }
 #ifdef MEM_DEBUG
     D_NORMAL;

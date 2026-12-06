@@ -36,6 +36,7 @@
 static const struct params *params[40];
 int nparams;
 
+/* 1: go on; 0: a mistake in the options; -1: the help was printed */
 int
 params_parser (int argc, char **argv)
 {
@@ -155,7 +156,7 @@ params_parser (int argc, char **argv)
                 printf (" No options available for now\n");
         }
         menu_printhelp ();
-        return 0;
+        return -1;
     }
     return (1);
 }
