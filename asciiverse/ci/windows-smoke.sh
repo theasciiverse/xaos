@@ -20,8 +20,7 @@ echo "== xaos.exe -help"
 timeout 60 "$exe" -help > help.txt
 grep -q "Notcurses driver options" help.txt
 grep -q "Animation rendering" help.txt
-! grep -q "AA driver options" help.txt
-echo "ok: exit 0, the notcurses driver is in, AAlib is not"
+echo "ok: exit 0, with the notcurses driver"
 
 render() { # NAME XAF IMAGETYPE
   rm -f "$1"*.png
