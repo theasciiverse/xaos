@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Records the catalog preview at 100x30 with hub/tools/castrec.py: XaoS
 plays asciiverse/preview.xaf (the whole set, Elephant Valley, a Julia set
-morphing into Douady's rabbit, colour cycling), rendered live by its text
-driver, then quits with q. XaoS redraws the whole screen every frame, so
-the raw recording is re-encoded at 25 fps (asciiverse/cast-cap-fps.py).
+morphing into Douady's rabbit, colour cycling), rendered live in
+colour by the Notcurses driver (half blocks in a pty), then quits with q.
+XaoS redraws the whole screen every frame, so the raw recording is re-encoded at 25 fps (asciiverse/cast-cap-fps.py).
 About 26 s.
 
   asciiverse/record-preview.py ./xaos asciiverse/xaos.cast   (from the repo root)
