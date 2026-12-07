@@ -65,6 +65,9 @@ echo "== attractors: a place, and one drifting (the render must end)"
 render a "$root/stage/places/ring.xaf" truecolor
 render d "$root/stage/places/silk.xaf" 256
 
+echo "== deep zoom: The Deep Dive, past number_t's precision (double on Arm)"
+render z "$root/stage/places/deepdive.xaf" 256
+
 echo "== a random example, found beside xaos.exe, three times"
 # Load random example inside an animation used to end the animation's own
 # replay and crash on what it had freed (src/ui-hlp/play.c, uih_load)

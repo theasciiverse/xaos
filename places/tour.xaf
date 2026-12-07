@@ -91,6 +91,13 @@
 (morphview -0.75 0 2.5 2.5)
 (usleep 5000000)
 
+(load "deepdive.xaf")
+(display)
+(usleep 3500000)
+(smoothmorph 'view 3000000 2000000)
+(morphview -0.75 0 2.5 2.5)
+(usleep 9000000)
+
 (load "island.xaf")
 (display)
 (usleep 3500000)

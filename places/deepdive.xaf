@@ -1,0 +1,22 @@
+; The Deep Dive
+;
+; Straight down to c = i, the top of the Mandelbrot set, where the orbit
+; of 0 runs i, -1+i, -i and then hops between -1+i and -i for ever.
+; Lightning branches, then stars, then rings, then a whole new Mandelbrot
+; set of period 78, magnified 5 x 10^57 times: blow a proton up to the
+; size of the observable universe, then magnify that some ten million billion
+; times more.  Far past where XaoS's numbers used to give out.
+;
+; One of XaoS's Places (the Places menu), and a stop on the tour.
+(initstate)
+(formula 'mandel)
+(namedpalette 'ember 0)
+(outcoloring 9)
+(maxiter 5000)
+(view -0.75 0 2.5 2.5)
+(textposition 'center 'bottom)
+(text "The Deep Dive")
+(usleep 1500000)
+(smoothmorph 'view 3000000 5000000)
+(morphdeepview "0.00000000000000000000000000001325374721915349406208282512765067245138343974074353430382491511162" "0.9999999999999999999999999999839278325450824325687497149531765513642" 5.2777288e-58 5.2777288e-58)
+(usleep 40000000)

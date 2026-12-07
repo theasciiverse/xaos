@@ -1591,6 +1591,7 @@ static const menuitem placeitems[] = {
     PLACE ("Triple Spiral Valley", "triple"),
     PLACE ("Scepter Valley", "scepter"),
     PLACE ("A Deep Minibrot", "minibrot"),
+    PLACE ("The Deep Dive", "deepdive"),
     PLACE ("The Bulb Garden", "bulbs"),
     {"places", NULL, "", NULL, MENU_SEPARATOR, 0, NULL, 0, NULL, NULL, NULL},
     PLACE ("Douady's Rabbit", "rabbit"),
