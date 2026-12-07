@@ -466,6 +466,91 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   their own, `attritems`, `src/ui-hlp/menu.c`). Tutorials, examples and
   the other places render the same as before, frame for frame.
 
+- **Deep zoom for the Mandelbrot set, by perturbation.** XaoS computes in
+  `number_t`, long double (x87, 64-bit mantissa) where it has one and
+  double elsewhere (macOS on arm64, Windows on Arm), so its zoom ended in
+  big blocks near 1e-18 (1e-15 with double). Now the Mandelbrot set goes
+  on to about 1e-900 (1e-140 with double), in real time.
+  - *The deep frame.* The fractal context gains a high precision origin
+    (`deep`, `dre`, `dim`, `src/include/fractal.h`), and in a deep view
+    everything else is relative to it: the view, the zooming engine's
+    pixel coordinates and the c each pixel is handed. Those offsets are
+    small, so `number_t` holds them however deep the view. The frame is
+    taken when a view gets smaller than 900 `number_t` epsilons (just
+    below the deepest example, 1.18e-16, which renders as before), or
+    16000 while zooming or flying, where `number_t` would start to show
+    its steps; it follows the view when that wanders 64 sizes away, and
+    is dropped above a million epsilons or for any other formula, mode
+    or plane. Each change of frame shifts the UI's centre, the morph's
+    ends and the zooming engine's tables of reused pixels by the exact
+    difference, so no frame is ever recalculated for it (`src/engine/deep.c`,
+    `src/engine/zoom.c`, `src/ui-hlp/ui_helper.c`).
+  - *High precision, hand-written.* A fixed-point number of 100 32-bit
+    limbs, sign apart (about 960 digits): add, subtract, multiply,
+    parse and print, with only as many limbs used as the depth needs. No
+    library is added (GMP and MPFR would have meant building two more
+    libraries for six targets, for one multiplication), so the licences
+    are unchanged. Checked digit for digit against mpmath.
+  - *The reference orbit.* For each view, the period of the nearest
+    minibrot is found by the ball method, then its nucleus by Newton's
+    method, and its one period is iterated in high precision and kept in
+    `number_t` (`deepref`). If no nucleus is near, the centre's own orbit
+    is used. A new one is found when the view has moved more than a
+    million pixels from it: a far reference made the linear steps below
+    the difference of two large terms, and at 1e15 pixels (the first
+    limit) a frame now and then came out a few iterations off.
+  - *The pixels* (`src/engine/deepcalc.c`, included from `formulas.c`):
+    each follows only its difference d from the reference orbit,
+    d' = (2Z + d) d + dc, so z = Z + d gives the iteration count, the
+    bailout and the colourings as ever. Zhuoran's rebasing: when z comes
+    closer to 0 than d, or the reference's period ends, d becomes z and
+    the reference starts again from its beginning; so no glitch
+    detection is needed. The bivariate linear approximation skips runs
+    of 2, 4, 8, ... iterations at once where d is small next to Z (a
+    table of levels per reference, its radii from the largest dc in the
+    view; epsilon 2^-40, chosen against brute force below). Colourings
+    0 to 11 outside and 0 to 10 inside go through it; the others (orbit
+    traps, lit relief) and a starting z (perturbation) are calculated by
+    the formula's own loop with the absolute c, at `number_t`'s
+    precision as before. Symmetry is off in deep views.
+  - *Positions.* `(deepview "re" "im" rr ri)`, with the centre as
+    decimal strings to the digits the view needs (8 more than its
+    size), written when a deep view is smaller than 1e-12; above that
+    the plain `(view ...)` in absolute numbers, so shallow views save as
+    before and old files load unchanged. `(animdeepview ...)` and
+    `(morphdeepview ...)` for animations: a flight inwards takes its
+    frame at the destination from the start, interpolates the view's
+    size on a log scale and the centre from whichever end is nearer, so
+    it lands exactly. Flights out of a deep view (`morphview`, the tour)
+    keep the deep end's frame. 3 new commands: the menu table holds 227
+    of 250, the dialogs 113 of 150.
+  - *Coordinates* (key `l`) in a deep view: the magnification
+    (`x 4.7e+57`, the exponent worked out by hand past double's range)
+    and the iterations, then the centre's real and imaginary parts with
+    all the digits that tell neighbouring pixels apart, folded to the
+    screen's width.
+  - Animation files take tokens of up to 4095 characters (1023 before),
+    for centres of 900 digits (`src/ui-hlp/play.c`).
+  - *Places: The Deep Dive*, a 40 second flight straight down to c = i,
+    to a period-78 minibrot 5.3e-58 wide; in the tour after A Deep
+    Minibrot. The Windows smoke test renders it.
+  - *Checked.* Iteration counts against a brute-force high precision
+    renderer (`number_t`-free, XaoS's own pixel grid), with a test build
+    without solid guessing: minibrots at 7.8e-26, 4.5e-58 and 1.3e-105,
+    about 9,700 pixels each, every one equal; 9.7e-400 (past double's
+    exponent), 1,122 pixels, and 4.1e-800, 417 pixels, every one equal; the seahorse point at
+    2.7e-32 with 100,000 iterations, 45 of 2,362 differ by a few
+    iterations (2 without the linear steps), a period-881 minibrot at
+    1.8e-48, 7 of 2,491; these sit in chaotic bands, where `number_t`'s
+    rounding alone moves a count. Dives from the whole set to 4.5e-58,
+    1.3e-105 and 9.7e-400 checked frame by frame. A build with double as
+    on Windows on Arm draws the same images, to 3.3e-129. Tutorials,
+    examples and places render the same as before, frame for frame.
+  - *Not done.* Julia sets, the other formulas (powers, Burning Ship),
+    orbit traps and lit relief stay at `number_t`'s floor. The iteration
+    count is not raised by itself as a view gets deeper. Series
+    approximation is not used (the linear steps do its work).
+
 ## Build
 
 `asciiverse/build.sh` replaces upstream's configure, which looks for a

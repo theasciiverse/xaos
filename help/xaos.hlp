@@ -534,13 +534,11 @@ fractals. Also, in fast Julia mode, the first button is used to change the seed.
 If you don't have a middle button, press both buttons to enable
 emulation.
 <p>
-After few minutes of zooming you will probably exceed the precision and the
-fractals will get boring. If you are getting strange big rectangles on the screen,
-you probably reached the numeric limit: there is no way to avoid this except
-un-zoom back and choose a different area. It doesn't hurt so much, since you have
-zoomed approximately 64 051 194 700 380 384 times, so there are quite a lot of areas to
-explore. Algorithms with unlimited precision exist, but they are still too
-slow for real-time zooming.
+The Mandelbrot set has no bottom: zoom on and XaoS switches to
+<a deepzoom>deep zoom</a> by itself, far past where its numbers used to
+give out. Other fractals still reach the numeric limit after a few minutes
+of zooming, about 64 051 194 700 380 384 times: if you are getting strange
+big rectangles on the screen, un-zoom and choose a different area.
 <p>
 The other possibility is that you have reached the iteration limit. The fractal is
 calculated approximately, and in this case you need to increase number of
@@ -1815,7 +1813,7 @@ is 4 for each types.
 <p><emph>Syntax</emph>:(bailout float)
 <p>
 
-<node uiview, uiperturbation, initstate, fractal>
+<node uiview, uiperturbation, deepzoom, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %uiview view angle
 <head>View</head>
@@ -1862,7 +1860,66 @@ don't forget to disable it later.
 <p>
 <emph>Available as</emph>: command line option, command
 
-<node initstate, uiview, plane, fractal>
+<node deepzoom, uiview, initstate, fractal>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%deepzoom deepview animdeepview morphdeepview
+<head>Deep zoom</head>
+<p>
+For thirty years fractal zoomers hit a floor. A computer's numbers carry
+about nineteen digits, so somewhere around a magnification of
+10^18 neighbouring pixels became the same number and the
+picture fell apart into big blocks. To go deeper you needed numbers with
+hundreds of digits, and a picture made with those took minutes or hours,
+not a fraction of a second.
+<p>
+In 2013 K. I. Martin found the way round it and put it in his program
+SuperFractalThing. Compute one orbit, the reference, with all the digits
+it needs; then for every pixel follow only how far it strays from that
+orbit. Those differences are tiny but ordinary numbers carry them well,
+so the slow, exact arithmetic is done once per picture instead of once per
+pixel. Pixels that strayed too far came out wrong, the famous glitches;
+Pauldelbrot showed on Fractal Forums in 2014 how to spot them, and in
+2021 and 2022 Zhuoran showed how to avoid them altogether, by starting the
+reference again whenever a pixel's own orbit comes closer to zero than its
+difference is (rebasing), and how to skip thousands of iterations in a few
+steps (the bivariate linear approximation). People have zoomed into the
+Mandelbrot set past 10^-10000 since.
+<p>
+XaoS does all of that, in real time, for the Mandelbrot set. Just keep
+zooming: when the view gets deep it switches over without a seam, and
+the drag, the zooming engine and every colouring that works from the
+iteration count carry on as before. It goes down to about
+10^-900 (10^-140 on computers where long double is
+plain double, like Apple's M chips). Coordinates (key <tt>l</tt>)
+then shows the magnification, such as <tt>x 4.7e+57</tt>, and the centre
+with every digit it needs.
+<p>
+Deep down, the iteration count is what matters most: everything near a
+deep minibrot takes thousands of iterations to escape, so raise it with
+the arrow keys when the picture turns black or flat. Julia sets, the
+other formulas, a starting z (<a uiperturbation>perturbation</a>),
+orbit-trap and lit colourings keep XaoS's ordinary numbers, so they still
+blur out at the old floor. The <a places>Deep Dive</a> among the Places
+flies down to a minibrot magnified 5 x 10^57 times.
+<p>
+Positions saved from a deep view use a command of their own, which old
+versions of XaoS do not know; shallower views are saved exactly as before.
+<p><emph>Syntax</emph>:(deepview "string" "string" float float)
+<p>
+The view centred on the real and imaginary parts written out as strings,
+with as many digits as needed, and the real and imaginary radius, as in
+<a uiview><tt>view</tt></a>.
+<p><emph>Syntax</emph>:(animdeepview "string" "string" float float)
+<p>
+The same, recalculated as an <a animateview>animation</a> step.
+<p><emph>Syntax</emph>:(morphdeepview "string" "string" float float)
+<p>
+<a morphview>Morph view</a> to a deep position, for zooming animations
+that dive past the old floor.
+<p>
+<emph>Available as</emph>: command
+
+<node initstate, deepzoom, plane, fractal>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %initstate newstart
 <head>Reset to defaults</head>
@@ -2204,7 +2261,7 @@ integers:
 
 <node places, fractal, calc, menus>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%places place_seahorse place_elephant place_triple place_scepter place_minibrot place_bulbs place_rabbit place_island place_ship place_perpship place_buffalo place_zircon place_nova
+%places place_seahorse place_elephant place_triple place_scepter place_minibrot place_deepdive place_bulbs place_rabbit place_island place_ship place_perpship place_buffalo place_zircon place_nova
 <menuhead><head>Places</head></menuhead>
 Every fractal explorer has a map of favourite haunts, and this is XaoS's.
 Pick one and XaoS flies you there from the whole fractal, with the place's
@@ -2226,6 +2283,10 @@ into filaments by the stripe average. In Sunset.
 <dt>A Deep Minibrot
 <dd>A whole new Mandelbrot set four hundred thousand times down the
 seahorse spiral, period 39. In Magma, smooth.
+<dt>The Deep Dive
+<dd>Straight down to <math>c=i</math>, through lightning, stars and rings,
+to a minibrot of period 78 magnified 5 x 10^57 times, with
+<a deepzoom>deep zoom</a>. In Ember.
 <dt>The Bulb Garden
 <dd>The period-3 bulb and its children, each colored by the period of its
 cycle. In Ember.

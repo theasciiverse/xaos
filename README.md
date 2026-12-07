@@ -4,7 +4,9 @@
 hold a mouse button and fly into the Mandelbrot set, smoothly and without
 waiting for each picture to be drawn. Thirty-eight fractals are built in, from
 the Mandelbrot set to the Burning Ship, and you can type in your own;
-five strange attractors glow beside them. This is XaoS 3.7 carried on by
+five strange attractors glow beside them. The Mandelbrot set has no
+floor: keep zooming and XaoS goes on, in real time, to magnifications
+with hundreds of digits. This is XaoS 3.7 carried on by
 [Asciiverse](https://github.com/theasciiverse) as a terminal-only XaoS,
 with the new fractals, colouring and fixes of XaoS 4 brought over. It
 draws in full colour through Notcurses, down to the terminal's own pixels
@@ -52,10 +54,20 @@ while you fly. The command line chooses too:
 xaos -blitter sextant     # auto, pixel, octant, sextant, quadrant, half, braille, ascii
 ```
 
+Zoom into the Mandelbrot set past where every ordinary zoomer turns to
+blocks, around 10^-18, and XaoS switches to deep zoom without a seam:
+one orbit worked out with hundreds of digits, every pixel following its
+own small difference from it. It goes on to 10^-900 (10^-140 on Apple's M
+chips and Windows on Arm, whose long double is plain double). Coordinates
+(key l) shows how far you are, such as x 4.7e+57, and the centre with
+every digit it takes; saved positions keep them all. Deep down, raise the
+iterations with the arrow keys when the picture turns black.
+
 Places, on the menu bar, flies to the sights everyone zooms to:
 Seahorse and Elephant Valleys, a minibrot four hundred thousand times
 down, Douady's rabbit, the Burning Ship's masts, Zircon Zity, the One Ring and more,
-each in colours picked for it. Tour flies through them all, a name
+each in colours picked for it, and the Deep Dive, straight down to a
+minibrot magnified 5 x 10^57 times. Tour flies through them all, a name
 under each, and loops until a key brings you back to explore from
 wherever it was.
 
