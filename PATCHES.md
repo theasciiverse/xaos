@@ -78,7 +78,7 @@ with `asciiverse/include/notcurses/version.h` and
 -DUSE_QRCODEGEN=off`, static: no image or video decoding (XaoS hands it
 pixels), zlib for Kitty graphics, and none of its programs.
 
-Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
+Three patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
 
 - **It starts inside tmux 3.6.** Notcurses waits at start for the
   terminal's answer to its Device Attributes query, but its table of
@@ -97,6 +97,19 @@ Two patches of ours, in `asciiverse/patches/`. `notcurses-tmux-replies.patch`:
   when an image touches it. Ghostty honours C=1 (place the image without
   moving the cursor), as notcurses uses, so the reservation is dropped
   there and the fractal fills the whole window.
+
+`notcurses-mouse-outside.patch`:
+
+- **The mouse outside the window no longer types keys.** Notcurses asks
+  for pixel mouse reports (mode 1016) where the terminal has them, as
+  Ghostty does, and Ghostty reports a drag past the window's top or left
+  edge, and every release wherever it happens, at negative positions.
+  Notcurses' input automaton took only digits there, so such a report fell
+  apart into key presses: a menu opened on the escape, digits and capitals
+  chose formulas (the final `M` of a report is the Koch snowflake's key),
+  `m` toggled Mandelbrot mode. Signed coordinates are read now, and a
+  position outside the window goes to its nearest edge instead of being
+  dropped, so a release there still lets go of the button.
 
 ## Code
 
