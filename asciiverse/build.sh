@@ -152,7 +152,7 @@ srcs="
   engine/star.c engine/anti.c engine/dither.c engine/edge.c engine/edge2.c engine/rotate.c
   engine/zoom.c engine/blur.c engine/interlace.c engine/itersmall.c engine/stereogram.c
   engine/3d.c engine/subwindow.c engine/plane.c engine/julia.c engine/i386.c
-  engine/attractor.c
+  engine/attractor.c engine/deep.c
   filter/image.c filter/palette.c filter/random.c filter/grlib.c filter/font.c filter/filter.c
   ui/drivers.c ui/ui.c ui/uihelp.c ui/param.c ui/fparams.c ui/filesel.c ui/uimenu.c
   ui/pipecmd.c ui/dialog.c

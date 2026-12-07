@@ -135,7 +135,8 @@ combine_methods (void)
         angle = 360 - ((-angle) % 360);
     } else
         angle %= 360;
-    if (cfractalc.mandelbrot != cfractalc.currentformula->mandelbrot || cfractalc.bre || cfractalc.bim) {
+    /* a deep view's coordinates are relative to its origin: no mirrors */
+    if (cfractalc.mandelbrot != cfractalc.currentformula->mandelbrot || cfractalc.bre || cfractalc.bim || DEEP_ACTIVE (&cfractalc)) {
         cursymmetry.xsym = (number_t) INT_MAX;
         cursymmetry.ysym = (number_t) INT_MAX;
         cursymmetry.nsymmetries = 0;
@@ -284,6 +285,8 @@ set_fractalc (fractal_context * context, struct image *img)
         iterationfunc looks = looks_calculate ();  /* may change coloringmode in cfractalc */
         if (looks != NULL) {
             cfractalc.calculate[0] = cfractalc.calculate[1] = looks;
+            if (DEEP_ACTIVE (&cfractalc))
+                deep_calculate (context, img, 1);
             return;
         }
     }
@@ -300,6 +303,8 @@ set_fractalc (fractal_context * context, struct image *img)
         else
             cfractalc.calculate[1] = cformula.calculate;
     }
+    if (DEEP_ACTIVE (&cfractalc))
+        deep_calculate (context, img, 0);
 #endif
 
 }
@@ -336,8 +341,9 @@ set_formula (fractal_context * c, int num)
         c->angle = 0;
         c->version++;
     }
-    if (c->s.cr != c->currentformula->v.cr || c->s.ci != c->currentformula->v.ci || c->s.rr != c->currentformula->v.rr || c->s.ri != c->currentformula->v.ri) {
+    if (c->deep || c->s.cr != c->currentformula->v.cr || c->s.ci != c->currentformula->v.ci || c->s.rr != c->currentformula->v.rr || c->s.ri != c->currentformula->v.ri) {
         c->s = c->currentformula->v;
+        deep_off (c);
         c->version++;
     }
     if (c->bre && c->bim) {

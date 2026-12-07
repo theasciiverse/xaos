@@ -95,6 +95,8 @@ typedef struct zoom_context
     int incomplete;
     int changed;
     void *attractor;            /* the cloud of an attractor formula (attractor.c) */
+    int fdeep;                  /* xpos and ypos are relative to fre, fim (deep.h) */
+    hpnum fre, fim;
 } zoom_context;
 
 struct filltable
@@ -1460,6 +1462,57 @@ make_context (void)
     return (new_ctxt);
 }
 
+/* the frame the tables are in (deep.h) */
+static void
+deep_tableframe (zoom_context * z, struct fractal_context *c)
+{
+    z->fdeep = DEEP_ACTIVE (c);
+    if (z->fdeep) {
+        z->fre = c->dre;
+        z->fim = c->dim;
+    }
+}
+
+/* the view's frame moved since the last frame: the old pixels' positions
+   in the new one, so they are kept */
+static void
+deep_shifttables (zoom_context * z, struct fractal_context *c, int width, int height)
+{
+    int deep = DEEP_ACTIVE (c), i;
+    hpnum o, n, d;
+    number_t dx, dy;
+    if (!deep && !z->fdeep)
+        return;
+    if (deep && z->fdeep && !memcmp (&z->fre, &c->dre, sizeof (hpnum)) && !memcmp (&z->fim, &c->dim, sizeof (hpnum)))
+        return;
+    if (z->fdeep)
+        o = z->fre;
+    else
+        hp_zero (&o);
+    if (deep)
+        n = c->dre;
+    else
+        hp_zero (&n);
+    hp_sub (&d, &n, &o, HPLIMBS);
+    dx = hp_ton (&d, HPLIMBS);
+    if (z->fdeep)
+        o = z->fim;
+    else
+        hp_zero (&o);
+    if (deep)
+        n = c->dim;
+    else
+        hp_zero (&n);
+    hp_sub (&d, &n, &o, HPLIMBS);
+    dy = hp_ton (&d, HPLIMBS);
+    rotate (*c, dx, dy);
+    for (i = 0; i < width + 1; i++)
+        z->xpos[i] -= dx;
+    for (i = 0; i < height + 1; i++)
+        z->ypos[i] -= dy;
+    deep_tableframe (z, c);
+}
+
 static void
 startbgmkrealloc (void /*@unused@ */ *data,
                   struct taskinfo /*@unused@ */ *task,
@@ -1496,6 +1549,7 @@ do_fractal (struct filter *f, int flags, int time)
         if (!alloc_tables (f))
             return 0;
         init_tables (f);
+        deep_tableframe (getzcontext (f), f->fractalc);
         getzcontext (f)->newcalc = 0;
         getzcontext (f)->forversion = getfcontext (f)->version;
         getzcontext (f)->forpversion = f->image->palette->version;
@@ -1505,8 +1559,10 @@ do_fractal (struct filter *f, int flags, int time)
             f->flags &= ~ZOOMMASK;
             return CHANGED | (cfilter.interrupt ? INCOMPLETE : 0);
         }
-    } else
+    } else {
         rflags |= INEXACT;
+        deep_shifttables (getzcontext (f), f->fractalc, f->image->width, f->image->height);
+    }
 
     czoomc = *getzcontext (f);
 

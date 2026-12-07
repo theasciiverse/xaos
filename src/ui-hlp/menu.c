@@ -88,7 +88,7 @@ const char *const uih_colornames[] = {
 static menudialog menudialogs_i18n[MAX_MENUDIALOGS_I18N];
 //static int no_menudialogs_i18n;
 
-static menudialog *uih_perturbationdialog, *uih_juliadialog, *uih_smoothmorphdialog, *uih_renderdialog, *uih_viewdialog, *uih_linedialog, *uih_colordialog, *uih_rotationdialog, *uih_lettersdialog, *uih_iterdialog, *dtextparam, *dcommand, *loaddialog, *playdialog, *saveimgdialog, *saveposdialog, *uih_formuladialog, *uih_plviewdialog, *uih_coorddialog, *uih_angledialog, *uih_autorotatedialog, *uih_fastrotatedialog, *uih_filterdialog, *uih_shiftdialog, *uih_speeddialog, *printdialog, *uih_bailoutdialog, *saveanimdialog, *uih_juliamodedialog, *uih_textposdialog, *uih_fastmodedialog, *uih_timedialog, *uih_numdialog, *uih_fpdialog, *palettedialog, *uih_cyclingdialog, *uih_namedpalettedialog, *uih_lyapuidialog, *uih_lyapdialog, *uih_mpowerdialog
+static menudialog *uih_perturbationdialog, *uih_juliadialog, *uih_smoothmorphdialog, *uih_renderdialog, *uih_viewdialog, *uih_linedialog, *uih_colordialog, *uih_rotationdialog, *uih_lettersdialog, *uih_iterdialog, *dtextparam, *dcommand, *loaddialog, *playdialog, *saveimgdialog, *saveposdialog, *uih_formuladialog, *uih_plviewdialog, *uih_deepviewdialog, *uih_coorddialog, *uih_angledialog, *uih_autorotatedialog, *uih_fastrotatedialog, *uih_filterdialog, *uih_shiftdialog, *uih_speeddialog, *printdialog, *uih_bailoutdialog, *saveanimdialog, *uih_juliamodedialog, *uih_textposdialog, *uih_fastmodedialog, *uih_timedialog, *uih_numdialog, *uih_fpdialog, *palettedialog, *uih_cyclingdialog, *uih_namedpalettedialog, *uih_lyapuidialog, *uih_lyapdialog, *uih_mpowerdialog
 #ifdef SFFE_USING
  , *uih_sffedialog, *uih_sffeinitdialog
 #endif
@@ -209,6 +209,13 @@ static menudialog uih_perturbationdialog[] = {
     Register (uih_plviewdialog);
     DIALOGFLOAT_I (gettext ("X center:"), 0);
     DIALOGFLOAT_I (gettext ("Y center:"), 0);
+    DIALOGFLOAT_I (gettext ("X Radius:"), 1);
+    DIALOGFLOAT_I (gettext ("Y Radius:"), 1);
+    NULL_I ();
+
+    Register (uih_deepviewdialog);
+    DIALOGSTR_I (gettext ("X center:"), "0");
+    DIALOGSTR_I (gettext ("Y center:"), "0");
     DIALOGFLOAT_I (gettext ("X Radius:"), 1);
     DIALOGFLOAT_I (gettext ("Y Radius:"), 1);
     NULL_I ();
@@ -447,6 +454,7 @@ uih_plview (struct uih_context *c, dialogparam * d)
         uih_error (c, gettext ("animateview: Invalid viewpoint"));
         return;
     }
+    deep_off (c->fcontext);
     c->fcontext->s.cr = d[0].number;
     c->fcontext->s.ci = d[1].number;
     c->fcontext->s.rr = d[2].number;
@@ -461,6 +469,7 @@ uih_plview2 (struct uih_context *c, dialogparam * d)
         uih_error (c, gettext ("animateview: Invalid viewpoint"));
         return;
     }
+    uih_deepframe (c, 0, NULL, NULL);
     c->fcontext->s.cr = d[0].number;
     c->fcontext->s.ci = d[1].number;
     c->fcontext->s.rr = d[2].number;
@@ -475,6 +484,7 @@ uih_dview (struct uih_context *c, dialogparam * d)
         uih_error (c, gettext ("Invalid viewpoint"));
         return;
     }
+    deep_off (c->fcontext);
     c->fcontext->s.cr = d[0].dcoord[0];
     c->fcontext->s.ci = d[0].dcoord[1];
     c->fcontext->s.rr = d[1].number;
@@ -483,15 +493,56 @@ uih_dview (struct uih_context *c, dialogparam * d)
     uih_newimage (c);
 }
 
+/* (deepview "re" "im" rr ri) and (animdeepview ...): a deep view, its
+   centre as decimals as long as it needs (deep.h) */
+static void
+uih_setdeepview (struct uih_context *c, dialogparam * d, int animate)
+{
+    hpnum re, im;
+    if (!hp_parse (&re, d[0].dstring) || !hp_parse (&im, d[1].dstring) || d[2].number <= 0 || d[3].number <= 0) {
+        uih_error (c, gettext ("deepview: Invalid viewpoint"));
+        return;
+    }
+    if (deep_frameok (c->fcontext)) {
+        uih_deepframe (c, 1, &re, &im);
+        c->fcontext->s.cr = c->fcontext->s.ci = 0;
+    } else {
+        /* no deep zoom for this formula: as near as number_t gets */
+        uih_deepframe (c, 0, NULL, NULL);
+        c->fcontext->s.cr = hp_ton (&re, HPLIMBS);
+        c->fcontext->s.ci = hp_ton (&im, HPLIMBS);
+    }
+    c->fcontext->s.rr = d[2].number;
+    c->fcontext->s.ri = d[3].number;
+    if (animate)
+        uih_animate_image (c);
+    else
+        uih_newimage (c);
+}
+
+static void
+uih_deepview (struct uih_context *c, dialogparam * d)
+{
+    uih_setdeepview (c, d, 0);
+}
+
+static void
+uih_animdeepview (struct uih_context *c, dialogparam * d)
+{
+    uih_setdeepview (c, d, 1);
+}
+
 static menudialog *
 uih_getviewdialog (struct uih_context *c)
 {
     number_t xs, ys;
     if (c != NULL) {
+        number_t ore, oim;
+        deep_originn (c->fcontext, &ore, &oim);
         xs = c->fcontext->s.rr;
         ys = c->fcontext->s.ri * c->fcontext->windowwidth / c->fcontext->windowheight;
-        uih_viewdialog[0].deffloat = c->fcontext->s.cr;
-        uih_viewdialog[0].deffloat2 = c->fcontext->s.ci;
+        uih_viewdialog[0].deffloat = c->fcontext->s.cr + ore;
+        uih_viewdialog[0].deffloat2 = c->fcontext->s.ci + oim;
         uih_viewdialog[2].deffloat = c->fcontext->angle;
         if (xs > ys)
             uih_viewdialog[1].deffloat = c->fcontext->s.rr;
@@ -1167,6 +1218,8 @@ uih_registermenus_i18n (void)
     SUBMENU_I ("plc", NULL, gettext ("Animation functions"), "animf");
     MENUDIALOG_I ("animf", NULL, gettext ("View"), "animateview", MP, uih_plview2, uih_plviewdialog);
     MENUDIALOG_I ("animf", NULL, gettext ("Morph view"), "morphview", MP, uih_playmorph, uih_plviewdialog);
+    MENUDIALOG_I ("animf", NULL, gettext ("Deep view"), "animdeepview", MP, uih_animdeepview, uih_deepviewdialog);
+    MENUDIALOG_I ("animf", NULL, gettext ("Morph deep view"), "morphdeepview", MP, uih_playmorphdeep, uih_deepviewdialog);
     MENUDIALOG_I ("animf", NULL, gettext ("Morph julia"), "morphjulia", MP, uih_playmorphjulia, uih_coorddialog);
     MENUDIALOG_I ("animf", NULL, gettext ("Move view"), "moveview", MP, uih_playmove, uih_coorddialog);
     MENUDIALOG_I ("animf", NULL, gettext ("Morph angle"), "morphangle", MP, uih_playmorphangle, uih_angledialog);
@@ -1279,6 +1332,7 @@ uih_registermenus_i18n (void)
     MENUSEPARATOR_I ("fractal");
     MENUCDIALOG_I ("fractal", NULL, gettext ("View"), "uiview", MENUFLAG_INTERRUPT | UI, uih_dview, uih_getviewdialog);
     MENUDIALOG_I ("fractal", NULL, gettext ("View"), "view", MENUFLAG_NOMENU | MENUFLAG_INTERRUPT, uih_plview, uih_plviewdialog);
+    MENUDIALOG_I ("fractal", NULL, gettext ("Deep view"), "deepview", MENUFLAG_NOMENU | MENUFLAG_INTERRUPT, uih_deepview, uih_deepviewdialog);
     SUBMENU_I ("fractal", "o", gettext ("Rotation"), "rotate");
     MENUDIALOG_I ("fractal", NULL, gettext ("Set angle"), "angle", MENUFLAG_NOMENU | MENUFLAG_INTERRUPT, uih_angle, uih_angledialog);
     MENUDIALOG_I ("fractal", NULL, gettext ("Set plane"), "plane", MENUFLAG_NOMENU | MENUFLAG_INTERRUPT, uih_setplane, uih_numdialog);

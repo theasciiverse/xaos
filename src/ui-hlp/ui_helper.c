@@ -961,6 +961,45 @@ uih_waitfunc (struct filter *f)
     uih_clearwindows (uih);
 }
 
+/* Deep zoom (deep.h): what the interface holds in the view's coordinates
+   follows when the frame moves by dx, dy */
+static void
+uih_deepshift (uih_context * c, number_t dx, number_t dy)
+{
+    c->xcenter -= dx;
+    c->ycenter -= dy;
+    c->oldx -= dx;
+    c->oldy -= dy;
+    if (c->play && c->playc != NULL && c->playc->morph) {
+        c->playc->source.cr -= dx;
+        c->playc->source.ci -= dy;
+        c->playc->destination.cr -= dx;
+        c->playc->destination.ci -= dy;
+    }
+    update_view (c->fcontext);
+}
+
+/* the view's frame to the deep origin re, im, or absolute (deep 0) */
+void
+uih_deepframe (uih_context * c, int deep, const hpnum * re, const hpnum * im)
+{
+    number_t dx, dy;
+    if (!deep && !c->fcontext->deep)
+        return;
+    deep_setframe (c->fcontext, deep, re, im, &dx, &dy);
+    uih_deepshift (c, dx, dy);
+}
+
+static void
+uih_deepcheck (uih_context * c)
+{
+    number_t dx, dy;
+    int morph = c->play && c->playc != NULL && c->playc->morph;
+    int moving = c->step != 0 || c->zoomactive || morph;
+    if (deep_check (c->fcontext, moving, morph && c->playc->deepmorph, &dx, &dy))
+        uih_deepshift (c, dx, dy);
+}
+
 void
 uih_do_fractal (uih_context * c)
 {
@@ -970,6 +1009,7 @@ uih_do_fractal (uih_context * c)
     c->interrupt = 0;
     c->display = 0;
     uih = c;
+    uih_deepcheck (c);
     if (c->juliamode && !c->fcontext->mandelbrot) {
         uih_disablejulia (c);
     }
@@ -1506,6 +1546,37 @@ uih_update (uih_context * c, int mousex, int mousey, int mousebuttons)
                 drr = c->playc->destination.rr;
             else
                 drr = c->playc->destination.ri;
+            if (c->playc->deepmorph) {
+                /* to or from a deep view, its frame held still: the size
+                   on a log scale, and how far it still is from each end,
+                   k = (size - destination's) / (source's - destination's)
+                   and 1 - k, each worked out without cancellation, so the
+                   view is exact near whichever end is deep */
+                number_t k, k1, rr;
+                if (srr == drr)
+                    k = 1 - mmul, k1 = mmul;
+                else {
+                    rr = DEEP_EXP (DEEP_LOG (srr) + (DEEP_LOG (drr) - DEEP_LOG (srr)) * mmul);
+                    k = (rr - drr) / (srr - drr);
+                    k1 = (srr - rr) / (srr - drr);
+                }
+                if (k > 1)
+                    k = 1;
+                if (!(k > 0))
+                    k = 0;
+                if (k1 > 1)
+                    k1 = 1;
+                if (!(k1 > 0))
+                    k1 = 0;
+#define DEEPMORPH(f) (k > 0.5 ? c->playc->source.f + (c->playc->destination.f - c->playc->source.f) * k1 : c->playc->destination.f + (c->playc->source.f - c->playc->destination.f) * k)
+                c->fcontext->s.rr = DEEPMORPH (rr);
+                c->fcontext->s.ri = DEEPMORPH (ri);
+                c->fcontext->s.cr = DEEPMORPH (cr);
+                c->fcontext->s.ci = DEEPMORPH (ci);
+#undef DEEPMORPH
+                inmovement = 1;
+                uih_animate_image (c);
+            } else {
             if (srr == drr)
                 mmul1 = mmul;
             else
@@ -1520,6 +1591,7 @@ uih_update (uih_context * c, int mousex, int mousey, int mousebuttons)
             c->fcontext->s.cr = c->playc->source.cr + (c->playc->destination.cr - c->playc->source.cr) * mmul1;
             c->fcontext->s.ci = c->playc->source.ci + (c->playc->destination.ci - c->playc->source.ci) * mmul1;
             uih_animate_image (c);
+            }
         }
         if (c->playc->morphjulia) {
             int timer = tl_lookup_timer (c->playc->timer) - c->playc->starttime;
@@ -2290,6 +2362,7 @@ uih_attrfit (uih_context * c)
         return;
     if (attractor_fit (ATTRKIND (f), c->fcontext->attrp[ATTRKIND (f)], &v)) {
         c->fcontext->s = v;
+        deep_off (c->fcontext);
         c->fcontext->version++;
         uih_newimage (c);
     }

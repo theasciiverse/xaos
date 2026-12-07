@@ -94,6 +94,7 @@ extern "C"
         int timerin;
         int frametime, starttime;
         int morph;
+        int deepmorph;          /* a flight to a deep view: its frame stays put */
         int morphtimes[2];
         int morphjulia;
         int morphjuliatimes[2];
@@ -524,6 +525,7 @@ extern "C"
 
 /*undo and redo*/
     void uih_saveundo (uih_context * c);
+    void uih_deepframe (uih_context * c, int deep, const hpnum * re, const hpnum * im);
     void uih_undo (uih_context * c);
     void uih_redo (uih_context * c);
 

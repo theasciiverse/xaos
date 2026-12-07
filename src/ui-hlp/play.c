@@ -29,7 +29,9 @@ static catalog_t *catalog;      /*The message catalog should be "session wide" *
 const static char *errstring;
 #define seterr(str) {if(errstring==NULL) errstring=str;}
 #define FD uih->playc->file
-static char token[1024];
+/* a deep view's centre is a token of up to about 900 digits */
+#define MAXTOKEN 4096
+static char token[MAXTOKEN];
 static int first;
 static int last;
 static int parsenext;
@@ -532,7 +534,7 @@ gettoken (struct uih_context *uih)
             else
                 token[i] = c;
             i++;
-            if (i >= 1024) {
+            if (i >= MAXTOKEN - 1) {
                 seterr (gettext ("Token is too long"));
                 i = 0;
             }
@@ -551,7 +553,7 @@ gettoken (struct uih_context *uih)
         }
         token[i] = c;
         i++;
-        if (i >= 1024) {
+        if (i >= MAXTOKEN - 1) {
             seterr (gettext ("Token is too long"));
             i = 0;
         }
@@ -630,6 +632,56 @@ uih_playmorph (struct uih_context *uih, dialogparam * d)
     uih->playc->destination.rr = d[2].number;
     uih->playc->destination.ri = d[3].number;
     uih->playc->morph = 1;
+    uih->playc->deepmorph = 0;
+    if (DEEP_ACTIVE (uih->fcontext)) {
+        /* out of a deep view: its frame stays, the destination joins it */
+        number_t ore, oim;
+        deep_originn (uih->fcontext, &ore, &oim);
+        uih->playc->destination.cr -= ore;
+        uih->playc->destination.ci -= oim;
+        uih->playc->deepmorph = 1;
+    }
+}
+
+/* (morphdeepview "re" "im" rr ri): a flight to a deep view.  Its frame
+   is the destination from the start, and stays there all the way, so the
+   flight ends exactly where it should, however deep. */
+void
+uih_playmorphdeep (struct uih_context *uih, dialogparam * d)
+{
+    hpnum re, im;
+    if (uih->playstring != NULL) {
+        seterr (gettext ("morph available only in animation replay"));
+        return;
+    }
+    if (!hp_parse (&re, d[0].dstring) || !hp_parse (&im, d[1].dstring) || d[2].number <= 0 || d[3].number <= 0) {
+        seterr (gettext ("morphdeepview: Invalid viewpoint"));
+        return;
+    }
+    uih->playc->destination.rr = d[2].number;
+    uih->playc->destination.ri = d[3].number;
+    if (deep_frameok (uih->fcontext)) {
+        if (DEEP_ACTIVE (uih->fcontext) && d[2].number > uih->fcontext->s.rr) {
+            /* outwards: the frame stays at the deep end, where we are */
+            hpnum t;
+            hp_sub (&t, &re, &uih->fcontext->dre, HPLIMBS);
+            uih->playc->destination.cr = hp_ton (&t, HPLIMBS);
+            hp_sub (&t, &im, &uih->fcontext->dim, HPLIMBS);
+            uih->playc->destination.ci = hp_ton (&t, HPLIMBS);
+        } else {
+            uih_deepframe (uih, 1, &re, &im);
+            uih->playc->destination.cr = uih->playc->destination.ci = 0;
+        }
+        uih->playc->deepmorph = 1;
+    } else {
+        /* no deep zoom for this formula: as near as number_t gets */
+        uih_deepframe (uih, 0, NULL, NULL);
+        uih->playc->destination.cr = hp_ton (&re, HPLIMBS);
+        uih->playc->destination.ci = hp_ton (&im, HPLIMBS);
+        uih->playc->deepmorph = 0;
+    }
+    uih->playc->source = uih->fcontext->s;
+    uih->playc->morph = 1;
 }
 
 void
@@ -640,8 +692,16 @@ uih_playmove (struct uih_context *uih, number_t x, number_t y)
         return;
     }
     uih->playc->source = uih->fcontext->s;
+    uih->playc->deepmorph = 0;
     uih->playc->destination.cr = x;
     uih->playc->destination.ci = y;
+    if (DEEP_ACTIVE (uih->fcontext)) {
+        number_t ore, oim;
+        deep_originn (uih->fcontext, &ore, &oim);
+        uih->playc->destination.cr -= ore;
+        uih->playc->destination.ci -= oim;
+        uih->playc->deepmorph = 1;
+    }
     uih->playc->destination.rr = uih->fcontext->s.rr;
     uih->playc->destination.ri = uih->fcontext->s.ri;
     uih->playc->morph = 1;
@@ -722,8 +782,11 @@ uih_playdefpalette (struct uih_context *uih, int shift)
 void
 uih_zoomcenter (struct uih_context *uih, number_t x, number_t y)
 {
-    uih->xcenter = x;
-    uih->ycenter = y;
+    number_t ore, oim;
+    /* absolute, in files; in a deep view as near as number_t gets */
+    deep_originn (uih->fcontext, &ore, &oim);
+    uih->xcenter = x - ore;
+    uih->ycenter = y - oim;
     uih->xcenterm = INT_MAX;
     uih->ycenterm = INT_MAX;
 }
@@ -897,6 +960,7 @@ uih_playupdate (struct uih_context *uih)
             uih->fcontext->s = uih->playc->destination;
             uih_animate_image (uih);
             uih->playc->morph = 0;
+            uih->playc->deepmorph = 0;
         }
         if (uih->playc->morphangle) {
             uih_angle (uih, uih->playc->destangle);

@@ -705,6 +705,8 @@ pacalc (long double zre, long double zim, long double pre, long double pim)
 #define RPIP
 #include "docalc.c"
 
+#include "deepcalc.c"
+
 #ifdef __i386__
 #define UNCOMPRESS
 #endif

@@ -272,6 +272,44 @@ ndecimals (struct uih_context *uih)
     return (i);
 }
 
+/* Deep views (deep.h) are saved as (deepview "re" "im" rr ri), their
+   centre in as many decimals as they need; views shallower than 1e-12
+   as (view ...), as they always were, in absolute coordinates.  1 if
+   written. */
+static int
+savedeep (struct uih_context *uih, const char *name, const char *plain)
+{
+    struct fractal_context *f = uih->fcontext;
+    hpnum re, im;
+    char buf[1100];
+    if (!DEEP_ACTIVE (f))
+        return 0;
+    if (f->s.rr < 1e-12 && f->s.ri < 1e-12) {
+        int n = deep_digits (f);
+        deep_absolute (f, &re, &im);
+        start_save (uih, name);
+        hp_print (buf, sizeof (buf), &re, n);
+        save_string (uih, buf);
+        hp_print (buf, sizeof (buf), &im, n);
+        save_string (uih, buf);
+        save_float (uih, f->s.rr);
+        save_float (uih, f->s.ri);
+        stop_save (uih);
+    } else {
+        int n = ndecimals (uih);
+        number_t ore, oim;
+        deep_originn (f, &ore, &oim);
+        start_save (uih, plain);
+        save_float2 (uih, f->s.cr + ore, n);
+        save_float2 (uih, f->s.ci + oim, n);
+        save_float2 (uih, f->s.rr, n);
+        save_float2 (uih, f->s.ri, n);
+        stop_save (uih);
+    }
+    uih->savec->fcontext->s = f->s;
+    return 1;
+}
+
 static void
 savepos (struct uih_context *uih)
 REGISTERS (3);
@@ -279,6 +317,8 @@ REGISTERS (3)
      static void savepos (struct uih_context *uih)
 {
     int n = ndecimals (uih);
+    if (savedeep (uih, "deepview", "view"))
+        return;
     start_save (uih, "view");
     save_float2 (uih, uih->fcontext->s.cr, n);
     save_float2 (uih, uih->fcontext->s.ci, n);
@@ -295,6 +335,8 @@ REGISTERS (3)
      static void savepos2 (struct uih_context *uih)
 {
     int n = ndecimals (uih);
+    if (savedeep (uih, "animdeepview", "animateview"))
+        return;
     start_save (uih, "animateview");
     save_float2 (uih, uih->fcontext->s.cr, n);
     save_float2 (uih, uih->fcontext->s.ci, n);
@@ -311,6 +353,8 @@ REGISTERS (3)
      static void savepos3 (struct uih_context *uih)
 {
     int n = ndecimals (uih);
+    if (savedeep (uih, "morphdeepview", "morphview"))
+        return;
     start_save (uih, "morphview");
     save_float2 (uih, uih->fcontext->s.cr, n);
     save_float2 (uih, uih->fcontext->s.ci, n);
@@ -426,7 +470,11 @@ uih_saveframe (struct uih_context *uih)
         if ((uih->cycling || s->mode >= UIH_SAVEALL) && (s->cyclingspeed != uih->cyclingspeed || s->direction != uih->direction * uih->cyclingdirection))
             save_intc (uih, "cyclingspeed", uih->cyclingspeed * uih->direction * uih->cyclingdirection), s->cyclingspeed = uih->cyclingspeed, s->direction = uih->direction * uih->cyclingdirection;
         if ((s->mode > UIH_SAVEPOS && (uih->step || uih->zoomactive)) && (s->xcenter != uih->xcenter || s->ycenter != uih->ycenter))
-            save_coordc (uih, "zoomcenter", uih->xcenter, uih->ycenter), s->xcenter = uih->xcenter, s->ycenter = uih->ycenter;
+        {
+            number_t ore, oim;
+            deep_originn (uih->fcontext, &ore, &oim);
+            save_coordc (uih, "zoomcenter", uih->xcenter + ore, uih->ycenter + oim), s->xcenter = uih->xcenter, s->ycenter = uih->ycenter;
+        }
         if ((!uih->fcontext->mandelbrot || uih->juliamode) && (s->fcontext->pre != uih->fcontext->pre || s->fcontext->pim != uih->fcontext->pim)) {
             if (uih->juliamode && uih->pressed)
                 save_coordc (uih, "morphjulia", uih->fcontext->pre, uih->fcontext->pim), s->fcontext->pre = uih->fcontext->pre, s->fcontext->pim = uih->fcontext->pim;

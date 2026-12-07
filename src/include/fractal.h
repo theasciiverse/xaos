@@ -29,6 +29,7 @@ extern "C"
 
 #include "config.h"
 #include "fconfig.h"
+#include "deep.h"
 #define INCOLORING 15
 #define OUTCOLORING 16
 #define TCOLOR 15
@@ -100,6 +101,8 @@ extern "C"
         number_t attrp[NATTRACTORS][4]; /* each attractor's a, b, c, d */
         int attrdrift;          /* 1 while the attractor's parameters drift */
         int namedpal;           /* the named palette shown, or -1 (for attractors) */
+        int deep;               /* the view is relative to dre, dim (deep.h) */
+        hpnum dre, dim;         /* the deep origin */
         vinfo s;
         vrect rs;
         number_t sin, cos;
@@ -173,6 +176,7 @@ number_t tmp; \
     fractal_context *make_fractalc (const int, float, float);
     void speed_test (fractal_context *, struct image *img);
     iterationfunc looks_calculate (void);
+    void deep_calculate (struct fractal_context *context, struct image *img, int looks);
     int looks_relief_available (const struct formula *f);
     unsigned int calculateswitch (register number_t x1, register number_t y1, register number_t x2, register number_t y2, int periodicity) REGISTERS (3);
 

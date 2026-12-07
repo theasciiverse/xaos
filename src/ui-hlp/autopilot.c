@@ -80,6 +80,7 @@ static void
 again (uih_context * context)
 {
     context->fcontext->s = context->fcontext->currentformula->v;
+    deep_off (context->fcontext);
     context->fcontext->version++;
     clean_autopilot (context);
 }

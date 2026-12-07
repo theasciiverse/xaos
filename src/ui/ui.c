@@ -499,45 +499,90 @@ ui_statusenabled (uih_context * uih)
     return (statuswindow != NULL);
 }
 
-static void
-ui_ministatuspos (uih_context * uih, int *x, int *y, int *w, int *h, void *data)
+/* View, Coordinates (key l, once the Ministatus): where you are, at the
+   top left over the picture. The centre is given to as many digits as the
+   zoom needs to tell neighbouring views apart: one line, or in a deep
+   view (deep.h) the centre's two long numbers on lines of their own,
+   folded to the width of the screen. */
+#define MINILINES 12
+static int
+ui_ministatuslines (uih_context * uih, char lines[MINILINES][256])
 {
-    *x = 0;
-    *y = ministatusstart;
-    *w = uih->image->width;
-    *h = xtextheight (uih->image, uih->font);
-}
-
-/* View, Coordinates (key l, once the Ministatus): where you are, in one
-   line at the top left over the picture. The centre is given to as many
-   digits as the zoom needs to tell neighbouring views apart. */
-static void
-ui_drawministatus (uih_context * uih, void *data)
-{
-    char str[256], zoom[32], seed[80] = "";
+    char zoom[48], seed[80] = "";
     struct fractal_context *f = uih->fcontext;
+    number_t ntimes = f->currentformula->v.rr / f->s.rr;
     double times = (double) f->currentformula->v.rr / (double) f->s.rr;
-    int digits = 4;
+    int digits = 4, n = 0;
     if (times > 1)
         digits += (int) ceil (log10 (times));
     if (digits > 17)
         digits = 17;
     if (times < 99999.5)
         sprintf (zoom, "x %.4g", times);
-    else
-        sprintf (zoom, "x %.1e", times);
+    else {
+        /* the exponent by hand: deep views go past double's range */
+        int e = (int) floor ((double) DEEP_LOG10 (ntimes));
+        double m = (double) (ntimes / DEEP_POW10 ((number_t) e));
+        if (m >= 9.95)
+            m /= 10, e++;
+        sprintf (zoom, "x %.1fe+%02d", m, e);
+    }
     if (!f->mandelbrot)
         sprintf (seed, "  seed %+.6f %+.6fi", (double) f->pre, (double) f->pim);
     if (ISATTRACTOR (f->currentformula)) {
         /* an attractor: its parameters in place of the iterations */
-        int k = ATTRKIND (f->currentformula), n = attractor_nparams (k), i;
+        int k = ATTRKIND (f->currentformula), np = attractor_nparams (k), i;
         char *e = seed;
-        for (i = 0; i < n; i++)
+        for (i = 0; i < np; i++)
             e += sprintf (e, "  %c %.4g", 'a' + i, (double) f->attrp[k][i]);
-        snprintf (str, sizeof (str), " %s  %+.*f %+.*fi  %s%s%s ", f->currentformula->name[0], digits, (double) f->s.cr, digits, (double) f->s.ci, zoom, seed, f->attrdrift ? "  drifting" : "");
+        snprintf (lines[n++], 256, " %s  %+.*f %+.*fi  %s%s%s ", f->currentformula->name[0], digits, (double) f->s.cr, digits, (double) f->s.ci, zoom, seed, f->attrdrift ? "  drifting" : "");
+    } else if (DEEP_ACTIVE (f)) {
+        hpnum re, im;
+        char buf[1100];
+        int width = uih->image->width / xtextcharw (uih->image, uih->font, '0') - 6, k;
+        if (width < 20)
+            width = 20;
+        if (width > 250)
+            width = 250;
+        snprintf (lines[n++], 256, " %s  %s  %u iterations ", f->currentformula->name[0], zoom, f->maxiter);
+        deep_absolute (f, &re, &im);
+        for (k = 0; k < 2; k++) {
+            const char *p = buf;
+            int first = 1;
+            hp_print (buf, sizeof (buf), k ? &im : &re, deep_digits (f) - 4);
+            if (*p != '-') {
+                memmove (buf + 1, buf, strlen (buf) + 1);
+                buf[0] = '+';
+            }
+            while (*p && n < MINILINES) {
+                int len = (int) strlen (p) > width ? width : (int) strlen (p);
+                snprintf (lines[n++], 256, " %s %.*s ", first ? (k ? "im" : "re") : "  ", len, p);
+                p += len;
+                first = 0;
+            }
+        }
     } else
-    snprintf (str, sizeof (str), " %s  %+.*f %+.*fi  %s  %u iterations%s ", f->currentformula->name[!f->mandelbrot], digits, (double) f->s.cr, digits, (double) f->s.ci, zoom, f->maxiter, seed);
-    xprint (uih->image, uih->font, 0, ministatusstart, str, FGCOLOR (uih), BGCOLOR (uih), 0);
+        snprintf (lines[n++], 256, " %s  %+.*f %+.*fi  %s  %u iterations%s ", f->currentformula->name[!f->mandelbrot], digits, (double) f->s.cr, digits, (double) f->s.ci, zoom, f->maxiter, seed);
+    return n;
+}
+
+static void
+ui_ministatuspos (uih_context * uih, int *x, int *y, int *w, int *h, void *data)
+{
+    char lines[MINILINES][256];
+    *x = 0;
+    *y = ministatusstart;
+    *w = uih->image->width;
+    *h = xtextheight (uih->image, uih->font) * ui_ministatuslines (uih, lines);
+}
+
+static void
+ui_drawministatus (uih_context * uih, void *data)
+{
+    char lines[MINILINES][256];
+    int n = ui_ministatuslines (uih, lines), i;
+    for (i = 0; i < n; i++)
+        xprint (uih->image, uih->font, 0, ministatusstart + i * xtextheight (uih->image, uih->font), lines[i], FGCOLOR (uih), BGCOLOR (uih), 0);
 }
 
 /* a key while the tour plays ends it, and goes no further: the picture
