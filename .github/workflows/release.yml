@@ -10,7 +10,9 @@
 # For everyone else: .deb, .rpm and Arch packages from the same Linux build,
 # made by nfpm (asciiverse/nfpm.yaml).
 #
-# Tags look like v3.7-av.1: upstream's version, then our packaging release.
+# Tags are our version, by year and month: v2026.12, then v2026.12.1 for a
+# second release in a month. Older tags (v3.7-av.N) were upstream's
+# version, then our packaging release.
 # zlib, libpng, GSL, ncurses, libunistring and notcurses are built
 # from source and linked statically (asciiverse/build.sh): Linux is static
 # musl, built in Alpine; macOS builds both architectures on one runner.
@@ -65,7 +67,12 @@ jobs:
 
       - name: System packages
         run: |
-          v="${TAG#v}"; export VERSION="${v%%-av.*}" RELEASE="${v##*-av.}" ARCH="${{ matrix.arch }}"
+          v="${TAG#v}"
+          case "$v" in
+            *-av.*) VERSION="${v%%-av.*}" RELEASE="${v##*-av.}" ;;
+            *) VERSION="$v" RELEASE=1 ;;
+          esac
+          export VERSION RELEASE ARCH="${{ matrix.arch }}"
           for p in deb rpm archlinux; do
             docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/src -w /src \
               -e VERSION -e RELEASE -e ARCH goreleaser/nfpm:v2.43.0 \
@@ -180,5 +187,5 @@ jobs:
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "XaoS $TAG" \
-                 --notes "XaoS ${TAG%%-av.*}, the real-time fractal zoomer, in colour in the terminal through Notcurses, built for the Asciiverse catalog for Linux, macOS and Windows, with .deb, .rpm and Arch packages. See PATCHES.md."
+                 --notes "XaoS ${TAG#v}, the real-time fractal zoomer, in colour in the terminal through Notcurses, built for the Asciiverse catalog for Linux, macOS and Windows, with .deb, .rpm and Arch packages. See PATCHES.md."
           gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber

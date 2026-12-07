@@ -6,9 +6,10 @@ waiting for each picture to be drawn. Thirty-eight fractals are built in, from
 the Mandelbrot set to the Burning Ship, and you can type in your own;
 five strange attractors glow beside them. The Mandelbrot set has no
 floor: keep zooming and XaoS goes on, in real time, to magnifications
-with hundreds of digits. This is XaoS 3.7 carried on by
+with hundreds of digits. This is XaoS carried on from its 3.7 release by
 [Asciiverse](https://github.com/theasciiverse) as a terminal-only XaoS,
-with the new fractals, colouring and fixes of XaoS 4 brought over. It
+with the new fractals, colouring and fixes of XaoS 4 brought over and
+much of its own; its versions go by year and month, from 2026.12. It
 draws in full colour through Notcurses, down to the terminal's own pixels
 where it shows Sixel or Kitty graphics, or in coloured blocks, braille
 dots and ASCII characters where it does not. It runs on Linux, macOS

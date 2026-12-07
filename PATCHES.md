@@ -10,8 +10,12 @@ tag `release-3.7` (`1709b93`, 2019-05-11), the last release with the AAlib
 driver, and carries features and fixes ported from XaoS 4.x up to 4.3.8
 (2026-12-06), listed below. XaoS 4 itself is a Qt program.
 
-`configure.ac` at that tag still says 3.6; the release is 3.7, and this
-build says 3.7 (`asciiverse/include/xaos/version.h`).
+`configure.ac` at that tag still says 3.6; the release is 3.7. From
+2026.12 this XaoS has its own versions, by year and month
+(`asciiverse/include/xaos/version.h`), so it is never taken for
+upstream's 4.x and still sorts above it in package managers; a second
+release in a month adds a number (2026.12.1). Before that it was
+released as v3.7-av.1 to v3.7-av.14.
 
 ## Ported from XaoS 4.x
 
@@ -692,7 +696,8 @@ licences. The Windows build also links libiconv, LGPL-2.1-or-later.
   distributions' own `xaos` (XaoS 4).
 - `.github/workflows/release.yml`: static Linux (x86_64, aarch64),
   macOS (x86_64, arm64) and Windows (x86_64, Arm64, as .zip), plus the
-  packages and SHA256SUMS, on our tags (`v3.7-av.N`).
+  packages and SHA256SUMS, on our tags (`v2026.12`, `v2026.12.1`, ...;
+  `v3.7-av.N` before).
 - `asciiverse/record-preview.py`, `asciiverse/preview.xaf`,
   `asciiverse/xaos.cast`: the catalog preview, 100x30, about 26 s, XaoS
   playing its own animation script: the whole set, a dive into Elephant
